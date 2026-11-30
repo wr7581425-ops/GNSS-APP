@@ -48,7 +48,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk WASurvey-1.0.${{ github.run_number }}.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk WASurvey-1.0.${{ github.run_number }}.apk && cp WASurvey-1.0.${{ github.run_number }}.apk /tmp/WASurvey.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -78,6 +78,9 @@ jobs:
         run: |
           if echo "$MSG" | grep -qi "\[opcional\]"; then echo "marca=" >> $GITHUB_OUTPUT; else echo "marca=[obrigatoria]" >> $GITHUB_OUTPUT; fi
 
+      - name: APK com nome fixo para o link de download
+        run: cp /tmp/WASurvey.apk WASurvey.apk
+
       - uses: softprops/action-gh-release@v2
         with:
           repository: wr7581425-ops/WA-Survey-Atualizacoes
@@ -88,4 +91,6 @@ jobs:
             ${{ steps.obrig.outputs.marca }}
             APK do WA Survey para Android.
             Baixe o arquivo WASurvey-1.0.${{ github.run_number }}.apk abaixo e abra no celular.
-          files: WASurvey-*.apk
+          files: |
+            WASurvey-*.apk
+            WASurvey.apk

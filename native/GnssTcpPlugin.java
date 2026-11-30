@@ -492,7 +492,7 @@ public class GnssTcpPlugin extends Plugin {
                 String dir = o.optString("dir", "data");
                 java.io.File src = path.startsWith("/") ? new java.io.File(path) : new java.io.File("cache".equals(dir) ? ctx().getCacheDir() : ctx().getFilesDir(), path);
                 if (!src.exists()) { call.reject("Arquivo não encontrado: " + src.getName()); return; }
-                java.io.File dst = new java.io.File(pasta, src.getName());
+                java.io.File dst = new java.io.File(pasta, o.optString("name", src.getName()));
                 if (!src.getCanonicalPath().equals(dst.getCanonicalPath())) {
                     try (InputStream in = new java.io.FileInputStream(src); java.io.FileOutputStream out = new java.io.FileOutputStream(dst)) {
                         byte[] buf = new byte[65536]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
@@ -514,6 +514,26 @@ public class GnssTcpPlugin extends Plugin {
         } catch (Exception e) {
             call.reject(e.getMessage() == null ? e.toString() : e.getMessage());
         }
+    }
+
+    /** Compartilhar o app com um amigo: texto (link) pela folha de compartilhar do Android. */
+    @PluginMethod
+    public void shareText(PluginCall call) {
+        try {
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(android.content.Intent.EXTRA_TEXT, call.getString("text", ""));
+            getActivity().startActivity(android.content.Intent.createChooser(i, call.getString("title", "Compartilhar")));
+            call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage() == null ? e.toString() : e.getMessage()); }
+    }
+
+    /** Caminho do APK instalado (para enviar o próprio app, sem internet). */
+    @PluginMethod
+    public void appApk(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("path", getContext().getApplicationInfo().sourceDir);
+        call.resolve(r);
     }
 
     // ---------- atualização do app ----------

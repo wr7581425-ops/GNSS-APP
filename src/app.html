@@ -2273,6 +2273,10 @@ function vConfig(){
   return `<span class="ttl">Configurações</span>
   ${bannerAtualizacao()}
   ${licCartao()}
+  <section class="card"><h3>Compartilhar o app</h3>
+    <span class="muted small">Mande o WA Survey para um amigo. Ele instala, ganha ${LIC_TESTE_DIAS} dias de teste e depois pode ativar a licença dele.</span>
+    <div class="grid2"><button class="pri" data-act="compApk">Enviar o app (arquivo)</button><button data-act="compLink">Enviar link de download</button></div>
+    <span class="muted small">O arquivo vai pelo WhatsApp e funciona até sem internet. O link baixa sempre a versão mais nova.</span></section>
   ${sec("Versão e backup",`<div class="kv"><span>Versão instalada</span><b>${esc(APP_VERSAO)}</b></div>
     <div class="grid2"><button data-act="verAtualiz">Procurar atualização</button><button data-act="backup">Fazer backup das obras</button></div>
     <button data-act="restaurar">Restaurar backup</button>
@@ -3119,6 +3123,11 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
     ligarNtrip();return}
   if(a==="corrOn"){S.corrLigada=true;S.corrDesde=Date.now();render();toast(S.correcao==="ntrip"?"Conectando ao caster NTRIP…":"Correção ligada")}
   if(a==="atualizar"){instalarAtualizacao();return}
+  if(a==="compApk"){(async()=>{try{const r=await NP.GnssTcp.appApk();await NP.GnssTcp.shareFiles({files:[{path:r.path,name:`WASurvey-${APP_VERSAO}.apk`}],mime:"application/vnd.android.package-archive",title:"Enviar o WA Survey"})}
+    catch(e){toast("Não deu para enviar o arquivo: "+(e.message||e)+". Use o link.")}})();return}
+  if(a==="compLink"){const txt=`Baixe o WA Survey, app de topografia GNSS (${LIC_TESTE_DIAS} dias grátis):\n${LINK_APP}\n\nNo Android, abra o arquivo baixado e toque em Instalar.`;
+    if(NATIVO&&NP.GnssTcp.shareText)NP.GnssTcp.shareText({text:txt,title:"Compartilhar o WA Survey"}).catch(()=>{location.href="https://wa.me/?text="+encodeURIComponent(txt)});
+    else navigator.clipboard?.writeText(txt).then(()=>toast("Link copiado"),()=>toast(LINK_APP));return}
   if(a==="verAtualiz"){verificarAtualizacao(true);return}
   if(a==="backup"){fazerBackup();return}
   if(a==="restaurar"){restaurarBackup();return}
@@ -4634,6 +4643,7 @@ function numVersao(v){const m=String(v||"").match(/(\d+)\.(\d+)\.(\d+)/);return 
 // Atualização obrigatória: quando a versão nova pede, o app dá OBRIG_DIAS para atualizar (pode estar sem internet no campo);
 // depois disso fica só leitura até instalar. Vale só a partir desta versão (as antigas não têm esse controle).
 const OBRIG_DIAS=3;
+const LINK_APP="https://github.com/wr7581425-ops/WA-Survey-Atualizacoes/releases/latest/download/WASurvey.apk";
 function obrigPendente(){if(!S.obrig)return false;if(APP_VERSAO==="teste")return false;if(numVersao(S.obrig.versao)<=numVersao(APP_VERSAO)){S.obrig=null;salvar();return false}return true}
 function obrigVencida(){return obrigPendente()&&Date.now()-S.obrig.desde>OBRIG_DIAS*DIA}
 function obrigBanner(){const falta=Math.max(0,Math.ceil((S.obrig.desde+OBRIG_DIAS*DIA-Date.now())/DIA)),venc=obrigVencida();

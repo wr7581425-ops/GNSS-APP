@@ -1645,8 +1645,8 @@ function vColeta(){
   if(!p) return `<div class="card"><h3>Nenhum projeto aberto</h3><button class="pri" data-go="projetos">Abrir ou criar projeto</button></div>`;
   const pode=podeColetar();
   const motivo=!S.conectado?"Conecte o receptor primeiro.":S.soFix&&G.fix!==4?"Aguardando FIX (critério 'Somente FIX' ligado).":"";
-  const ult=p.pontos.slice(-5).reverse();
-  return `
+  const ult=p.pontos.map((x,i)=>({x,i})).slice(-5).reverse();
+  return `${vMapa(true)}
   <div class="grid2">
     <label class="f">Número do ponto<input class="m" id="pNome" data-bind="pNum" value="${esc(proxNome())}"></label>
     <label class="f">Descrição<input id="pCod" value="${esc(S.codigo)}" data-bind="codigo" placeholder="Ex.: MF, poste, cerca"></label>
@@ -1682,7 +1682,7 @@ function vColeta(){
   <div class="grid2"><button data-go="pontos">Lista de pontos (${p.pontos.filter(x=>!["PROJ","CALC"].includes(x.st)).length})</button><button data-go="mapa">Ver no mapa</button></div>
   <section style="display:flex;flex-direction:column;gap:8px">
     <div class="split"><span class="eyebrow">Últimos pontos</span><span class="muted small">${p.pontos.length} no projeto</span></div>
-    ${ult.length?`<div class="list">${ult.map(x=>`<div class="row"><b class="m">${esc(x.nome)}</b><span class="muted">${esc(x.cod)} · ${br(x.h_rms)} m</span><span class="${x.st==="FIX"?"st-fix":"st-float"}">${x.st}</span></div>`).join("")}</div>`:`<p class="muted small" style="margin:0">Nenhum ponto ainda. O primeiro aparece aqui.</p>`}
+    ${ult.length?`<div class="list">${ult.map(({x,i})=>`<button class="row" data-ptultimo="${i}" style="width:100%;text-align:left;cursor:pointer${S.ptSel===i?";outline:2px solid var(--accent)":""}"><b class="m">${esc(x.nome)}</b><span class="muted">${esc(x.cod)} · ${br(x.h_rms)} m</span><span class="${x.st==="FIX"?"st-fix":"st-float"}">${x.st}</span></button>`).join("")}</div><span class="muted small">Toque num ponto para editar ou apagar.</span>`:`<p class="muted small" style="margin:0">Nenhum ponto ainda. O primeiro aparece aqui.</p>`}
   </section>`;
 }
 let exportTxt="";
@@ -2218,10 +2218,11 @@ function vPontos(){
     ${aberto?`<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--line)">
       <div class="kv"><span>Data / hora</span><b>${x.quando?new Date(x.quando).toLocaleString("pt-BR"):"—"}</b></div>
       <div class="kv"><span>Latitude</span><b class="m">${x.lat!=null?gms(x.lat,"N","S"):"—"}</b></div><div class="kv"><span>Longitude</span><b class="m">${x.lon!=null?gms(x.lon,"E","W"):"—"}</b></div>
-      ${ehCol(x)?`<div class="kv"><span>Altura da antena</span><b class="m">${br(x.alt||0)} m</b></div><div class="kv"><span>Precisão H</span><b class="m">${br(x.h_rms||0)} m</b></div>`:""}
+      ${ehCol(x)?`<div class="kv"><span>Precisão H</span><b class="m">${br(x.h_rms||0)} m</b></div>`:""}
       ${x.rn?`<div class="kv"><span>Cota pela RN</span><b>${esc(x.rn)}</b></div>`:""}
       ${x.estaq?`<div class="kv"><span>Estaqueado de ${esc(x.estaq.alvo)}</span><b class="m">erro ${br(x.estaq.dist)} m · ΔZ ${br(x.estaq.dH)} m</b></div>`:""}
-      <div class="grid2"><label class="f">Nome<input data-ptnome="${i}" value="${esc(x.nome)}"></label><label class="f">Descrição<input data-ptcod="${i}" value="${esc(x.cod||"")}"></label></div>
+      <div class="grid2"><label class="f">Nome<input data-ptnome="${i}" value="${esc(x.nome)}"></label><label class="f">Descrição<input data-ptcod="${i}" value="${esc(x.cod||"")}"></label>
+      ${ehCol(x)?`<label class="f">Altura do bastão (m)<input class="m" inputmode="decimal" data-ptalt="${i}" value="${esc(fmtBR(+x.alt||0))}"></label><div class="kv"><span>Cota</span><b class="m">${br(x.h,3)} m</b></div>`:""}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button style="min-height:36px;font-size:13px" data-locp="${i}">Locar</button><button style="min-height:36px;font-size:13px" data-ptmapa="${i}">No mapa</button>
       ${S.ptApagar===i?`<button style="min-height:36px;font-size:13px;background:var(--bad,#c33);color:#fff" data-ptdel="${i}">Confirmar apagar</button>`:`<button style="min-height:36px;font-size:13px" data-ptapg="${i}">Apagar</button>`}</div></div>`:""}</div>`}).join("")}</div>${lista.length>(R.ptLim||200)?`<button data-act="ptMais">Mostrar mais (${lista.length-(R.ptLim||200)} restantes)</button>`:""}`
   :`<p class="muted small" style="margin:0">Nenhum ponto${q?" encontrado":f==="coletados"?" coletado ainda":""}.</p>`}`;
@@ -2248,7 +2249,9 @@ function ptSelCard(){
   const [E,N]=ptEN(p);const d=S.conectado?Math.hypot(E-G.E,N-G.N):null;
   if(S.ptEdit)return `<section class="card hl"><div class="split"><h3>Editar ponto</h3><button style="min-height:34px;font-size:13px" data-act="ptFechar">Fechar</button></div>
     <div class="grid2"><label class="f">Nº do ponto<input class="m" data-bind="peNome" value="${esc(S.peNome)}"></label><label class="f">Descrição<input data-bind="peDesc" value="${esc(S.peDesc)}"></label>
+    ${S.peAlt!==""?`<label class="f">Altura do bastão (m)<input class="m" inputmode="decimal" data-bind="peAlt" value="${esc(S.peAlt)}"></label>`:""}
     <label class="f">Cota (m)<input class="m" inputmode="decimal" data-bind="peH" value="${esc(S.peH)}"></label></div>
+    ${S.peAlt!==""?`<span class="muted small">Mudando a altura do bastão, a cota é recalculada sozinha. Só mude a cota à mão se quiser outro valor.</span>`:""}
     <div class="grid2"><button data-act="ptCancelar">Cancelar</button><button class="pri" data-act="ptSalvar">Salvar</button></div></section>`;
   return `<section class="card hl" style="gap:8px">
     <div class="split"><h3><span class="m">${esc(p.nome)}</span> <span class="muted small">${esc(p.cod||"")}</span></h3><button style="min-height:34px;font-size:13px" data-act="ptFechar">Fechar</button></div>
@@ -2764,10 +2767,10 @@ async function pararDrone(silencio){
   if(!silencio)toast("Drone RTK desligado. Voltando o receptor para rover…");
   await voltarRover();render();if(!silencio)toast("Receptor de volta em rover. Já pode ligar o NTRIP.")}
 function fmtBR(v){return v.toFixed(3)}
-function vMapa(){
+function vMapa(compacto){
   const pts=proj()?.pontos||[];
   if(S.seguir||S.mapCE===null){S.mapCE=G.E;S.mapCN=G.N}
-  const W=Math.round(Math.max(300,Math.min((window.innerWidth||390)-32,1000))),H=Math.round(Math.max(400,(window.innerHeight||800)-(S.loc?520:S.ptSel!=null?470:300))),mpp=S.zoom/100; // 1 unidade = 1 px
+  const W=Math.round(Math.max(300,Math.min((window.innerWidth||390)-32,1000))),H=compacto?Math.round(Math.max(320,Math.min(440,(window.innerHeight||800)*0.46))):Math.round(Math.max(400,(window.innerHeight||800)-(S.loc?520:S.ptSel!=null?470:300))),mpp=S.zoom/100; // 1 unidade = 1 px
   const X=e=>W/2+(e-S.mapCE)/mpp, Y=n=>H/2-(n-S.mapCN)/mpp;
   const passos=[1,2,5,10,20,50,100,200,500,1000];const gstep=passos.find(s=>s/mpp>=60)||1000;
   let grid="";const e0=Math.floor((S.mapCE-W/2*mpp)/gstep)*gstep,n0=Math.floor((S.mapCN-H/2*mpp)/gstep)*gstep;
@@ -2801,7 +2804,7 @@ function vMapa(){
   const tb=(act,ic,lbl,on)=>`<button class="mtb${on?" on":""}" data-act="${act}" aria-label="${lbl}" title="${lbl}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></button>`;
   const ICM={camada:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',tudo:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',centro:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',mais:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',regua:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',grade:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 16h6M14 20h6"/>',lista:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'};
   const alt=alturaVertical();
-  return `${S.loc?locPainel(true):""}${ptSelCard()}
+  const out=`${!compacto&&S.loc?locPainel(true):""}${ptSelCard()}
   <section id="mapBox" style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0B131B;height:${H}px">
     <svg id="mapSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa com a posição atual e os pontos coletados" style="display:block;width:100%;height:100%;touch-action:none;user-select:none">
       <rect width="${W}" height="${H}" fill="#0B131B"/><g id="mapG">${tiles}${grid}${pSvg}${base}${alvo}${seta}</g>
@@ -2835,6 +2838,7 @@ function vMapa(){
   ${S.altTipo&&S.altTipo!=="vertical"?`<span class="muted small" style="margin-top:-6px">Altura vertical usada: ${br(alt)} m (${S.altTipo==="inclinada"?"medida inclinada":"até o centro de fase"}) · ajuste em Dispositivo › Antena</span>`:""}
   ${descRecentes().length?`<div style="display:flex;gap:6px;overflow-x:auto;margin-top:-4px">${descRecentes().map(d=>`<button style="min-height:32px;font-size:13px;padding:0 10px;flex:0 0 auto" data-desc="${esc(d)}" aria-pressed="${S.codigo===d}">${esc(d)}</button>`).join("")}</div>`:""}
   ${S.cfg.fundoMapa!=="grade"?`<p class="muted small" style="margin:0">Arraste para mover, use dois dedos para zoom. ${fundoAt==="sat"?"Imagens © Esri, Maxar, Earthstar Geographics.":"© colaboradores do OpenStreetMap."}</p>`:`<p class="muted small" style="margin:0">Arraste para mover, use dois dedos para zoom.</p>`}`;
+  return compacto?out.slice(0,out.indexOf('<div class="mbar">')):out;
 }
 function mapaRapida(){
   const it=[["Pontos","go:pontos"],["Coleta detalhada","go:coleta"],["Ver tudo","act:verTudo"],["Fundo","act:mapFundo"],["Medir","ferr:medir"],["Área","ferr:area"],["Locar ponto","act:abrirLoc"],["Locar linha","ferr:locLinha"],["Criar linha","ferr:linha"],["Offset","ferr:offset"],["Irradiação","ferr:irradiar"],["Cálculos","go:calc"],["Info posição","go:infopos"],["Antena","go:antena"],["Correção","sub:correcao"],["Fechar","act:mapRapida"]];
@@ -3036,17 +3040,18 @@ function render(full=true){
 // ---------- Ações ----------
 document.addEventListener("click",e=>{
   const sel=e.target.closest("[data-ptsel]");
-  if(R.reguaOn&&S.tela==="mapa"&&e.target.closest("#mapSvg")){
+  if(R.reguaOn&&["mapa","coleta"].includes(S.tela)&&e.target.closest("#mapSvg")){
     let q=null;if(sel){const p=proj().pontos[+sel.dataset.ptsel];if(p){const [pe,pn]=ptEN(p);q={E:pe,N:pn,nome:p.nome}}}
     else{const sv=$("mapSvg"),r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,k=vb.width/r.width,mpp=S.zoom/100;
       q={E:S.mapCE+((e.clientX-r.left)*k-vb.width/2)*mpp,N:S.mapCN-((e.clientY-r.top)*k-vb.height/2)*mpp}}
     if(q){(R.regua=R.regua||[]).push(q);S.seguir=false;render()}return}
-  if(sel&&S.tela==="mapa"){const ep=proj()?.pontos[+sel.dataset.ptsel];if(ep&&(ep.cod==="ESTACA"||ep.grp)){R.eqSel=R.eqSel===+sel.dataset.ptsel?null:+sel.dataset.ptsel;S.ptSel=null;render();return}}
+  if(sel&&["mapa","coleta"].includes(S.tela)){const ep=proj()?.pontos[+sel.dataset.ptsel];if(ep&&(ep.cod==="ESTACA"||ep.grp)){R.eqSel=R.eqSel===+sel.dataset.ptsel?null:+sel.dataset.ptsel;S.ptSel=null;render();return}}
   if(sel){S.ptSel=+sel.dataset.ptsel;S.ptEdit=false;S.ptDelConf=false;S.seguir=false;render();return}
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.ptf){S.ptFiltro=b.dataset.ptf;S.ptAberto=null;render();return}
   if(b.dataset.ptabre!==undefined){const i=+b.dataset.ptabre;S.ptAberto=S.ptAberto===i?null:i;S.ptApagar=null;render();return}
   if(b.dataset.ptapg!==undefined){S.ptApagar=+b.dataset.ptapg;render();return}
+  if(b.dataset.ptultimo!==undefined){S.ptSel=+b.dataset.ptultimo;S.ptEdit=false;S.ptDelConf=false;render();window.scrollTo({top:0,behavior:"smooth"});return}
   if(b.dataset.ptmapa!==undefined){const i=+b.dataset.ptmapa,x=proj().pontos[i],[E,N]=ptEN(x);S.ptSel=i;S.seguir=false;S.mapCE=E;S.mapCN=N;go("mapa");return}
   if(S.tela==="projetos"&&(b.dataset.go||b.dataset.aba||b.dataset.tile||b.dataset.sub||b.id==="hBack")&&b.dataset.go!=="projetos"&&obraSuja())toast("Atenção: o projeto tem alterações NÃO salvas");
   if(b.dataset.go){S.tela=b.dataset.go;exportTxt="";render();return}
@@ -3208,11 +3213,14 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="compartilhar")compartilharArquivo();
   if(a==="ptFechar"){S.ptSel=null;S.ptEdit=false;S.ptDelConf=false;render()}
   if(a==="ptLocar"){S.loc={tipo:"ponto",idx:S.ptSel};S.ptSel=null;chegouAviso=false;S.tela="locacao";render();toast("Locação iniciada")}
-  if(a==="ptEditar"){const p=proj().pontos[S.ptSel];S.peNome=p.nome;S.peDesc=p.cod||"";S.peH=fmtBR(p.h);S.ptEdit=true;render()}
+  if(a==="ptEditar"){const p=proj().pontos[S.ptSel];S.peNome=p.nome;S.peDesc=p.cod||"";S.peH=fmtBR(p.h);S.peHorig=S.peH;S.peAlt=p.alt!=null?fmtBR(+p.alt):"";S.peAltOrig=S.peAlt;S.ptEdit=true;render()}
   if(a==="ptCancelar"){S.ptEdit=false;render()}
   if(a==="ptSalvar"){const pts=proj().pontos,p=pts[S.ptSel],nome=(S.peNome||"").trim();if(!nome){toast("Informe o número");return}
     if(pts.some((x,i)=>i!==S.ptSel&&x.nome===nome)){toast(`Já existe ${nome} no projeto`);return}
-    p.nome=nome;p.cod=(S.peDesc||"").trim();const h=num(S.peH);if(!isNaN(h))p.h=h;p.editado=true;S.ptEdit=false;salvar();render();toast("Ponto atualizado")}
+    p.nome=nome;p.cod=(S.peDesc||"").trim();let msg="Ponto atualizado";
+    const h=num(S.peH);if(!isNaN(h)&&S.peH!==S.peHorig){p.h=h;p.editado=true}
+    else{const al=num(S.peAlt);if(S.peAlt!==S.peAltOrig&&!isNaN(al)&&al>=0&&al<20){ptMudarAlt(p,al);msg=`Bastão ${br(al)} m · nova cota ${br(p.h)} m`}}
+    p.editado=true;S.ptEdit=false;salvar();render();toast(msg)}
   if(a==="ptDel"){S.ptDelConf=true;render()}
   if(a==="ptApagar"){const pts=proj().pontos,x=pts[S.ptSel];if(S.loc?.tipo==="ponto")S.loc=null;pts.splice(S.ptSel,1);S.ptSel=null;S.ptDelConf=false;salvar();render();toast(x.nome+" apagado")}
   if(a==="calcVoltar"){S.ferr=null;S.aba="ferramentas";S.tela="home";render()}
@@ -3292,6 +3300,7 @@ document.addEventListener("input",e=>{const el=e.target;if(el.dataset.obra){cons
 document.addEventListener("change",e=>{const el=e.target;
   if(el.dataset.dig&&R.dig){R.dig[el.dataset.dig]=el.type==="checkbox"?el.checked:el.value;return}
   if(el.dataset.ptnome!==undefined){const p=proj(),i=+el.dataset.ptnome,v=el.value.trim();if(!v){render();return}if(p.pontos.some((x,k)=>k!==i&&x.nome===v)){toast("Já existe "+v);render();return}p.pontos[i].nome=v;salvar();toast("Nome alterado");return}
+  if(el.dataset.ptalt!==undefined){const x=proj().pontos[+el.dataset.ptalt],v=num(el.value);if(isNaN(v)||v<0||v>20){toast("Altura inválida");render();return}const d=ptMudarAlt(x,v);salvar();render();if(d)toast(`Bastão ${br(v)} m · nova cota ${br(x.h)} m`);return}
   if(el.dataset.ptcod!==undefined){proj().pontos[+el.dataset.ptcod].cod=el.value.trim();salvar();toast("Descrição alterada");return}
   if(el.dataset.bind==="ptOrdem"){S.ptOrdem=el.value;render();return}
   if(el.dataset.bind==="obsUn"){S.obsUn=el.value;salvar();render();return}
@@ -3483,6 +3492,8 @@ function eqPainel(){if(R.reguaOn||S.loc)return "";const b=eqSelInfo();if(!b)retu
     ${b.ok&&!na?`<span class="small m">${[dir(b.dN,"Norte","Sul"),dir(b.dE,"Leste","Oeste")].filter(Boolean).join(" · ")}</span>`:""}
     <button style="min-height:34px" data-locp="${b.i}">Locar ${esc(b.p.nome)}</button></div>`}
 function ptOpts(sel,comAtual){const pts=proj()?.pontos||[];return (comAtual?`<option value="atual" ${sel==="atual"?"selected":""}>Posição atual</option>`:"")+pts.map((p,i)=>`<option value="${i}" ${String(sel)===String(i)?"selected":""}>${esc(p.nome)} · ${esc(p.cod)}</option>`).join("")}
+// troca a altura do bastão de um ponto coletado: a cota do chão muda na mesma medida (antena fica onde estava)
+function ptMudarAlt(p,nova){const ant=+p.alt||0,d=ant-nova;if(Math.abs(d)<1e-6)return 0;p.h+=d;if(p.hElip!=null)p.hElip+=d;p.alt=nova;p.editado=true;return d}
 function novoPonto(nome,cod,E,N,h){const [lat,lon]=fromUTM(E,N,zonaAtual(),hemiAtual());proj().pontos.push({nome,cod,lat,lon,E,N,h,h_rms:0,st:"CALC",alt:0,quando:new Date().toISOString()})}
 function estaca(m){const I=num(S.cfg.estacaInt)||20,e=Math.floor(m/I+1e-9),r=m-e*I;return `Est. ${e} + ${br(r)}`}
 function polyLen(ps){let L=0;for(let i=1;i<ps.length;i++)L+=Math.hypot(ps[i].E-ps[i-1].E,ps[i].N-ps[i-1].N);return L}

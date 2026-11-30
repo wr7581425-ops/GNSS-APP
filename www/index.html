@@ -2523,8 +2523,7 @@ function licCartao(){const e=licEstado(),cor=!e.ok?"var(--bad)":e.tipo==="teste"
     <button class="${e.ok&&e.tipo!=="teste"?"":"pri"}" data-act="licAbrir">${e.tipo==="vitalicia"?"Ver licença":e.tipo==="mensal"||e.tipo==="anual"?"Ver ou renovar licença":"Ativar licença · planos e pagamento"}</button></section>`}
 function licAviso(){const e=licEstado();
   if(e.tipo==="carencia")return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left;border-color:var(--bad)"><b>Licença vencida em ${fDataLic(e.ate)}</b> · carência: o app funciona por mais ${e.falta} ${e.falta===1?"dia":"dias"}. Toque para renovar.</button>`;
-  if(obrigPendente())return obrigBanner();
-  if(!e.ok)return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left;border-color:var(--bad)"><b>${e.tipo==="relogio"?"Data do celular atrasada":"Licença vencida"}</b> · modo só leitura. Toque para ativar.</button>`;
+  if(!e.ok&&e.tipo!=="atualizar")return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left;border-color:var(--bad)"><b>${e.tipo==="relogio"?"Data do celular atrasada":"Licença vencida"}</b> · modo só leitura. Toque para ativar.</button>`;
   if(e.tipo==="teste"&&e.falta>5)return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left">Teste grátis: faltam ${e.falta} dias. Toque para ver os planos e ativar.</button>`;
   if(["teste","mensal","anual"].includes(e.tipo)&&e.falta<=5)return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left">${e.tipo==="teste"?"Teste grátis":"Licença "+LIC_PLANOS[e.tipo].nome.toLowerCase()}: ${e.falta<1?"vence hoje":e.falta===1?"falta 1 dia":"faltam "+e.falta+" dias"}. Toque para ativar ou renovar.</button>`;
   return ""}
@@ -4654,7 +4653,7 @@ function obrigVencida(){return obrigPendente()&&Date.now()-S.obrig.desde>OBRIG_D
 function obrigBanner(){const falta=Math.max(0,Math.ceil((S.obrig.desde+OBRIG_DIAS*DIA-Date.now())/DIA)),venc=obrigVencida();
   return `<section class="card" style="border:2px solid ${venc?"var(--bad)":"var(--float)"}"><b style="color:${venc?"var(--bad)":"var(--float)"}">Atualização obrigatória: versão ${esc(S.obrig.versao)}</b>
     <span class="small">${venc?"O prazo acabou: o app está só para leitura até atualizar.":`Atualize em até ${falta} ${falta===1?"dia":"dias"}. Depois disso o app fica só para leitura.`}</span>
-    ${R.baixando?`<span class="small">Baixando… ${R.baixando.total?Math.round(R.baixando.bytes/R.baixando.total*100)+"%":br(R.baixando.bytes/1048576,1)+" MB"}</span>`:`<button class="pri" data-act="${R.atualiz?.url?"atualizar":"verAtualiz"}">${R.atualiz?.url?"Atualizar agora":"Procurar a atualização"}</button>`}</section>`}
+    ${R.baixando?`<span class="small">Baixando… ${R.baixando.total?Math.round(R.baixando.bytes/R.baixando.total*100)+"%":br(R.baixando.bytes/1048576,1)+" MB"}</span>`:`<button class="pri" data-act="${R.atualiz?.url?"atualizar":"verAtualiz"}">${R.atualiz?.url?`Atualizar agora${R.atualiz.mb?` (${br(R.atualiz.mb,1)} MB)`:""}`:"Procurar a atualização"}</button><span class="muted small">Instala por cima: os projetos e a licença continuam.</span>`}</section>`}
 setInterval(()=>{if(NATIVO)verificarAtualizacao(false)},6*3600000);
 async function verificarAtualizacao(manual){
   if(!NATIVO){if(manual)toast("Só no app instalado");return}
@@ -4674,7 +4673,7 @@ async function instalarAtualizacao(){
     if(m.includes("PERMISSAO"))toast("Permita “Instalar apps desconhecidos” para o WA Survey e toque em Atualizar de novo");
     else toast("Não consegui baixar: "+m)}
 }
-function bannerAtualizacao(){const a=R.atualiz;if(!a?.tem||obrigPendente())return "";
+function bannerAtualizacao(){if(obrigPendente())return obrigBanner();const a=R.atualiz;if(!a?.tem)return "";
   return `<section class="card" style="border:2px solid var(--fix);background:var(--fix-bg)"><div class="split"><b style="color:var(--fix)">Nova versão ${esc(a.versao)} disponível</b><span class="muted small">você está na ${esc(APP_VERSAO)}</span></div>
     ${R.baixando?`<span class="small">Baixando… ${R.baixando.total?Math.round(R.baixando.bytes/R.baixando.total*100)+"%":br(R.baixando.bytes/1048576,1)+" MB"}</span>`:`<button class="pri" data-act="atualizar">Atualizar agora (${br(a.mb,1)} MB)</button><span class="muted small">Instala por cima: obras, pontos e configurações continuam.</span>`}</section>`}
 // ---------- backup das obras ----------

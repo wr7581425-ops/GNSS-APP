@@ -1968,9 +1968,11 @@ function vLocacao(){
   return `<span class="ttl">Locação</span>
   <div class="subtabs" role="tablist">
     <button role="tab" data-lcmodo="lista" aria-selected="${modo==="lista"}">Pontos do projeto</button>
+    <button role="tab" data-lcmodo="mapa" aria-selected="${modo==="mapa"}">No mapa</button>
     <button role="tab" data-lcmodo="digitar" aria-selected="${modo==="digitar"}">Digitar coordenadas</button>
     <button role="tab" data-ferr="locLinha">Locar linha</button>
   </div>
+  ${modo==="mapa"?`<span class="muted small">Toque num ponto do mapa e depois em <b>Locar</b>.</span>${vMapa(true)}`:""}
   ${modo==="lista"?`
     <label class="f">Buscar por número ou descrição<input data-bind="lcBusca" value="${esc(S.lcBusca||"")}" placeholder="Ex.: 0012 ou estaca"></label>
     ${lista.length?`<div class="list">${lista.slice().reverse().map(({p,i})=>{const [E,N]=ptEN(p);const d=S.conectado?Math.hypot(E-G.E,N-G.N):null;
@@ -3044,7 +3046,9 @@ function render(full=true){
   if(!full&&!["home","info","painel","coleta","mapa","locacao","calc"].includes(S.tela)&&!(S.tela==="receptor"&&(["nmea","conexao","baserover","estatico","ajuste","console","drone"].includes(S.sub)||(S.sub==="correcao"&&!R.mounts.length)))) return;
   const v=$("view");
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
+  const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
   v.innerHTML=({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
   // escolha guardada que não existe mais na lista (ex.: ponto apagado): a tela mostrava outro ponto e o cálculo usava o antigo → alinha com o que aparece
   v.querySelectorAll("select[data-bind]").forEach(s=>{const k=s.dataset.bind;if(S[k]!==undefined&&S[k]!==null&&s.value!==String(S[k])&&![...s.options].some(o=>o.value===String(S[k])))S[k]=s.value});
@@ -3054,12 +3058,12 @@ function render(full=true){
 // ---------- Ações ----------
 document.addEventListener("click",e=>{
   const sel=e.target.closest("[data-ptsel]");
-  if(R.reguaOn&&["mapa","coleta"].includes(S.tela)&&e.target.closest("#mapSvg")){
+  if(R.reguaOn&&["mapa","coleta","locacao"].includes(S.tela)&&e.target.closest("#mapSvg")){
     let q=null;if(sel){const p=proj().pontos[+sel.dataset.ptsel];if(p){const [pe,pn]=ptEN(p);q={E:pe,N:pn,nome:p.nome}}}
     else{const sv=$("mapSvg"),r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,k=vb.width/r.width,mpp=S.zoom/100;
       q={E:S.mapCE+((e.clientX-r.left)*k-vb.width/2)*mpp,N:S.mapCN-((e.clientY-r.top)*k-vb.height/2)*mpp}}
     if(q){(R.regua=R.regua||[]).push(q);S.seguir=false;render()}return}
-  if(sel&&["mapa","coleta"].includes(S.tela)){const ep=proj()?.pontos[+sel.dataset.ptsel];if(ep&&(ep.cod==="ESTACA"||ep.grp)){R.eqSel=R.eqSel===+sel.dataset.ptsel?null:+sel.dataset.ptsel;S.ptSel=null;render();return}}
+  if(sel&&["mapa","coleta","locacao"].includes(S.tela)){const ep=proj()?.pontos[+sel.dataset.ptsel];if(ep&&(ep.cod==="ESTACA"||ep.grp)){R.eqSel=R.eqSel===+sel.dataset.ptsel?null:+sel.dataset.ptsel;S.ptSel=null;render();return}}
   if(sel){S.ptSel=+sel.dataset.ptsel;S.ptEdit=false;S.ptDelConf=false;S.seguir=false;render();return}
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.ptf){S.ptFiltro=b.dataset.ptf;S.ptAberto=null;render();return}

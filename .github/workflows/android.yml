@@ -77,6 +77,7 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           if echo "$MSG" | grep -qi "\[opcional\]"; then echo "marca=" >> $GITHUB_OUTPUT; else echo "marca=[obrigatoria]" >> $GITHUB_OUTPUT; fi
+          if [ -s painel-url.txt ]; then echo "painel=painel: $(head -1 painel-url.txt | tr -d '\r\n ')" >> $GITHUB_OUTPUT; else echo "painel=" >> $GITHUB_OUTPUT; fi
 
       - name: APK com nome fixo para o link de download
         run: cp /tmp/WASurvey.apk WASurvey.apk
@@ -90,6 +91,7 @@ jobs:
           body: |
             ${{ steps.obrig.outputs.marca }}
             APK do WA Survey para Android.
+            ${{ steps.obrig.outputs.painel }}
             Baixe o arquivo WASurvey-1.0.${{ github.run_number }}.apk abaixo e abra no celular.
           files: |
             WASurvey-*.apk

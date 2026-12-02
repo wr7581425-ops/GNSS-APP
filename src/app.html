@@ -2469,11 +2469,20 @@ function b64dec(s){const x=atob(s);return Uint8Array.from(x,c=>c.charCodeAt(0))}
 function licCodigoDe(id){const h=nacl.hash(utf8("WAS-ID|"+id));const c=b32enc(h.slice(0,8)).slice(0,12);return c.slice(0,4)+"-"+c.slice(4,8)+"-"+c.slice(8,12)}
 async function licIniciar(){
   let id=null;
-  if(NATIVO){try{id=(await NP.GnssTcp.aparelhoId()).id}catch(e){}}
+  if(NATIVO){try{const r=await NP.GnssTcp.aparelhoId();id=r.id;R.modelo=r.modelo||""}catch(e){}}
   if(!id){try{id=localStorage.getItem("wa_aparelho");if(!id){id=Array.from(nacl.randomBytes(8),b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("wa_aparelho",id)}}catch(e){id="sem-id"}}
   R.licCodigo=licCodigoDe(id);
   if(!S.licInicio){S.licInicio=Date.now();salvar()}
-  licRelogio();render()}
+  licRelogio();render();setTimeout(()=>painelPing(false),8000)}
+// ---------- Painel do dono: o app avisa (código, versão, situação da licença) para a lista de aparelhos ativos ----------
+// O endereço vem no texto da versão publicada ("painel: https://script.google.com/...") e fica guardado.
+function painelPing(forcar){
+  const u=S.painelUrl;if(!u||!R.licCodigo||APP_VERSAO==="teste")return;
+  if(!forcar&&S.pingT&&Date.now()-S.pingT<6*3600000)return;
+  const e=licEstado(),sit=e.tipo==="carencia"?"carencia":e.tipo==="vencida"?"vencida":e.tipo;
+  const body=JSON.stringify({acao:"ping",codigo:R.licCodigo,versao:APP_VERSAO,situacao:sit,vence:e.ate?fDataLic(e.ate):"",modelo:R.modelo||""});
+  fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body}).then(()=>{S.pingT=Date.now();salvar()}).catch(()=>{})}
+setInterval(()=>painelPing(false),3600000);
 // Data usada pela licença: a hora do GNSS (vem dos satélites pelo receptor) vale mais que o relógio do celular.
 // Depois de lida, ela segue contando pelo relógio interno que não muda quando alguém mexe na data (performance.now()).
 // Sem receptor: a data do celular não pode voltar no tempo (guardamos a maior já vista).
@@ -2510,7 +2519,8 @@ function licResumo(e){e=e||licEstado();return ({vitalicia:"Vitalícia",mensal:`M
   teste:`Teste grátis · ${e.falta} ${e.falta===1?"dia":"dias"}`,carencia:`Vencida · carência de ${e.falta} ${e.falta===1?"dia":"dias"}`,"teste-fim":"Teste encerrado (só leitura)",vencida:"Vencida (só leitura)",relogio:"Data do celular atrasada",atualizar:"Atualização obrigatória",carregando:"…"})[e.tipo]||e.tipo}
 function licCartao(){const e=licEstado(),cor=!e.ok?"var(--bad)":e.tipo==="teste"?"var(--float)":"var(--fix)";
   return `<section class="card" style="border-color:${cor}"><div class="split"><h3>Licença</h3><b style="color:${cor}">${esc(licResumo(e))}</b></div>
-    <button class="${e.ok&&e.tipo!=="teste"?"":"pri"}" data-act="licAbrir">${e.tipo==="vitalicia"?"Ver licença":e.tipo==="mensal"||e.tipo==="anual"?"Ver ou renovar licença":"Ativar licença · planos e pagamento"}</button></section>`}
+    <button class="${e.ok&&e.tipo!=="teste"?"":"pri"}" data-act="licAbrir">${e.tipo==="vitalicia"?"Ver licença":e.tipo==="mensal"||e.tipo==="anual"?"Ver ou renovar licença":"Ativar licença · planos e pagamento"}</button>
+    <span class="muted small">Para controle das licenças, o app envia o código deste aparelho, a versão e a situação da licença. Nenhum ponto ou projeto é enviado.</span></section>`}
 function licAviso(){const e=licEstado();
   if(e.tipo==="carencia")return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left;border-color:var(--bad)"><b>Licença vencida em ${fDataLic(e.ate)}</b> · carência: o app funciona por mais ${e.falta} ${e.falta===1?"dia":"dias"}. Toque para renovar.</button>`;
   if(!e.ok&&e.tipo!=="atualizar")return `<button class="banner" data-act="licAbrir" style="width:100%;text-align:left;border-color:var(--bad)"><b>${e.tipo==="relogio"?"Data do celular atrasada":"Licença vencida"}</b> · modo só leitura. Toque para ativar.</button>`;
@@ -4655,6 +4665,8 @@ async function verificarAtualizacao(manual){
   if(!NATIVO){if(manual)toast("Só no app instalado");return}
   try{const r=await fetch(REPO_API,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
     const ap=(j.assets||[]).find(a=>/\.apk$/i.test(a.name));const nova=String(j.tag_name||"").replace(/^v/,"");
+    const pu=String(j.body||"").match(/painel:\s*(https:\/\/script\.google\.com\/\S+)/i);
+    if(pu&&pu[1]!==S.painelUrl){S.painelUrl=pu[1];S.pingT=0;salvar();painelPing(true)}
     R.atualiz={versao:nova,url:ap&&ap.browser_download_url,mb:ap?ap.size/1048576:0,checado:Date.now()};
     if(numVersao(nova)>numVersao(APP_VERSAO)&&ap&&/\[obrigat[oó]ria\]/i.test(j.body||"")){if(S.obrig?.versao!==nova)S.obrig={versao:nova,desde:Date.now()};salvar()}
     if(numVersao(nova)>numVersao(APP_VERSAO)&&ap){R.atualiz.tem=true;if(manual||S.tela==="home")toast("Nova versão "+nova+" disponível")}

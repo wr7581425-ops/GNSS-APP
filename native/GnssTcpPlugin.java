@@ -1146,6 +1146,7 @@ public class GnssTcpPlugin extends Plugin {
         if (id == null || id.isEmpty() || "9774d56d682e549c".equals(id)) id = (Build.MANUFACTURER + "|" + Build.MODEL + "|" + Build.BOARD);
         JSObject r = new JSObject();
         r.put("id", id);
+        r.put("modelo", Build.MANUFACTURER + " " + Build.MODEL);
         call.resolve(r);
     }
 

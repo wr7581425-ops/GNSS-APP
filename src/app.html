@@ -2004,7 +2004,7 @@ setInterval(()=>{
 function tom(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
 
 // ---------- Página de Cálculos ----------
-const FERR=[["estaq","Estaqueamento","estacas de X em X metros"],["pontoLinha","Ponto para linha","estaca e afastamento de um ponto"],["deflexao","Ângulo entre pontos","ângulo e deflexão em B"],["media","Média de pontos","cria ponto médio"],["medir","Distância e azimute","entre pontos (inverso)"],["area","Área e perímetro","polígono por pontos"],["volume","Volume","corte e aterro"],["linha","Linha","ligar A→B→C…"],["locLinha","Locar linha","estaca e afastamento"],["offset","Offset","paralela a A→B"],["estender","Estender / dividir","prolongar A→B"],["irradiar","Irradiação","azimute + distância"],["intersecao","Interseção","de duas linhas"],["converter","Converter coordenadas","UTM ⇄ geográficas, fusos"]];
+const FERR=[["estaq","Estaqueamento","estacas de X em X metros"],["decliv","Declividade","greide, corte e aterro"],["pontoLinha","Ponto para linha","estaca e afastamento de um ponto"],["deflexao","Ângulo entre pontos","ângulo e deflexão em B"],["media","Média de pontos","cria ponto médio"],["medir","Distância e azimute","entre pontos (inverso)"],["area","Área e perímetro","polígono por pontos"],["volume","Volume","corte e aterro"],["linha","Linha","ligar A→B→C…"],["locLinha","Locar linha","estaca e afastamento"],["offset","Offset","paralela a A→B"],["estender","Estender / dividir","prolongar A→B"],["irradiar","Irradiação","azimute + distância"],["intersecao","Interseção","de duas linhas"],["converter","Converter coordenadas","UTM ⇄ geográficas, fusos"]];
 function vCalc(){
   const grade=`<div class="grid2">${FERR.map(([k,n,d])=>`<button class="opt" data-ferr="${k}" aria-pressed="${S.ferr===k}" style="min-height:66px">${n}<small>${d}</small></button>`).join("")}</div>`;
   if(!S.ferr)return `<span class="ttl">Cálculos</span><span class="muted small">Escolha uma ferramenta. Os resultados que geram pontos entram no projeto em azul.</span>${grade}`;
@@ -2040,6 +2040,7 @@ function selLista(chave,rotulo){
 
 // ---------- Telas iniciais com ícones ----------
 const IC={
+  decliv:'<path d="M2 21h20"/><path d="M3 9l18 8"/><path d="M8 11.2V21M14 13.9V21"/><circle cx="17" cy="5" r="1.3"/><circle cx="21" cy="9" r="1.3"/><path d="M21.5 4.5l-5 5"/>',
   estaq:'<path d="M2 21h20" stroke-dasharray="2 2.5"/><path d="M5 21V7M12 21V9M19 21V11"/><path d="M5 7l4 1.5-4 1.5M12 9l4 1.5-4 1.5M19 11l3 1-3 1"/>',
   chave:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
   drone:'<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2.5"/><circle cx="19" cy="7" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/>',
@@ -2094,7 +2095,7 @@ const TILES={
            ["locarPonto","Locar ponto","locarPonto","vermelho",()=>{S.lcModo="lista";go("locacao")}],["locarLinha","Locar linha","locarLinha","rosa",()=>calc("locLinha")],["linha","Criar linha","linha","teal",()=>calc("linha")],
            ["pontos2","Lista de pontos","pontos","ciano",()=>go("pontos")]],
   ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],
-           ["estaq","Estaqueamento","estaq","laranja",()=>calc("estaq")],["offset","Offset","offset","roxo",()=>calc("offset")],["estender","Estender e dividir","estender","violeta",()=>calc("estender")],["irradiar","Irradiação","irradiar","teal",()=>calc("irradiar")],
+           ["estaq","Estaqueamento","estaq","laranja",()=>calc("estaq")],["decliv","Declividade","decliv","verde",()=>calc("decliv")],["offset","Offset","offset","roxo",()=>calc("offset")],["estender","Estender e dividir","estender","violeta",()=>calc("estender")],["irradiar","Irradiação","irradiar","teal",()=>calc("irradiar")],
            ["intersecao","Interseção","intersecao","vermelho",()=>calc("intersecao")],["rnref","RN - REF","rnref","vermelho",()=>go("rnref")],["pontoLinha","Ponto para linha","pontoLinha","ciano",()=>calc("pontoLinha")],["deflexao","Ângulo entre pontos","deflexao","rosa",()=>calc("deflexao")],["media","Média de pontos","media","cinza",()=>calc("media")],["converter","Converter coordenadas","converter","ambar",()=>calc("converter")],["licenca","Licença","chave","laranja",()=>go("licenca")]],
 };
 const ABA_NOME={projeto:"Projeto",dispositivo:"Dispositivo",levantamento:"Levantamento",ferramentas:"Ferramentas"};
@@ -3041,7 +3042,7 @@ function render(full=true){
     const m=$("mon");if(m&&S.conectado){m.textContent=G.nmea.join("\n");m.scrollTop=m.scrollHeight}const k=$("cons");if(k){k.textContent=R.cons.join("\n");k.scrollTop=k.scrollHeight}return}
   if(!full&&S.tela==="mapa"&&S.locPick&&!S.loc) return;
   if(!full&&R.gesto) return;
-  if(!full&&S.tela==="calc"&&!["medir","locLinha"].includes(S.ferr))return;
+  if(!full&&S.tela==="calc"&&!["medir","locLinha"].includes(S.ferr)&&!(S.ferr==="decliv"&&S.dcModo==="livre"))return;
   if(!full&&!["home","info","painel","coleta","mapa","locacao","calc"].includes(S.tela)&&!(S.tela==="receptor"&&(["nmea","conexao","baserover","estatico","ajuste","console","drone"].includes(S.sub)||(S.sub==="correcao"&&!R.mounts.length)))) return;
   const v=$("view");
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
@@ -3101,7 +3102,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.coldist){S.colDist=b.dataset.coldist;salvar();render();return}
   if(b.dataset.ferr){S.tela="calc";S.ferr=b.dataset.ferr;render();return}
   if(b.dataset.lcmodo){S.lcModo=b.dataset.lcmodo;render();return}
-  if(b.dataset.locp!==undefined){S.loc={tipo:"ponto",idx:+b.dataset.locp};chegouAviso=false;S.seguir=true;render();toast("Locação iniciada");return}
+  if(b.dataset.locp!==undefined){S.loc={tipo:"ponto",idx:+b.dataset.locp};chegouAviso=false;S.seguir=true;if(S.tela==="calc")S.tela="locacao";render();toast("Locação iniciada");return}
   if(b.dataset.btaddr){S.btAddr=b.dataset.btaddr;S.btNome=b.dataset.btnome;salvar();render();return}
   if(b.dataset.mount){S.mount=b.dataset.mount;R.mounts=[];salvar();render();toast("Ponto de montagem: "+S.mount);return}
   if(b.dataset.caster){usarCaster(b.dataset.caster);return}
@@ -3254,8 +3255,11 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="impCancelar"){R.impPrev=null;render();return}
   if(a==="locDigitado"){acaoLocDigitado();return}
   if(a==="fazEstaq"){fazEstaq();return}
+  if(a==="dcFazer"){dcFazer();return}
+  if(a==="dcTerreno"){const c=dcCalc();if(c&&c.B.h!=null&&!isNaN(c.B.h)){const i=(c.B.h-c.hA)/c.L*100;S.dcPct=br(Math.abs(i),3);S.dcSent=i<0?"desce":"sobe";salvar();render()}return}
+  if(a==="dcApagar"){const n=proj().pontos.filter(p=>String(p.grp||"").startsWith("DC")).length;proj().pontos=proj().pontos.filter(p=>!String(p.grp||"").startsWith("DC"));S.ptSel=null;salvar();render();toast(`${n} estacas de greide apagadas`);return}
   if(a==="eqFechar"){R.eqSel=null;render();return}
-  if(a==="eqApagar"){const n=proj().pontos.filter(p=>p.grp).length;proj().pontos=proj().pontos.filter(p=>!p.grp);S.ptSel=null;salvar();render();toast(`${n} estacas apagadas`);return}
+  if(a==="eqApagar"){const eq=p=>p.grp&&!String(p.grp).startsWith("DC");const n=proj().pontos.filter(eq).length;proj().pontos=proj().pontos.filter(p=>!eq(p));S.ptSel=null;salvar();render();toast(`${n} estacas apagadas`);return}
   if(a==="fazIrradiar"){const B=getPt(S.irB??"atual"),az=irAzimute()*Math.PI/180,d=num(S.irD),nome=(S.irNome||"IR-01").trim();
     if(!B){toast("Escolha o ponto de partida");return}if(isNaN(az)){toast((S.irModo||"linha")==="linha"?"Escolha dois pontos diferentes para a direção":"Azimute inválido. Use 173 14 42 ou 173,2450");return}if(!(d>0)){toast("Preencha a distância horizontal");return}
     if(!nome){toast("Dê um nome ao novo ponto");return}if(proj().pontos.some(p=>p.nome===nome)){toast(`Já existe um ponto chamado ${nome}. Troque o nome.`);return}
@@ -3489,7 +3493,7 @@ function vEstaq(){const c=eqCalc(),pref=S.eqPref??"E",ini=num(S.eqIni)||0;
     <span class="muted small">De ${eqNome(c.sts[0],c.I,pref,ini)} até ${eqNome(c.sts[c.sts.length-1],c.I,pref,ini)}, de ${br(c.I,2)} em ${br(c.I,2)} m. ${pref}${ini} fica em A e ${eqNome(c.L,c.I,pref,ini)} em B${c.antes?`; ${br(c.antes,2)} m antes de A`:""}${c.depois?`; ${br(c.depois,2)} m além de B`:""}.${c.off>0?` Cada estaca ganha também ${br(c.off,2)} m à esquerda (…E) e à direita (…D).`:""}</span></section>`
     :`<span class="small" style="color:var(--float)">Escolha dois pontos diferentes (ou digite as coordenadas).</span>`}
   <button class="pri big" data-act="fazEstaq">Criar estacas</button>
-  ${proj()?.pontos.some(p=>p.grp)?`<button data-act="eqApagar">Apagar as estacas criadas por esta ferramenta</button>`:""}`}
+  ${proj()?.pontos.some(p=>p.grp&&!String(p.grp).startsWith("DC"))?`<button data-act="eqApagar">Apagar as estacas criadas por esta ferramenta</button>`:""}`}
 function fazEstaq(){const c=eqCalc();if(!c){toast("Escolha dois pontos diferentes para o alinhamento");return}
   if(c.total>2000){toast("São estacas demais: aumente o intervalo");return}
   const {A,B,L,I,off,sts}=c,ux=(B.E-A.E)/L,uy=(B.N-A.N)/L,gr=(B.h-A.h)/L,pref=(S.eqPref??"E").trim(),ini=Math.round(num(S.eqIni)||0),grp="EQ"+Date.now();
@@ -3500,6 +3504,67 @@ function fazEstaq(){const c=eqCalc();if(!c){toast("Escolha dois pontos diferente
   sts.forEach(s=>{const E=A.E+ux*s,N=A.N+uy*s,h=A.h+gr*s,nm=eqNome(s,I,pref,ini);mk(nm,E,N,h,s);
     if(off>0){mk(nm+"E",E-uy*off,N+ux*off,h,s,"E");mk(nm+"D",E+uy*off,N-ux*off,h,s,"D")}});
   salvar();bip("ok");toast(`${c.total} estacas criadas${ren?` (${ren} renomeadas para não repetir nomes)`:""}. Veja no mapa.`);render()}
+// ===================== Declividade (greide) =====================
+// Linha A→B com uma declividade em %: cota de projeto ao longo dela, estacas de X em X m com a cota de projeto
+// (para locar e ver corte/aterro em cada uma) e o modo livre (onde o bastão estiver: corta ou aterra quanto).
+function dcCalc(){const A=eqPtK("dc","A"),B=eqPtK("dc","B");if(!A||!B)return null;const L=Math.hypot(B.E-A.E,B.N-A.N);if(L<0.01)return null;
+  const hA=S.dcCotaA!=null&&S.dcCotaA!==""&&!isNaN(num(S.dcCotaA))?num(S.dcCotaA):A.h;if(hA==null||isNaN(hA))return null;
+  const pct=num(S.dcPct),sent=S.dcSent||"desce";if(isNaN(pct))return {A,B,L,hA,i:null};
+  const i=(sent==="desce"?-1:1)*Math.abs(pct)/100,I=num(S.dcInt)||10,sts=[];
+  for(let k=0;k*I<L-0.005;k++)sts.push(+(k*I).toFixed(4));sts.push(+L.toFixed(4));
+  return {A,B,L,hA,i,I,sts,hB:hA+i*L,az:((Math.atan2(B.E-A.E,B.N-A.N)*180/Math.PI)+360)%360}}
+function eqPtK(pre,k){const v=S[pre+k]??(k==="A"?"0":"1");
+  if(v==="dig"){const E=num(S[pre+k+"E"]),N=num(S[pre+k+"N"]),h=num(S[pre+k+"h"]);return isNaN(E)||isNaN(N)?null:{E,N,h:isNaN(h)?NaN:h,nome:k}}
+  return getPt(v)}
+function dcCampos(k,rot){const v=S["dc"+k]??(k==="A"?"0":"1");
+  return `<label class="f">${rot}<select data-bind="dc${k}">${ptOpts(v,true)}<option value="dig" ${v==="dig"?"selected":""}>✎ Digitar coordenada</option></select></label>
+  ${v==="dig"?`<div class="grid3"><label class="f">E<input class="m" inputmode="decimal" data-bind="dc${k}E" value="${esc(S["dc"+k+"E"]||"")}"></label><label class="f">N<input class="m" inputmode="decimal" data-bind="dc${k}N" value="${esc(S["dc"+k+"N"]||"")}"></label><label class="f">Cota<input class="m" inputmode="decimal" data-bind="dc${k}h" value="${esc(S["dc"+k+"h"]||"")}" placeholder="opcional"></label></div>`:""}`}
+// corte (+) ou aterro (−) do terreno em relação ao greide
+function dcCA(v,tol){if(Math.abs(v)<=tol)return {t:"No greide ✓",c:"var(--fix)"};return v>0?{t:`CORTAR ${br(v,2)} m`,c:"var(--bad)"}:{t:`ATERRAR ${br(-v,2)} m`,c:"#5B9CFF"}}
+function dcLivre(c){
+  if(!S.conectado||isNaN(G.E))return `<span class="muted small">Conecte o receptor para ver o corte e o aterro onde o bastão estiver.</span>`;
+  const ux=(c.B.E-c.A.E)/c.L,uy=(c.B.N-c.A.N)/c.L,dE=G.E-c.A.E,dN=G.N-c.A.N,s=dE*ux+dN*uy,off=dE*uy-dN*ux; // off + = direita
+  const hp=c.hA+c.i*s,ht=cotaTerreno(),v=ht-hp,tol=num(S.dcTol)||0.02,r=dcCA(v,tol),fix=G.fix===4||S.fonte!=="tcp";
+  return `<section class="card" style="border:3px solid ${r.c};align-items:center;text-align:center">
+    <b class="m" style="font-size:40px;line-height:1.1;color:${r.c}">${r.t}</b>
+    ${fix?"":`<span class="small" style="color:var(--float)">Sem FIX: a cota ainda não é confiável.</span>`}
+    <div class="grid2" style="width:100%"><div class="kv"><span>Distância de A (na linha)</span><b class="m">${br(s,2)} m</b></div><div class="kv"><span>Afastamento ${off>=0?"à direita":"à esquerda"}</span><b class="m">${br(Math.abs(off),2)} m</b></div>
+      <div class="kv"><span>Cota de projeto aqui</span><b class="m">${br(hp,3)}</b></div><div class="kv"><span>Cota do terreno</span><b class="m">${br(ht,3)}</b></div></div>
+    ${s<-0.01||s>c.L+0.01?`<span class="small" style="color:var(--float)">Você está fora do trecho A→B (a cota segue a mesma declividade).</span>`:""}</section>`}
+function vDecliv(){const c=dcCalc(),modo=S.dcModo||"estacas",sent=S.dcSent||"desce",pref=S.dcPref??"G";
+  const terr=c&&c.B.h!=null&&!isNaN(c.B.h)&&c.hA!=null?(c.B.h-c.hA)/c.L*100:null;
+  const temDc=proj()?.pontos.some(p=>String(p.grp||"").startsWith("DC"));
+  return `<span class="muted small">Defina a linha A→B e a declividade. O app calcula a cota de projeto ao longo dela e mostra quanto cortar ou aterrar.</span>
+  ${dcCampos("A","Ponto inicial (A)")}${dcCampos("B","Direção / ponto final (B)")}
+  <div class="grid2"><label class="f">Cota de projeto em A (m)<input class="m" inputmode="decimal" data-bind="dcCotaA" value="${esc(S.dcCotaA||"")}" placeholder="${c&&!isNaN(c.A.h)?"cota de A: "+br(c.A.h,3):"digite"}"></label>
+    <label class="f">Declividade (%)<input class="m" inputmode="decimal" data-bind="dcPct" value="${esc(S.dcPct||"")}" placeholder="Ex.: 0,5"></label></div>
+  <div class="grid2">${opt("dcSent","desce",sent,"Desce de A para B","caimento")}${opt("dcSent","sobe",sent,"Sobe de A para B","rampa")}</div>
+  ${terr!=null?`<button data-act="dcTerreno" style="min-height:38px;font-size:14px">Usar a declividade atual do terreno A→B (${terr<0?"desce":"sobe"} ${br(Math.abs(terr),2)}%)</button>`:""}
+  ${c&&c.i!=null?`<section class="card" style="background:var(--bg)"><div class="grid2">
+    <div class="kv"><span>Comprimento A→B</span><b>${br(c.L,3)} m</b></div><div class="kv"><span>Azimute</span><b>${fmtAng(c.az)}</b></div>
+    <div class="kv"><span>Cota de projeto em A</span><b class="m">${br(c.hA,3)}</b></div><div class="kv"><span>Cota de projeto em B</span><b class="m">${br(c.hB,3)}</b></div>
+    <div class="kv"><span>Desnível total</span><b class="m">${c.hB-c.hA>=0?"+":"−"}${br(Math.abs(c.hB-c.hA),3)} m</b></div>
+    ${c.B.h!=null&&!isNaN(c.B.h)?(()=>{const r=dcCA(c.B.h-c.hB,0.005);return `<div class="kv"><span>No ponto B (terreno)</span><b style="color:${r.c}">${r.t}</b></div>`})():`<div class="kv"><span>Declividade</span><b>${br(c.i*100,3)}%</b></div>`}</div></section>`
+    :`<span class="small" style="color:var(--float)">${!c?"Escolha dois pontos diferentes; A precisa de cota (ou digite a cota de projeto em A).":"Digite a declividade em %."}</span>`}
+  <div class="subtabs" role="tablist"><button role="tab" data-opt="dcModo" data-val="estacas" aria-selected="${modo==="estacas"}">Estaca por estaca</button><button role="tab" data-opt="dcModo" data-val="livre" aria-selected="${modo==="livre"}">Andar livre</button></div>
+  ${modo==="livre"?`${c&&c.i!=null?dcLivre(c):""}
+    <label class="f">Tolerância "no greide" (m)<input class="m" inputmode="decimal" data-bind="dcTol" value="${esc(S.dcTol||"0,02")}"></label>
+    <span class="muted small">Ande com o bastão onde quiser: o app projeta sua posição na linha A→B, calcula a cota de projeto ali e compara com a cota do terreno.</span>`
+  :`<div class="grid2"><label class="f">Estaca a cada (m)<input class="m" inputmode="decimal" data-bind="dcInt" value="${esc(S.dcInt||"10")}"></label>
+      <label class="f">Nome começa com<input class="m" data-bind="dcPref" value="${esc(pref)}"></label></div>
+    ${c&&c.i!=null?`<div class="list" style="max-height:260px;overflow:auto"><div class="row" style="grid-template-columns:1fr 1fr 1fr"><b class="small">Estaca</b><b class="small">Distância</b><b class="small">Cota projeto</b></div>
+      ${c.sts.slice(0,300).map((x,k)=>`<div class="row" style="grid-template-columns:1fr 1fr 1fr"><span class="m">${esc(pref)}${k}</span><span class="m">${br(x,2)} m</span><span class="m">${br(c.hA+c.i*x,3)}</span></div>`).join("")}</div>
+      <button class="pri big" data-act="dcFazer">Criar ${c.sts.length} estacas com a cota de projeto</button>
+      <span class="muted small">Depois é só locar cada estaca: na locação aparece o corte ou o aterro em relação à cota de projeto, e o botão Próximo passa para a seguinte.</span>`:""}
+    ${temDc?`<button data-locp="${proj().pontos.findIndex(p=>String(p.grp||"").startsWith("DC"))}">Locar as estacas de greide</button><button data-act="dcApagar">Apagar as estacas de greide</button>`:""}`}`}
+function dcFazer(){const c=dcCalc();if(!c||c.i==null){toast("Defina A, B e a declividade");return}
+  if(c.sts.length>2000){toast("São estacas demais: aumente o intervalo");return}
+  const ux=(c.B.E-c.A.E)/c.L,uy=(c.B.N-c.A.N)/c.L,pref=(S.dcPref??"G").trim(),grp="DC"+Date.now(),usados=new Set(proj().pontos.map(p=>p.nome));let ren=0;
+  const pc=(c.i>=0?"+":"−")+br(Math.abs(c.i*100),3)+"%";
+  c.sts.forEach((x,k)=>{let nm=pref+k;while(usados.has(nm)){nm+="'";ren++}usados.add(nm);
+    novoPonto(nm,"GREIDE",c.A.E+ux*x,c.A.N+uy*x,c.hA+c.i*x);const p=proj().pontos[proj().pontos.length-1];p.grp=grp;p.est=x;
+    p.desc=`${br(x,2)} m de A · greide ${pc} · cota projeto ${br(c.hA+c.i*x,3)}`});
+  salvar();bip("ok");toast(`${c.sts.length} estacas de greide criadas${ren?` (${ren} renomeadas)`:""}. Veja no mapa ou toque em Locar.`);render()}
 // no mapa: tocar numa estaca abre a mini locação dela; tocar de novo (ou no X) fecha. Não abre sozinho.
 function eqSelInfo(){const i=R.eqSel;if(i==null||!proj())return null;const p=proj().pontos[i];if(!p||(p.cod!=="ESTACA"&&!p.grp)){R.eqSel=null;return null}
   const [pe,pn]=ptEN(p),ok=S.conectado&&G.fix>0&&!isNaN(G.E);return {p,i,ok,d:ok?Math.hypot(pe-G.E,pn-G.N):null,dE:ok?pe-G.E:0,dN:ok?pn-G.N:0}}
@@ -3646,6 +3711,7 @@ function ferrCorpo(){
       ${S.volRef==="dig"?`<label class="f">Cota (m)<input class="m" inputmode="decimal" data-bind="volCota" value="${esc(S.volCota||"")}"></label>`:""}</div>${res}`;
   }
   if(S.ferr==="estaq"){body=vEstaq()}
+  if(S.ferr==="decliv"){body=vDecliv()}
   if(S.ferr==="irradiar"){
     const B=getPt(S.irB??"atual"),az=irAzimute(),d=num(S.irD),dh=num(S.irDh)||0,lin=(S.irModo||"linha")==="linha";
     let res="";if(B&&!isNaN(az)&&d>0){const r=az*Math.PI/180;res=`<section class="card" style="background:var(--bg)"><div class="grid2"><div class="kv"><span>E</span><b>${br(B.E+Math.sin(r)*d)}</b></div><div class="kv"><span>N</span><b>${br(B.N+Math.cos(r)*d)}</b></div><div class="kv"><span>Cota</span><b>${br(B.h+dh)}</b></div><div class="kv"><span>Azimute usado</span><b>${fmtAng(az)}</b></div></div></section>`}

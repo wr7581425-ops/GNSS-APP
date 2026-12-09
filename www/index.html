@@ -2411,8 +2411,9 @@ function sConexao(){
     <button data-act="btBuscar">Buscar aparelhos pareados</button>
     ${R.btDevs.length?`<div class="list">${R.btDevs.map(d=>`<button class="row" style="grid-template-columns:1fr auto;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)" data-btaddr="${esc(d.address)}" data-btnome="${esc(d.name)}"><span><b>${esc(d.name)}</b> <span class="muted small m">${esc(d.address)}</span></span><span class="${S.btAddr===d.address?"st-fix":"muted"}">${S.btAddr===d.address?"✓":""}</span></button>`).join("")}</div>`:""}
     ${S.btAddr?`<span class="small">Selecionado: <b>${esc(S.btNome||S.btAddr)}</b></span>`:""}`):`<span class="muted small">Procurando aparelhos próximos… (simulado)</span><div class="list"><div class="row"><b class="m">S6_48731</b><span class="muted">sinal forte</span><span class="st-fix">●</span></div></div>`}</section>`}
-  ${S.conectado?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Conectado há ${tempo(S.desde)}</b><span class="small" style="color:#CDEFD9">${S.fonte==="tcp"?(R.ultGGA?`Recebendo NMEA · última mensagem há ${Math.round((Date.now()-R.ultimo)/1000)} s`:"Conectado, aguardando NMEA…"):S.fonte==="celular"?"GPS do celular":"Simulador · bateria do receptor 76%"}</span></section>`:""}
+  ${S.conectado?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Conectado há ${tempo(S.desde)}</b><span class="small" style="color:#CDEFD9">${S.fonte==="tcp"?(R.ultGGA?`Recebendo NMEA · última mensagem há ${Math.round((Date.now()-R.ultimo)/1000)} s`:(semNmea()?"Conectado. Sem NMEA: a posição não aparece, mas NTRIP e Drone RTK funcionam.":"Conectado, aguardando NMEA…")):S.fonte==="celular"?"GPS do celular":"Simulador · bateria do receptor 76%"}</span></section>`:""}
   ${NATIVO&&S.conexao!=="celular"&&S.conexao!=="demo"?`<label class="ck small"><input type="checkbox" id="simples" ${modoSimples()?"checked":""}> Modo simples para este receptor (não envia comandos, só repassa a correção)</label>`:""}
+  ${NATIVO&&S.conexao!=="celular"&&S.conexao!=="demo"?`<label class="ck small"><input type="checkbox" id="semnmea" ${semNmea()?"checked":""}> Usar sem NMEA (este receptor não manda posição pela Bluetooth; não espera NMEA)</label>`:""}
   ${!S.conectado&&S.reconectando?`<section class="card" style="border-color:var(--float)"><b style="color:var(--float)">Reconectando ao receptor… (tentativa ${R.reconRx||1})</b><span class="muted small">A conexão caiu. O app tenta de novo a cada 3 s, sem desligar a correção.</span><button data-act="desconectar">Parar de tentar</button></section>`:""}
   <div class="grid2">${S.conectado?`<button data-act="desconectar">Desconectar</button>`:`<button class="pri" data-act="conectar" ${S.conectando?"disabled":""}>${S.conectando?"Conectando…":"Conectar"}</button>`}<button data-sub="baserover">Próximo: Base/Rover</button></div>`;
 }
@@ -3352,6 +3353,7 @@ document.addEventListener("change",e=>{const el=e.target;
   if(el.id==="selRec"){S.ativo=+el.value;S.conectado=false;S.corrLigada=false;salvar();render()}
   if(el.id==="soFix"){S.soFix=el.checked;salvar();render()}
   if(el.id==="gga"){S.enviaGGA=el.checked;salvar();if(NATIVO)NP.GnssTcp.ntripOptions({gga:S.enviaGGA}).catch(()=>{})}
+  if(el.id==="semnmea"){S.semNmea=S.semNmea||{};S.semNmea[chaveCon()]=el.checked;salvar();toast(el.checked?"Sem NMEA: o app não espera a posição":"Com NMEA: o app espera a posição do receptor");render()}
   if(el.id==="simples"){S.simples=S.simples||{};S.simples[chaveCon()]=el.checked;if(!el.checked&&S.canalTentado)delete S.canalTentado[S.btAddr];salvar();toast(el.checked?"Modo simples ligado para este receptor":"Modo simples desligado");render()}
   if(el.id==="cnEnv"){S.cnEnv=el.value;S.envRx=S.envRx||{};S.envRx[chaveRx()]=el.value;R.envUsado=el.value;salvar();if(NATIVO)NP.GnssTcp.setEnvelope({mode:S.cnEnv}).catch(()=>{});R.envTentado=true;S.corrDesde=Date.now();toast("Formato: "+(S.cnEnv==="vd"?"ComNav $$VD":"RTCM direto"))}
   if(el.id==="anda"){S.anda=el.checked;render()}
@@ -4439,6 +4441,7 @@ function lerBinario(txt){
 }
 function chaveCon(){return S.conexao==="bt"?(S.btAddr||""):(S.ip+":"+S.porta)}
 function modoSimples(){S.simples=S.simples||{};return !!S.simples[chaveCon()]}
+function semNmea(){S.semNmea=S.semNmea||{};return !!S.semNmea[chaveCon()]}
 // o receptor manda posição mas não responde a comandos: em alguns modelos (T70) o canal de comandos é outro
 function ativarSimples(){S.simples=S.simples||{};S.simples[chaveCon()]=true;S.envRx=S.envRx||{};if(!S.envRx[chaveRx()])S.envRx[chaveRx()]="raw";salvar();render();
   toast("Este receptor não responde a comandos pelo app. Ativei o modo simples (igual às primeiras versões): o app só repassa a correção.")}

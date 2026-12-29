@@ -1513,7 +1513,7 @@ function toUTM(lat,lon,zona,hemi){ // GRS80 (SIRGAS 2000) ~ WGS 84
   let Nn=k0*(M+N*Math.tan(L)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));
   Nn+=P.FN;return [E,Nn];
 }
-function atualizaEN(){[G.E,G.N]=toUTM(G.lat,G.lon,zonaAtual(),hemiAtual())}
+function atualizaEN(){[G.E,G.N]=toUTM(G.lat,G.lon,zonaAtual(),hemiAtual());locPasso()}
 function ptEN(p){if(p.lat===undefined)return [p.E,p.N];return toUTM(p.lat,p.lon,zonaAtual(),hemiAtual())}
 function sisTxt(){return sisTxt0()+" · cota "+COTA_CURTA[tipoCota()]}
 function sisTxt0(){const s=sis();return s.proj==="RTM"?`${s.datum} · ${zonaTxt()}`:s.proj==="UTM"?`${s.datum} · UTM ${zonaAtual()}${hemiAtual()}${s.zona==="auto"?" (auto)":""}`:`${s.datum} · Geográficas`}
@@ -1524,7 +1524,7 @@ function coordsHTML(lat,lon,E,N,h){
   if(s.proj==="GMS")return `<i>φ</i><span style="font-size:17px">${gms(lat,"N","S")}</span><i>λ</i><span style="font-size:17px">${gms(lon,"E","W")}</span><i>Z</i><span>${br(h)} m</span>`;
   return `<i>φ</i><span>${br(lat,8)}°</span><i>λ</i><span>${br(lon,8)}°</span><i>Z</i><span>${br(h)} m</span>`;
 }
-atualizaEN();
+[G.E,G.N]=toUTM(G.lat,G.lon,zonaAtual(),hemiAtual());
 const FIXNOME=["SEM SINAL","AUTÔNOMO","DGPS","","RTK FIX","RTK FLOAT"];
 function tick(){
   const now=Date.now();
@@ -1973,7 +1973,7 @@ function vLocacao(){
         <text x="150" y="14" fill="var(--fg)" font-size="12" text-anchor="middle" font-weight="700" font-family="Barlow, sans-serif">N</text>
         ${S.conectado?`<line x1="150" y1="150" x2="${tx}" y2="${ty}" stroke="var(--accent-tx)" stroke-width="2.5" stroke-dasharray="6 5"/>
         <g transform="translate(${tx} ${ty})"><circle r="11" fill="none" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="3"/><line x1="-16" y1="0" x2="16" y2="0" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="2"/><line x1="0" y1="-16" x2="0" y2="16" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="2"/></g>
-        <g transform="translate(150 150) rotate(${G.course})"><polygon points="0,-16 11,12 0,6 -11,12" fill="${fixOk()?"var(--fix)":"var(--float)"}" stroke="#0F1720" stroke-width="2"/></g>`:`<text x="150" y="155" fill="var(--muted)" font-size="13" text-anchor="middle" font-family="Barlow, sans-serif">Conecte o receptor</text>`}
+        <g class="meuRumo" data-pos="translate(150 150)" transform="translate(150 150) rotate(${rumoMarca()})"><polygon points="0,-16 11,12 0,6 -11,12" fill="${fixOk()?"var(--fix)":"var(--float)"}" stroke="#0F1720" stroke-width="2"/></g>`:`<text x="150" y="155" fill="var(--muted)" font-size="13" text-anchor="middle" font-family="Barlow, sans-serif">Conecte o receptor</text>`}
       </svg>
       <span class="muted small">${S.cfg.locVibrar||S.cfg.locSom?`Aviso de aproximação ligado a partir de ${S.cfg.locRaio} m: quanto mais perto, mais rápido. No ponto com FIX, apita sem parar com som diferente.`:"Aviso de aproximação desligado nas Configurações."}</span>
     </section>
@@ -2014,11 +2014,52 @@ function vLocacao(){
   <div class="grid2"><label class="f">Tolerância "no ponto" (m)<input class="m" inputmode="decimal" data-bind="locTol" value="${esc(S.locTol)}"></label>
     <div class="kv" style="justify-content:end"><span>Locados no projeto</span><b>${(proj()?.locados||[]).length}</b></div></div>`;
 }
-// bússola do celular (para a seta da locação quando a pessoa está parada)
-(function(){const h=e=>{let v=null;if(e.webkitCompassHeading!=null)v=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)v=(360-e.alpha)%360;if(v==null)return;
-  const so=(screen.orientation&&screen.orientation.angle)||0;R.bussola=(v+so+360)%360;R.bussolaT=Date.now();
-  if(S.tela==="locacao"&&S.loc&&!(S.conectado&&G.vel>0.4)){const g=document.getElementById("locSeta"),st=locEstado();if(g&&st)g.style.transform=`rotate(${(((st.az-R.bussola)%360)+360)%360}deg)`}};
+// ===== para onde a pessoa está olhando (seta da locação) =====
+// Direção = para onde o celular aponta, em qualquer inclinação: soma o "para cima" da tela (celular deitado) com as costas do aparelho (celular em pé).
+// Usar só o alpha não serve: com o celular quase em pé, qualquer balanço faz o alpha saltar.
+const dAng=(a,b)=>((a-b)%360+540)%360-180, mod360=a=>(a%360+360)%360;
+function rumoAparelho(al,be,ga,tela){
+  const k=Math.PI/180,cA=Math.cos(al*k),sA=Math.sin(al*k),cB=Math.cos(be*k),sB=Math.sin(be*k),cG=Math.cos(ga*k),sG=Math.sin(ga*k),ct=Math.cos(tela*k),st=Math.sin(tela*k);
+  const x=[cA*cG-sA*sB*sG,sA*cG+cA*sB*sG],y=[-cB*sA,cA*cB],z=[cA*sG+cG*sA*sB,sA*sG-cA*cG*sB];
+  const e=y[0]*ct+x[0]*st-z[0],n=y[1]*ct+x[1]*st-z[1];
+  return Math.hypot(e,n)<0.25?null:mod360(Math.atan2(e,n)/k);
+}
+// correção do norte magnético para o norte da projeção (declinação + convergência)
+function corrNorte(){
+  const c=R.cNorte;if(c&&Date.now()-c.t<60000&&Math.abs(c.lat-G.lat)<0.05&&Math.abs(c.lon-G.lon)<0.05)return c;
+  const a=toUTM(G.lat,G.lon,zonaAtual(),hemiAtual()),b=toUTM(G.lat+0.001,G.lon,zonaAtual(),hemiAtual());
+  const n=R.cNorte={t:Date.now(),lat:G.lat,lon:G.lon,conv:Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI,decl:c?c.decl:0};
+  if(NATIVO&&NP.GnssTcp&&NP.GnssTcp.declinacao)Promise.resolve().then(()=>NP.GnssTcp.declinacao({lat:G.lat,lon:G.lon,alt:G.h||0})).then(r=>{if(isFinite(r.graus))n.decl=r.graus}).catch(()=>{});
+  return n;
+}
+function bussolaLida(v){
+  const c=corrNorte(),now=Date.now(),b=mod360(v+c.decl+c.conv),dt=now-(R.bussolaT||0);
+  R.bussola=R.bussola==null||dt>1500?b:mod360(R.bussola+dAng(b,R.bussola)*(1-Math.exp(-Math.max(dt,5)/180)));R.bussolaT=now;
+  if(S.loc&&now-(R.setaT||0)>=60)locPinta();
+}
+(function(){const h=e=>{const tela=(screen.orientation&&screen.orientation.angle)||0;let v=null;
+  if(e.webkitCompassHeading!=null)v=mod360(e.webkitCompassHeading+tela);else if(e.absolute&&e.alpha!=null)v=rumoAparelho(e.alpha,e.beta||0,e.gamma||0,tela);
+  if(v!=null)bussolaLida(v)};
   window.addEventListener("deviceorientationabsolute",h,true);window.addEventListener("deviceorientation",e=>{if(e.webkitCompassHeading!=null||e.absolute)h(e)},true)})();
+// direção em que a pessoa anda, tirada das próprias posições (o rumo que o receptor manda atrasa nas viradas)
+function locPasso(){
+  const now=Date.now(),t=R.rastro=R.rastro||[],u=t[t.length-1];
+  if(u&&Math.hypot(G.E-u.E,G.N-u.N)>30){t.length=0;R.andou=null}
+  t.push({E:G.E,N:G.N,t:now});while(t.length>1&&(now-t[0].t>6000||t.length>80))t.shift();
+  const min=Math.min(6,Math.max(0.5,4*(G.hrms||0.02)));let a=null;
+  for(let i=t.length-2;i>=0;i--)if(Math.hypot(G.E-t[i].E,G.N-t[i].N)>=min){a=t[i];break}
+  if(!a)return;
+  const h=mod360(Math.atan2(G.E-a.E,G.N-a.N)*180/Math.PI),ant=R.andou;R.andou={h,t:now,E:G.E,N:G.N};
+  // bússola torta (ímã, bastão de metal, descalibrada): andando em linha reta, aprende quanto falta corrigir
+  if(R.bussola==null||now-R.bussolaT>1500||!ant||now-ant.t>3000){R.reta=null;return}
+  const f=dAng(h,R.bussola),q=R.reta;
+  if(!q||Math.abs(dAng(f,q.f))>25||Math.abs(dAng(h,q.h))>25){R.reta={f,h,m:0};return}
+  q.m+=Math.hypot(G.E-ant.E,G.N-ant.N);q.f=mod360(q.f+dAng(f,q.f)*0.3);q.h=h;
+  const fq=dAng(q.f,0),falta=dAng(fq,R.bussOff||0);
+  // diferença pequena corrige aos poucos; grande só depois de 8 m retos (pode ser alguém andando de lado ou de costas)
+  if(q.m>=2&&Math.abs(falta)<=40)R.bussOff=dAng((R.bussOff||0)+falta*0.25,0);
+  else if(q.m>=(Math.abs(fq)<=40?3:8))R.bussOff=fq;
+}
 // aviso de aproximação: pulsos mais rápidos quanto mais perto
 let ultPulso=0,chegouAviso=false;
 setInterval(()=>{
@@ -2863,7 +2904,7 @@ function vMapa(compacto){
   const cx=X(G.E),cy=Y(G.N), acc=Math.min(Math.max(G.hrms/mpp,0),400);
   const cor=fixOk()?"#3DDC84":G.fix>=4?"#FFD21F":G.dgps?"#62A6FF":"#A3B5D0";
   const seta=S.conectado?`<circle cx="${cx}" cy="${cy}" r="${acc.toFixed(1)}" fill="${cor}" fill-opacity="0.12" stroke="${cor}" stroke-opacity="0.5" pointer-events="none"/>
-    <g transform="translate(${cx} ${cy}) rotate(${G.course})" pointer-events="none"><polygon points="0,-16 11,12 0,6 -11,12" fill="${cor}" stroke="#0F1720" stroke-width="2"/></g>`:"";
+    <g${S.loc?` class="meuRumo" data-pos="translate(${cx} ${cy})"`:""} transform="translate(${cx} ${cy}) rotate(${S.loc?rumoMarca():G.course})" pointer-events="none"><polygon points="0,-16 11,12 0,6 -11,12" fill="${cor}" stroke="#0F1720" stroke-width="2"/></g>`:"";
   const barra=gstep/mpp;
   const al=alvoEN();let alvo="";
   if(al){const ax=X(al.E),ay=Y(al.N);alvo=`${S.conectado?`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#FF8A1F" stroke-width="2" stroke-dasharray="6 5"/>`:""}<g><circle cx="${ax}" cy="${ay}" r="10" fill="none" stroke="#FF8A1F" stroke-width="2.5"/><line x1="${ax-15}" y1="${ay}" x2="${ax+15}" y2="${ay}" stroke="#FF8A1F" stroke-width="2"/><line x1="${ax}" y1="${ay-15}" x2="${ax}" y2="${ay+15}" stroke="#FF8A1F" stroke-width="2"/><text x="${ax+14}" y="${ay-12}" fill="#FFB066" font-size="12" font-weight="700" font-family="Barlow, sans-serif">${esc(al.nome)}</text></g>`}
@@ -3154,7 +3195,7 @@ const AJUDA={
  sat:["Satélites","Mostra onde estão os satélites no céu e a força do sinal de cada um.",["Veja o desenho do céu: o centro é o alto e a borda é o horizonte.","Nas barras, compare o sinal de cada satélite.","Se um lado do céu estiver sem satélites, veja se há árvore ou parede daquele lado."],"Demorou para fixar debaixo de árvore? As barras vão estar baixas. Procure um lugar mais aberto.","Alguns receptores não mandam essa informação para o app."],
  coleta:["Coletar pontos","Grava a posição do bastão como um ponto do projeto.",["Confira o número do ponto e a <b>altura do bastão</b>.","Escreva a <b>descrição</b>, como muro ou poste. O app sugere enquanto você digita, e a <b>setinha</b> mostra as mais usadas.","Apoie o bastão no ponto e deixe a bolha no centro.","Espere o FIX e toque no <b>botão grande</b>. Fique parado até o aviso.","Para mudar o tipo de coleta, toque em <b>Mais opções de coleta</b> e escolha: rápido, observado, por tempo ou por distância. O app volta para esta tela e o botão grande passa a coletar desse jeito."],"Muitos pontos seguidos? Escolha Por tempo ou Por distância e o app coleta sozinho enquanto você anda.","Com “Somente FIX” ligado, o app não deixa gravar ponto ruim. Essa opção fica no fim da lista de Mais opções."],
  mapa:["Mapa","Mostra onde você está, os pontos e as linhas do projeto.",["Arraste com um dedo e aproxime com dois.","Toque em um ponto para ver, editar ou locar.","Use os botões da esquerda para trocar o fundo, centralizar e medir.","O <b>botão grande</b> coleta um ponto ali mesmo."],"Para medir rápido, toque na régua e depois em dois lugares do mapa.","A imagem de satélite pode estar deslocada alguns metros. Confie na coordenada, não na foto."],
- locacao:["Locar ponto","Leva você até um ponto do projeto para marcar no chão.",["Escolha o ponto na lista, no mapa, ou digite a coordenada.","Caminhe seguindo a seta. O som acelera quando você chega perto.","Quando aparecer <b>PONTO ACHADO</b>, bata o piquete.","Toque em <b>Estaquear</b> para gravar onde ele ficou."],"Marcar os cantos de um galpão: importe o DXF e loque canto por canto com o botão Próximo.","O app só diz PONTO ACHADO com o receptor fixo e dentro da tolerância."],
+ locacao:["Locar ponto","Leva você até um ponto do projeto para marcar no chão.",["Escolha o ponto na lista, no mapa, ou digite a coordenada.","Segure o celular à sua frente e siga a seta: ela mostra o lado a partir de onde o celular aponta. O som acelera quando você chega perto.","Quando aparecer <b>PONTO ACHADO</b>, bata o piquete.","Toque em <b>Estaquear</b> para gravar onde ele ficou."],"Marcar os cantos de um galpão: importe o DXF e loque canto por canto com o botão Próximo.","O app só diz PONTO ACHADO com o receptor fixo e dentro da tolerância."],
  licenca:["Licença","Mostra se o app está liberado e como ativar.",["Veja quantos dias faltam.","Escolha o plano e pague pelo Pix, com o QR Code ou o copia e cola.","Envie o comprovante pelo WhatsApp e digite a chave que receber."],"","A chave vale só para este aparelho."],
  config:["Configurações","Ajusta o jeito do app: cores, tamanho da letra, sons, casas decimais e backup.",["Role a tela até a parte que quer mudar.","A mudança já fica guardada.","Toque em <b>Fazer backup das obras</b> de vez em quando."],"No sol forte, em <b>Tela</b>, escolha as cores Claro e a letra Maior.",""]
 };
@@ -3508,11 +3549,34 @@ function alvoEN(){
   return {E:S.loc.E,N:S.loc.N,h:S.loc.h,nome:S.loc.nome};
 }
 function azGMS(a){a=((a%360)+360)%360;let t=Math.round(a*3600);if(t>=1296000)t-=1296000;const g=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return `${g}°${String(m).padStart(2,"0")}'${String(s).padStart(2,"0")}"`}
-// direção de referência da seta: caminhada (rumo do GNSS), bússola do celular ou norte
+// direção de referência da seta: para onde o celular aponta; sem bússola, para onde a pessoa anda; sem nada, norte
 function locRumo(){
-  if(S.conectado&&G.vel>0.4)return {h:G.course,fonte:"direção da caminhada"};
-  if(R.bussola!=null&&Date.now()-R.bussolaT<2500)return {h:R.bussola,fonte:"bússola do celular"};
-  return {h:0,fonte:"norte para cima (ande alguns passos para a seta seguir você)"};
+  if(R.bussola!=null&&Date.now()-R.bussolaT<2500)return {h:mod360(R.bussola+(R.bussOff||0)),fonte:"para onde o celular aponta"};
+  if(R.andou)return {h:R.andou.h,fonte:"direção em que você anda"};
+  if(S.conectado&&G.vel>0.8)return {h:mod360(G.course+corrNorte().conv),fonte:"direção em que você anda"};
+  return {h:0,norte:true,fonte:"norte para cima (ande alguns passos para a seta seguir você)"};
+}
+function rumoMarca(){const r=locRumo();return r.norte?G.course:r.h}
+function locTexto(st,ru){
+  const rel=mod360(st.az-ru.h),CARD=["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"];
+  if(ru.norte){R.ladoAnt="";return {rel,lado:"Siga para o "+CARD[Math.round(st.az/45)%8],det:""}}
+  // folga de 6° para o texto não ficar trocando no limite
+  const d=Math.abs(dAng(rel,0)),fz=R.ladoAnt==="f"?26:20,tz=R.ladoAnt==="t"?154:160;
+  R.ladoAnt=d<=fz?"f":d>=tz?"t":"";
+  const fr=st.dist*Math.cos(rel*Math.PI/180),di=st.dist*Math.sin(rel*Math.PI/180);
+  return {rel,lado:d<=fz?"Siga em frente":d>=tz?"Vire para trás":rel<180?"Vire à direita":"Vire à esquerda",
+    det:`${fr>=0?"Frente":"Trás"} ${br(Math.abs(fr))} m · ${di>=0?"Direita":"Esquerda"} ${br(Math.abs(di))} m · `};
+}
+// gira a seta e troca o texto sem redesenhar a tela, sempre pelo lado mais curto
+function locPinta(){
+  const g=document.getElementById("locSeta"),rm=document.querySelectorAll(".meuRumo");if(!g&&!rm.length)return;
+  const st=locEstado();if(!st)return;const ru=locRumo(),x=locTexto(st,ru);R.setaT=Date.now();
+  rm.forEach(m=>m.setAttribute("transform",m.dataset.pos+` rotate(${rumoMarca().toFixed(1)})`));
+  if(!g)return;
+  R.setaA=(R.setaA||0)+dAng(x.rel,R.setaA||0);g.style.transform=`rotate(${R.setaA.toFixed(1)}deg)`;
+  const l=document.getElementById("locLado"),d=document.getElementById("locDet");
+  if(l&&!st.chegou&&l.textContent!==x.lado)l.textContent=x.lado;
+  if(d){const v=x.det+"Referência: "+ru.fonte;if(d.textContent!==v)d.textContent=v}
 }
 function locEstado(){
   const al=alvoEN();if(!al)return null;
@@ -3534,23 +3598,22 @@ function vizLoc(){
 }
 function locPainel(compacto){
   const st=locEstado();if(!st)return "";
-  const {al,de,dn,dist,az,tol,chegou,achado,perto}=st,dh=cotaTerreno()-al.h,ru=locRumo(),rel=((az-ru.h)%360+360)%360;
+  const {al,de,dn,dist,az,tol,chegou,achado,perto}=st,dh=cotaTerreno()-al.h,ru=locRumo(),tx=locTexto(st,ru),lado=tx.lado;
+  if(R.setaA==null||Date.now()-(R.setaT||0)>3000){R.setaA=tx.rel;R.setaT=Date.now()}
+  requestAnimationFrame(()=>{const g=document.getElementById("locSeta");if(g)g.getBoundingClientRect();locPinta()});
   const cor=achado?"var(--fix)":chegou?"var(--float)":perto?"var(--float)":"var(--accent-tx)";
-  const CARD=["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"];
-  const lado=ru.fonte.startsWith("norte")?"Siga para o "+CARD[Math.round(az/45)%8]:rel<=20||rel>=340?"Siga em frente":rel>=160&&rel<=200?"Vire para trás":rel<180?"Vire à direita":"Vire à esquerda";
-  const fr=dist*Math.cos(rel*Math.PI/180),di=dist*Math.sin(rel*Math.PI/180);
   const ja=(proj()?.pontos||[]).some(p=>p.nome===al.nome+"_Estaq");
   const seta=`<svg viewBox="-60 -60 120 120" width="${compacto?110:190}" height="${compacto?110:190}" aria-hidden="true">
       <circle r="56" fill="none" stroke="${achado?"var(--fix)":"var(--line)"}" stroke-width="${achado?4:2}"/>
       ${achado?`<circle r="20" fill="var(--fix)"/><path d="M-9 0 l6 7 l13 -14" stroke="var(--bg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      :`<g id="locSeta" style="transform:rotate(${rel.toFixed(1)}deg);transition:transform .25s"><polygon points="0,-50 22,10 7,3 7,40 -7,40 -7,3 -22,10" fill="${perto?"var(--float)":"var(--accent-tx)"}" stroke="var(--bg)" stroke-width="2"/></g>`}
-      ${ru.fonte.startsWith("norte")?`<text x="0" y="-44" fill="var(--muted)" font-size="9" text-anchor="middle" font-weight="700">N</text>`:""}</svg>`;
+      :`<g id="locSeta" style="transform:rotate(${R.setaA.toFixed(1)}deg);transition:transform .25s"><polygon points="0,-50 22,10 7,3 7,40 -7,40 -7,3 -22,10" fill="${perto?"var(--float)":"var(--accent-tx)"}" stroke="var(--bg)" stroke-width="2"/></g>`}
+      ${ru.norte?`<text x="0" y="-44" fill="var(--muted)" font-size="9" text-anchor="middle" font-weight="700">N</text>`:""}</svg>`;
   return `<section class="card" style="border:3px solid ${cor};${achado?"background:var(--fix-bg)":""};align-items:center;text-align:center">
     <div class="split" style="width:100%"><h3 style="margin:0">Locando <span class="m">${esc(al.nome)}</span></h3><button style="min-height:34px;font-size:13px" data-act="pararLoc">Parar</button></div>
     ${S.conectado?`${seta}
     <b class="m" style="font-size:${compacto?30:46}px;line-height:1;color:${cor}">${dist<10?br(dist,dist<1?3:2):br(dist,1)} m</b>
-    <b style="font-size:18px;color:${cor}">${achado?"PONTO ACHADO ✓":chegou?"No ponto, mas sem FIX: aguarde a precisão":lado}</b>
-    ${achado?"":`<span class="muted small">${G.vel>0.4?`${fr>=0?"Frente":"Trás"} ${br(Math.abs(fr))} m · ${di>=0?"Direita":"Esquerda"} ${br(Math.abs(di))} m · `:""}Referência: ${ru.fonte}</span>`}
+    <b id="locLado" style="font-size:18px;color:${cor}">${achado?"PONTO ACHADO ✓":chegou?"No ponto, mas sem FIX: aguarde a precisão":lado}</b>
+    ${achado?"":`<span class="muted small" id="locDet">${tx.det}Referência: ${ru.fonte}</span>`}
     <div class="grid2" style="width:100%"><div class="kv"><span>${dn>=0?"Norte":"Sul"}</span><b class="m" style="color:${achado?"var(--fix)":"inherit"}">${br(Math.abs(dn))} m</b></div><div class="kv"><span>${de>=0?"Leste":"Oeste"}</span><b class="m" style="color:${achado?"var(--fix)":"inherit"}">${br(Math.abs(de))} m</b></div>
     <div class="kv"><span>Azimute</span><b>${fmtAng(az)}</b></div><div class="kv"><span>${dh>=0?"Corte":"Aterro"} (projeto ${br(al.h)})</span><b class="m" style="color:${achado?"var(--fix)":"inherit"}">${br(Math.abs(dh))} m</b></div></div>
     ${vizLoc().total>1?`<div class="grid2" style="width:100%"><button data-act="locAnt" ${vizLoc().ant==null?"disabled":""}>‹ Anterior${vizLoc().ant!=null?" ("+esc(proj().pontos[vizLoc().ant].nome)+")":""}</button><button data-act="locProx" ${vizLoc().prox==null?"disabled":""}>Próximo${vizLoc().prox!=null?" ("+esc(proj().pontos[vizLoc().prox].nome)+")":""} ›</button></div>`:""}

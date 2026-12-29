@@ -1617,6 +1617,17 @@ public class GnssTcpPlugin extends Plugin {
     }
 
     /** Conecta numa porta e lê o que chegar em até 2,5 s (para saber se é a porta de dados NMEA). */
+    /** Diferença entre o norte magnético (bússola) e o verdadeiro no lugar, em graus. */
+    @PluginMethod
+    public void declinacao(final PluginCall call) {
+        android.hardware.GeomagneticField g = new android.hardware.GeomagneticField(
+            call.getDouble("lat", 0.0).floatValue(), call.getDouble("lon", 0.0).floatValue(),
+            call.getDouble("alt", 0.0).floatValue(), System.currentTimeMillis());
+        JSObject r = new JSObject();
+        r.put("graus", (double) g.getDeclination());
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void probePort(final PluginCall call) {
         final String host = call.getString("host", "");

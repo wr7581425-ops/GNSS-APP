@@ -440,6 +440,7 @@ public class GnssTcpPlugin extends Plugin {
             o.put("pontos", d.getStringExtra("pontos"));
             o.put("fecha", d.getBooleanExtra("fecha", false));
             o.put("foto", d.getStringExtra("foto"));
+            o.put("dir", d.getStringExtra("dir"));
             call.resolve(o);
         } else if (res.getResultCode() == TrenaActivity.SEM_SUPORTE) call.reject("nao");
         else if (res.getResultCode() == TrenaActivity.SEM_INSTALAR) call.reject("instalar");

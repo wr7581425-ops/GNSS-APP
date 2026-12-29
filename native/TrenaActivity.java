@@ -66,6 +66,7 @@ public class TrenaActivity extends Activity implements GLSurfaceView.Renderer {
         float[] vp;
         float[][] pts;
         float[] mira;
+        float[] dir;
         boolean fecha, noInicio;
         String aviso;
     }
@@ -83,6 +84,7 @@ public class TrenaActivity extends Activity implements GLSurfaceView.Renderer {
     // só na linha de execução do OpenGL
     private final List<Anchor> pontos = new ArrayList<>();
     private boolean fechado;
+    private float[] dir; // para onde era a direita de quem mediu, no último ponto marcado
     private int tex, prog, w = 1, h = 1;
     private static final float[] TELA = {-1, -1, 1, -1, -1, 1, 1, 1};
     private final FloatBuffer pos = floats(8), uv = floats(8);
@@ -247,6 +249,7 @@ public class TrenaActivity extends Activity implements GLSurfaceView.Renderer {
             for (float[] p : q.pts) a.put(new JSONArray().put((double) p[0]).put((double) p[1]).put((double) p[2]));
             r.putExtra("pontos", a.toString());
             r.putExtra("fecha", q.fecha);
+            if (q.dir != null) r.putExtra("dir", new JSONArray().put((double) q.dir[0]).put((double) q.dir[1]).put((double) q.dir[2]).toString());
             if (foto != null) {
                 desenho.pintar(new Canvas(foto), q, false);
                 float k = Math.min(1f, 1600f / Math.max(foto.getWidth(), foto.getHeight()));
@@ -327,11 +330,13 @@ public class TrenaActivity extends Activity implements GLSurfaceView.Renderer {
             if (querMarcar) {
                 querMarcar = false;
                 if (hit != null && !saindo) {
+                    dir = cam.getDisplayOrientedPose().getXAxis();
                     if (q.noInicio) { fechado = true; q.mira = null; }
                     else if (pontos.isEmpty() || TrenaGeo.dist(q.mira, pontos.get(pontos.size() - 1).getPose().getTranslation()) > 0.005f) pontos.add(hit.createAnchor());
                 }
             }
             q.fecha = fechado;
+            q.dir = dir;
             int n = pontos.size();
             q.pts = new float[n][];
             for (int i = 0; i < n; i++) q.pts[i] = pontos.get(i).getPose().getTranslation();

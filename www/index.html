@@ -27,6 +27,13 @@ img{max-width:100%}
 .faixa{display:flex;justify-content:center;padding:10px 16px 0}
 .avanc{font-size:12px;color:var(--muted);align-self:flex-start}.avanc summary{cursor:pointer;padding:8px 0}.avanc .ck{font-size:12px;color:var(--muted);padding:5px 0}.avanc input[type=checkbox]{width:16px;height:16px}
 .comousar{align-self:flex-end;min-height:32px;padding:0 12px 0 5px;border-radius:16px;font-size:13px;font-weight:600;color:var(--accent-tx);display:inline-flex;align-items:center;gap:7px}.comousar span{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.crTela{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.crTopo{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line)}.crTopo b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crTopo button{min-height:44px;min-width:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}.crTopo button:first-child{font-size:24px}
+.crArea{flex:1;position:relative;min-height:0}#crCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.crMenu{position:absolute;left:8px;right:8px;top:8px;max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.crBarra{border-top:1px solid var(--line);padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px}.crCores{display:flex;justify-content:space-between;align-items:center}.crCores span{width:1px;height:24px;background:var(--line)}
+.crCores button{min-height:40px;width:40px;padding:0;background:transparent;border:2px solid transparent;border-radius:10px;display:flex;align-items:center;justify-content:center}.crCores button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-bg)}.crCores i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:block}
+.crFerr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.crFerr button{min-height:54px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;background:transparent;border:1px solid transparent}.crFerr button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-tx)}
 #ajuda{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#ajuda[hidden]{display:none}
 .ajcx{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 .ajcx p{margin:0}.ajcx ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:8px}.ajt{color:var(--accent-tx)}.ajx{background:var(--accent-bg);border-radius:10px;padding:10px 12px;font-size:15px}.ajat{background:var(--float-bg)}
@@ -1448,7 +1455,7 @@ let tSalvarObras=null;const obrasSujas=new Set();
 function salvar(){
   const pj=proj();if(pj){pj.salvoEm=Date.now();obrasSujas.add(pj.id)}
   try{localStorage.setItem(KEY,JSON.stringify(S));S.pontosNoArquivo=false}
-  catch(e){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{pontosNoArquivo:true,projetos:S.projetos.map(p=>Object.assign({},p,{pontos:[],nPontos:p.pontos.length}))})))}catch(e2){}}
+  catch(e){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{pontosNoArquivo:true,projetos:S.projetos.map(p=>Object.assign({},p,{pontos:[],nPontos:p.pontos.length,croquis:[]}))})))}catch(e2){}}
   try{if(NATIVO&&R.obrasCarregadas){clearTimeout(tSalvarObras);tSalvarObras=setTimeout(gravarObras,700)}}catch(e){}
 }
 async function gravarObras(){
@@ -1629,8 +1636,8 @@ function stCls(){if(baseTx())return S.drLigado&&!((R.dr||{}).rtcmIdade>=0&&(R.dr
 function nomeRx(){if(S.fonte==="celular"&&S.conectado)return "GPS do celular";if(S.conexao==="bt"&&S.btNome)return S.btNome;if(R.serie)return R.serie;const r=rec();return r?`${r.marca} ${r.modelo}`:""}
 function header(){
   const r=rec(),hr=$("hRec");if(hr){hr.hidden=!S.est.gravando;if(S.est.gravando){const t=Math.floor((Date.now()-S.est.inicio)/1000);$("hRecT").textContent=(S.est.destino==="receptor"&&!noReceptorGravando()?"BASE ":"")+(t>=3600?Math.floor(t/3600)+"h":"")+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}}
-  $("hEyebrow").textContent=["coleta","locacao","calc"].includes(S.tela)?"Projeto":S.tela==="config"?"WA Survey":"Receptor ativo";
-  $("hTitle").textContent=["coleta","locacao","calc"].includes(S.tela)?(proj()?.nome||"Sem projeto"):(nomeRx()?`${nomeRx()} · ${S.modo==="rover"?"Rover":"Base"}`:"Nenhum");
+  $("hEyebrow").textContent=["coleta","locacao","calc","croqui"].includes(S.tela)?"Projeto":S.tela==="config"?"WA Survey":"Receptor ativo";
+  $("hTitle").textContent=["coleta","locacao","calc","croqui"].includes(S.tela)?(proj()?.nome||"Sem projeto"):(nomeRx()?`${nomeRx()} · ${S.modo==="rover"?"Rover":"Base"}`:"Nenhum");
   const c=$("hChip");c.className="chip "+stCls();
   c.textContent=baseTx()?baseTxt():S.conectado&&S.fonte==="celular"?`GPS celular · ±${br(G.hrms,1)} m`:!S.conectado?(S.conectando?"Conectando…":"Desconectado"):G.rtx&&G.fix>=4?`RTX ${rtxOk()?"fixo":"convergindo"} · ${br(G.hrms)} m`:G.fix===4?`FIX ${fonteSolucao().startsWith("RTK")?"RTK ":""}· ${br(G.hrms)} m`:G.fix===5?`FLOAT · ${br(G.hrms)} m`:G.fix===1?(G.dgps?"DGPS (correção só de código)":"Autônomo (sem correção)"):"Buscando satélites";
   if(S.tela!=="home"&&ABA_DE[S.tela])S.aba=ABA_DE[S.tela];
@@ -1876,7 +1883,7 @@ async function salvarDownloads(caminhos){
   bip("ok");toast("Salvo em "+onde.join(" e "));
 }
 // tipo do arquivo para o Android (sem isso o WhatsApp mandava só o nome do .dxf)
-function mimeDe(n){const x=(n.split(".").pop()||"").toLowerCase();return {csv:"text/csv",txt:"text/plain",pdf:"application/pdf",zip:"application/zip",kml:"application/vnd.google-earth.kml+xml",geojson:"application/geo+json",json:"application/json"}[x]||"application/octet-stream"}
+function mimeDe(n){const x=(n.split(".").pop()||"").toLowerCase();return {csv:"text/csv",txt:"text/plain",pdf:"application/pdf",zip:"application/zip",kml:"application/vnd.google-earth.kml+xml",geojson:"application/geo+json",json:"application/json",jpg:"image/jpeg"}[x]||"application/octet-stream"}
 async function compartilharArquivoCol(f){
   try{const nome=f.caminho.split("/").pop();
     // o compartilhar do Android só enxerga a pasta de cache: copia para lá antes
@@ -2164,6 +2171,7 @@ const IC={
   config:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   medir:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
   area:'<path d="M4 8l7-5 9 6-3 11H6z"/><path d="M8 14l4-4M11 17l6-6" stroke-dasharray="1.5 2"/>',
+  croqui:'<path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M10 14l1-4 8-8 3 3-8 8z"/><path d="M7 17c2-1.500 3 1 5 0"/>',
   volume:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12L3 7M12 12v10"/>',
   offset:'<path d="M3 17L17 3M7 21L21 7"/><path d="M9 9l3 3" stroke-dasharray="1.5 2"/>',
   estender:'<path d="M3 21l10-10"/><path d="M13 11l8-8" stroke-dasharray="2 2.5"/><circle cx="3" cy="21" r="1.5"/><circle cx="13" cy="11" r="1.5"/><path d="M16 3h5v5"/>',
@@ -2181,12 +2189,12 @@ const TILES={
   levantamento:[["painel","Painel RTK","painel","verde",()=>go("painel")],["coletar","Coletar pontos","coletar","laranja",()=>go("coleta")],["mapa","Mapa","mapa","azul",()=>go("mapa")],
            ["locarPonto","Locar ponto","locarPonto","vermelho",()=>{S.lcModo="lista";go("locacao")}],["locarLinha","Locar linha","locarLinha","rosa",()=>calc("locLinha")],["linha","Criar linha","linha","teal",()=>calc("linha")],
            ["pontos2","Lista de pontos","pontos","ciano",()=>go("pontos")]],
-  ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],
+  ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],["croqui","Croqui","croqui","azul",()=>go("croqui")],
            ["estaq","Estaqueamento","estaq","laranja",()=>calc("estaq")],["decliv","Declividade","decliv","verde",()=>calc("decliv")],["offset","Offset","offset","roxo",()=>calc("offset")],["estender","Estender e dividir","estender","violeta",()=>calc("estender")],["irradiar","Irradiação","irradiar","teal",()=>calc("irradiar")],
            ["intersecao","Interseção","intersecao","vermelho",()=>calc("intersecao")],["rnref","RN - REF","rnref","vermelho",()=>go("rnref")],["pontoLinha","Ponto para linha","pontoLinha","ciano",()=>calc("pontoLinha")],["deflexao","Ângulo entre pontos","deflexao","rosa",()=>calc("deflexao")],["media","Média de pontos","media","cinza",()=>calc("media")],["converter","Converter coordenadas","converter","ambar",()=>calc("converter")],["licenca","Licença","chave","laranja",()=>go("licenca")]],
 };
 const ABA_NOME={projeto:"Projeto",dispositivo:"Dispositivo",levantamento:"Levantamento",ferramentas:"Ferramentas"};
-const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas"};
+const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas"};
 function go(t){S.tela=t;exportTxt="";render()}
 function sub(k){S.sub=k;go("receptor")}
 function calc(k){S.ferr=k;go("calc")}
@@ -3138,6 +3146,7 @@ let ultimaTela="";
 // ===================== Como usar (explicação de cada ferramenta) =====================
 // chave: [título, para que serve, [passos], exemplo, atenção]
 const AJUDA={
+ croqui:["Croqui","Uma caderneta para desenhar à mão livre. O croqui fica guardado no projeto e sai em PDF ou imagem.",["Escolha <b>Folha em branco</b>, <b>Com os pontos</b> ou uma <b>foto</b> de fundo.","Desenhe com o dedo ou com a caneta. Linha quase reta fica reta sozinha.","Toque em <b>Medida</b> e arraste de um lado ao outro. Com os pontos no fundo, o app calcula a distância. Sem pontos, você digita o que mediu.","Toque em <b>Texto</b> e depois no lugar onde quer escrever.","Para aproximar, use <b>dois dedos</b>. Em <b>Mais</b>, envie em PDF ou como imagem."],"Lote com casa: abra com os pontos, ligue os cantos com a <b>Reta</b> (ela gruda no ponto), desenhe a casa e escreva o número.","Se não queria a linha reta, toque em desfazer uma vez: volta o traço que você fez. Só o croqui com pontos fica em escala."],
  medir:["Distância e azimute","Mede a distância, a direção (azimute) e o desnível entre dois pontos.",["Em <b>Ponto</b>, escolha o primeiro ponto e toque em <b>Adicionar</b>.","Escolha o segundo ponto e toque em <b>Adicionar</b> de novo.","O resultado aparece embaixo. Com 3 pontos ou mais, aparecem também o perímetro e a área."],"Para medir andando: escolha <b>Posição atual</b>, toque em Adicionar, caminhe até o outro lugar e toque em Adicionar outra vez.","A distância horizontal é a do mapa. A inclinada acompanha a rampa do terreno."],
  area:["Área e perímetro","Calcula a área de um terreno em m² e hectares, e o perímetro em volta dele.",["Escolha o primeiro canto do terreno e toque em <b>Adicionar</b>.","Adicione os outros cantos <b>na ordem em que você andaria pela divisa</b>.","Não repita o primeiro ponto no fim: o app fecha o contorno sozinho."],"Um lote com os cantos 01, 02, 03 e 04: adicione nessa ordem e leia a área embaixo.","Se aparecer o aviso de contorno cruzado, algum ponto está fora de ordem. Toque em Tirar e coloque na sequência certa."],
  volume:["Volume","Calcula quantos m³ tem uma pilha ou uma cava, ou quanto cortar e aterrar até uma cota de projeto.",["No campo, colete pontos em toda a volta, <b>no pé da pilha</b> (ou na borda da cava), e depois nas laterais, no topo e em cada mudança de inclinação.","Aqui, toque em <b>Usar todos os pontos</b> ou adicione um por um.","Em <b>Medir até onde?</b>, deixe <b>Pé da pilha ou borda da cava</b> para pilha e buraco.","Para terraplenagem, escolha <b>Digitar cota de projeto</b> e escreva a cota final do platô."],"Pilha de areia: 8 pontos no pé e 10 em cima. O número em “Acima da base” é o volume da pilha.","Quanto mais pontos, mais certo. O cálculo liga os pontos de fora em linha reta: em área com formato de L, calcule em duas partes. Use só os pontos daquela pilha."],
@@ -3204,7 +3213,9 @@ function render(full=true){
   const v=$("view");
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
   const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
-  v.innerHTML=ajudaBotao()+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  if(S.tela!=="croqui"&&R.cr){crJa();R.cr=null}
+  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,croqui:vCroqui,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  if(S.tela==="croqui")crMontar();
   if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
   // escolha guardada que não existe mais na lista (ex.: ponto apagado): a tela mostrava outro ponto e o cálculo usava o antigo → alinha com o que aparece
@@ -3224,6 +3235,7 @@ document.addEventListener("click",e=>{
   if(sel){S.ptSel=+sel.dataset.ptsel;S.ptEdit=false;S.ptDelConf=false;S.seguir=false;render();return}
   if(e.target.id==="ajuda"){ajudaMostrar(null);return}
   const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.cr){crAcao(b);return}
   if(b.dataset.ajuda){ajudaMostrar(b.dataset.ajuda);return}if(b.dataset.act==="ajudaFechar"){ajudaMostrar(null);return}
   if(b.dataset.ptf){S.ptFiltro=b.dataset.ptf;S.ptAberto=null;render();return}
   if(b.dataset.ptabre!==undefined){const i=+b.dataset.ptabre;S.ptAberto=S.ptAberto===i?null:i;S.ptApagar=null;render();return}
@@ -4436,6 +4448,198 @@ function confirmarImport(){
   salvar();R.impPrev=null;S.impTxt="";render();toast(`${n} pontos importados${sub?` · ${sub} substituídos`:""}${ig?` · ${ig} repetidos ignorados`:""}`);
 }
 
+// ================= Croqui: folha à mão livre, com ou sem os pontos levantados =================
+// A folha mede 1000 × 1414 (A4 em pé). Com pontos, cr.ref={E,N,m} diz a coordenada do canto de cima à esquerda e quantos metros vale 1 unidade.
+const CR_W=1000,CR_H=1414,CR_CORES=[["#101820","Preto"],["#1457D9","Azul"],["#D3261B","Vermelho"],["#0B8A3C","Verde"],["#B56A00","Marrom"]],CR_ESP=[3,6,11];
+const CR_FERR=[["caneta","Caneta",'<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>'],["reta","Reta",'<path d="M5 19L19 5"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/>'],
+  ["medida","Medida",'<path d="M4 8v8M20 8v8M4 12h16"/><path d="M7 9l-3 3 3 3M17 9l3 3-3 3"/>'],["texto","Texto",'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
+  ["borracha","Borracha",'<path d="M8 20l-5-5L14 4l7 7-9 9z"/><path d="M9 9l7 7M8 20h13"/>'],["mao","Mover",'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>']];
+const crUi={f:"caneta",cor:CR_CORES[0][0],esp:3,auto:true,menu:false,txt:null,z:1,x:0,y:0,des:[],ref:[],pt:new Map(),tr:null,apagar:false,foto:{}};
+const crAtual=()=>(proj()?.croquis||[]).find(c=>c.id===R.cr);
+const crR=v=>Math.round(v*10)/10;
+function crPontos(){return (proj()?.pontos||[]).map(p=>{const [E,N]=ptEN(p);return {n:p.nome,E,N}}).filter(p=>isFinite(p.E)&&isFinite(p.N))}
+function crEnquadro(P){if(!P.length)return null;let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of P){a=Math.min(a,p.E);b=Math.max(b,p.E);c=Math.min(c,p.N);d=Math.max(d,p.N)}
+  const m=Math.max((b-a)/(CR_W*.76),(d-c)/(CR_H*.78),.005);return {E:(a+b)/2-CR_W/2*m,N:(c+d)/2+CR_H/2*m,m}}
+function crXY(ref,E,N){return [(E-ref.E)/ref.m,(ref.N-N)/ref.m]}
+// muda a escala da folha levando junto o que já foi desenhado, para o desenho continuar em cima dos pontos
+function crReenquadrar(cr,novo){const o=cr.ref;if(o)cr.itens=cr.itens.map(i=>{const k=o.m/novo.m,p=i.p.slice();for(let j=0;j<p.length;j+=2){const [x,y]=crXY(novo,o.E+p[j]*o.m,o.N-p[j+1]*o.m);p[j]=Math.round(x*100)/100;p[j+1]=Math.round(y*100)/100}return Object.assign({},i,{p})});cr.ref=novo}
+// ---- traço à mão → reta. Devolve os vértices corrigidos, ou null se for mesmo uma curva
+function crSimpl(P,tol){const fica=new Set([0,P.length-1]),pil=[[0,P.length-1]];while(pil.length){const [a,b]=pil.pop();let m=0,k=-1;for(let i=a+1;i<b;i++){const d=crDist(P[i],P[a],P[b]);if(d>m){m=d;k=i}}if(m>tol){fica.add(k);pil.push([a,k],[k,b])}}return [...fica].sort((x,y)=>x-y)}
+function crDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function crRetas(P,esquadro){
+  let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of P){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}
+  const diag=Math.hypot(b-a,d-c);if(diag<28||P.length<2)return null;
+  const Q=[P[0]];for(const p of P){const u=Q[Q.length-1],L=Math.hypot(p[0]-u[0],p[1]-u[1]),n=Math.floor(L/Math.max(2,diag/120));for(let i=1;i<=n;i++)Q.push([u[0]+(p[0]-u[0])*i/n,u[1]+(p[1]-u[1])*i/n])}
+  const fechado=Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<diag*.16;
+  if(fechado){let m=0,k=0;Q.forEach((p,i)=>{const e=Math.hypot(p[0]-(a+b)/2,p[1]-(c+d)/2);if(e>m){m=e;k=i}});if(k>0&&k<Q.length-1){Q.push(...Q.splice(0,k));}Q.push(Q[0])}
+  let id=crSimpl(Q,diag*.045);
+  if(id.length-1>8||id.length>2&&diag<80)return null; // letras e desenhos pequenos ficam como foram feitos
+  for(let s=0;s<id.length-1;s++){const A=Q[id[s]],B=Q[id[s+1]],L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<diag*.1)return null;
+    let q=0,n=0;for(let i=id[s]+1;i<id[s+1];i++){const t=(i-id[s])/(id[s+1]-id[s]);if(t<.1||t>.9)continue;q+=crDist(Q[i],A,B)**2;n++}
+    if(n&&Math.sqrt(q/n)>Math.max(2,L*.022))return null}
+  if(fechado&&id.length<4)return null;
+  let V=id.map(i=>Q[i].slice());
+  if(esquadro)for(let s=0;s<V.length-1;s++){const A=V[s],B=V[s+1],g=Math.atan2(Math.abs(B[1]-A[1]),Math.abs(B[0]-A[0]))*180/Math.PI,fim=fechado&&s===V.length-2;
+    if(g<4.5){const m=fim?B[1]:(A[1]+B[1])/2;if(fim){const y=A[1];V.forEach(v=>{if(Math.abs(v[1]-y)<.01)v[1]=m})}else{const y=A[1];if(s)V.slice(0,s+1).forEach(v=>{if(Math.abs(v[1]-y)<.01)v[1]=m});A[1]=B[1]=m;if(fechado&&s===0)V[V.length-1][1]=m}}
+    else if(g>85.5){const m=fim?B[0]:(A[0]+B[0])/2;if(fim){const x=A[0];V.forEach(v=>{if(Math.abs(v[0]-x)<.01)v[0]=m})}else{const x=A[0];if(s)V.slice(0,s+1).forEach(v=>{if(Math.abs(v[0]-x)<.01)v[0]=m});A[0]=B[0]=m;if(fechado&&s===0)V[V.length-1][0]=m}}}
+  return V;
+}
+// gruda a ponta da linha no ponto levantado mais perto
+function crIma(cr,p){if(cr.fundo!=="pontos"||!cr.ref)return p;let m=26/Math.max(1,crUi.z),r=p;for(const q of crPontos()){const [x,y]=crXY(cr.ref,q.E,q.N),d=Math.hypot(x-p[0],y-p[1]);if(d<m){m=d;r=[x,y]}}return r}
+function crMedidaTxt(cr,i){if(i.s)return i.s;if(!cr.ref||cr.fundo!=="pontos")return "";return br(Math.hypot(i.p[2]-i.p[0],i.p[3]-i.p[1])*cr.ref.m,2)+" m"}
+// ---- desenho (a mesma função serve para a tela, a miniatura e o PDF)
+function crDesenha(c,cr,foto,extra){
+  c.fillStyle="#fff";c.fillRect(0,0,CR_W,CR_H);
+  if(cr.fundo==="foto"&&foto){const k=Math.min(CR_W/foto.width,CR_H/foto.height),w=foto.width*k,h=foto.height*k;c.drawImage(foto,(CR_W-w)/2,(CR_H-h)/2,w,h)}
+  c.lineCap=c.lineJoin="round";
+  const letra=(t,x,y,tam,cor,al="left")=>{c.font=`600 ${tam}px Barlow,system-ui,sans-serif`;c.textAlign=al;c.textBaseline="middle";c.lineWidth=tam/4;c.strokeStyle="rgba(255,255,255,.9)";c.strokeText(t,x,y);c.fillStyle=cor;c.fillText(t,x,y)};
+  if(cr.fundo==="pontos"&&cr.ref){const P=crPontos(),nomes=P.length<=150||crUi.z>2.5;for(const p of P){const [x,y]=crXY(cr.ref,p.E,p.N);if(x<-20||y<-20||x>CR_W+20||y>CR_H+20)continue;
+      c.strokeStyle="#7A8798";c.lineWidth=2;c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.moveTo(x,y-7);c.lineTo(x,y+7);c.stroke();if(nomes)letra(p.n,x+9,y-13,19,"#56657A")}
+    c.strokeStyle=c.fillStyle="#56657A";c.lineWidth=3;c.beginPath();c.moveTo(950,92);c.lineTo(950,34);c.stroke();c.beginPath();c.moveTo(950,22);c.lineTo(940,48);c.lineTo(960,48);c.fill();letra("N",950,110,24,"#56657A","center");
+    const alvo=200*cr.ref.m,e=10**Math.floor(Math.log10(alvo)),v=[5,2,1].map(k=>k*e).find(k=>k<=alvo),L=v/cr.ref.m;c.strokeStyle="#56657A";c.lineWidth=3;c.beginPath();c.moveTo(40,1372);c.lineTo(40,1384);c.lineTo(40+L,1384);c.lineTo(40+L,1372);c.stroke();letra((v>=1?v:br(v,2))+" m",40+L/2,1360,20,"#56657A","center")}
+  for(const i of extra?cr.itens.concat([extra]):cr.itens){const p=i.p;
+    if(i.t==="x"){i.s.split("\n").forEach((l,k)=>letra(l,p[0],p[1]+k*i.w*1.2,i.w,i.c));continue}
+    c.strokeStyle=i.c;c.lineWidth=i.w;c.beginPath();c.moveTo(p[0],p[1]);
+    if(i.t==="l"||p.length<6){for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);if(p.length===2)c.lineTo(p[0]+.1,p[1])}
+    else{for(let j=2;j<p.length-2;j+=2)c.quadraticCurveTo(p[j],p[j+1],(p[j]+p[j+2])/2,(p[j+1]+p[j+3])/2);c.lineTo(p[p.length-2],p[p.length-1])}
+    c.stroke();
+    if(i.t==="m"){const g=Math.atan2(p[3]-p[1],p[2]-p[0]);for(const [x,y,s] of [[p[0],p[1],0],[p[2],p[3],Math.PI]]){c.beginPath();for(const q of [.45,-.45]){c.moveTo(x,y);c.lineTo(x+16*Math.cos(g+s+q),y+16*Math.sin(g+s+q))}c.stroke()}
+      const s=crMedidaTxt(cr,i);if(s){let r=g;if(r>Math.PI/2+.01||r<=-Math.PI/2+.01)r+=Math.PI;c.save();c.translate((p[0]+p[2])/2,(p[1]+p[3])/2);c.rotate(r);letra(s,0,-20,26,i.c,"center");c.restore()}}}
+}
+function crFolha(cr,foto,larg){const v=document.createElement("canvas");v.width=larg;v.height=Math.round(larg*CR_H/CR_W);const c=v.getContext("2d");c.scale(larg/CR_W,larg/CR_W);const z=crUi.z;crUi.z=9;crDesenha(c,cr,foto);crUi.z=z;return v}
+function crPinta(extra){const v=$("crCv"),cr=crAtual();if(!v||!cr)return;const c=v.getContext("2d"),d=v.width/v.clientWidth,k=crUi.z*crUi.base*d;
+  c.setTransform(1,0,0,1,0,0);c.fillStyle="#8D99AB";c.fillRect(0,0,v.width,v.height);c.setTransform(k,0,0,k,crUi.x*d,crUi.y*d);c.save();c.beginPath();c.rect(0,0,CR_W,CR_H);c.clip();crDesenha(c,cr,crUi.foto[cr.id],extra||crUi.tr);c.restore()}
+function crLimites(){const v=$("crCv"),k=crUi.z*crUi.base,w=CR_W*k,h=CR_H*k,W=v.clientWidth,H=v.clientHeight;crUi.x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,crUi.x));crUi.y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,crUi.y))}
+// ---- fotos ficam em arquivo próprio (não pesam na gravação dos pontos)
+const crArqFoto=id=>"WASurvey/croquis/"+id+".jpg";
+async function crFotoLer(id){try{if(NATIVO){const r=await NP.Filesystem.readFile({path:crArqFoto(id),directory:"DATA"});return "data:image/jpeg;base64,"+r.data}return localStorage.getItem("wa-croqui-"+id)}catch(e){return null}}
+async function crFotoGravar(id,url){if(NATIVO)await NP.Filesystem.writeFile({path:crArqFoto(id),data:url.split(",")[1],directory:"DATA",recursive:true});else localStorage.setItem("wa-croqui-"+id,url)}
+async function crFotoApagar(id){delete crUi.foto[id];try{if(NATIVO)await NP.Filesystem.deleteFile({path:crArqFoto(id),directory:"DATA"});else localStorage.removeItem("wa-croqui-"+id)}catch(e){}}
+function crImg(url){return new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>er(new Error("não é uma imagem"));i.src=url})}
+async function crFotoCarregar(cr){if(cr.fundo!=="foto"||crUi.foto[cr.id])return;const u=await crFotoLer(cr.id);if(!u)return;try{crUi.foto[cr.id]=await crImg(u);if(R.cr===cr.id)crPinta();else if(S.tela==="croqui"&&!R.cr)render()}catch(e){}}
+async function crFotoUsar(arq){
+  const u=URL.createObjectURL(arq);
+  try{const i=await crImg(u),k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),v=document.createElement("canvas");v.width=Math.round(i.naturalWidth*k);v.height=Math.round(i.naturalHeight*k);v.getContext("2d").drawImage(i,0,0,v.width,v.height);
+    const cr=crAtual()||crNovo("foto"),url=v.toDataURL("image/jpeg",.8);await crFotoGravar(cr.id,url);crUi.foto[cr.id]=await crImg(url);cr.fundo="foto";crUi.menu=false;crGuardar(cr);render()}
+  catch(e){toast("Não consegui usar a foto: "+(e.message||e))}finally{URL.revokeObjectURL(u)}
+}
+// ---- criar, guardar, desfazer
+function crNovo(fundo){const p=proj();p.croquis=p.croquis||[];let n=p.croquis.length+1;while(p.croquis.some(c=>c.nome==="Croqui "+n))n++;
+  const cr={id:Date.now(),nome:"Croqui "+n,quando:Date.now(),fundo,itens:[]};if(fundo==="pontos")cr.ref=crEnquadro(crPontos());p.croquis.push(cr);crAbrir(cr.id);salvar();return cr}
+function crAbrir(id){R.cr=id;Object.assign(crUi,{f:"caneta",z:1,x:0,y:0,des:[],ref:[],menu:false,txt:null,tr:null,apagar:false});crUi.pt.clear()}
+let crT=null;function crGuardar(cr){cr.quando=Date.now();clearTimeout(crT);crT=setTimeout(crJa,900)}
+function crJa(){if(crT){clearTimeout(crT);crT=null;salvar()}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)crJa()});
+function crMuda(cr,itens){crUi.des.push(cr.itens);if(crUi.des.length>120)crUi.des.shift();crUi.ref=[];cr.itens=itens;crGuardar(cr);crBotoes()}
+function crDesfaz(cr,de,para){if(!crUi[de].length)return;crUi[para].push(cr.itens);cr.itens=crUi[de].pop();crGuardar(cr);crBotoes();crPinta()}
+function crBotoes(){const a=$("crDes"),b=$("crRef");if(a)a.disabled=!crUi.des.length;if(b)b.disabled=!crUi.ref.length}
+// ---- telas
+function vCroqui(){
+  const p=proj();if(!p)return `<span class="ttl">Croqui</span><section class="card"><p class="muted">Abra um projeto primeiro.</p><button data-go="projetos">Projetos</button></section>`;
+  const cr=crAtual();if(cr)return crTela(cr);R.cr=null;
+  const L=(p.croquis||[]).slice().sort((a,b)=>b.quando-a.quando),n=p.pontos.length;
+  return `<span class="ttl">Croqui</span><span class="muted small">Desenhe com o dedo ou com a caneta. Fica guardado no projeto ${esc(p.nome)}.</span>
+  <div class="grid2"><button class="opt" data-cr="novo" data-v="branco">Folha em branco<small>desenho livre</small></button>
+    <button class="opt" data-cr="novo" data-v="pontos" ${n?"":"disabled"}>Com os pontos<small>${n?n+" no fundo, em escala":"o projeto não tem pontos"}</small></button>
+    <button class="opt" data-cr="camera">Tirar foto<small>desenhar em cima</small></button><button class="opt" data-cr="galeria">Escolher foto<small>da galeria</small></button></div>${crArqs()}
+  ${L.length?`<div class="grid2">${L.map(c=>`<button data-cr="abrir" data-v="${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;height:auto"><canvas class="crMini" data-id="${c.id}" width="220" height="311" style="width:110px;height:155px;border-radius:6px;border:1px solid var(--line)"></canvas><span style="overflow-wrap:anywhere">${esc(c.nome)}</span><span class="muted" style="font-size:12px;font-weight:500">${new Date(c.quando).toLocaleDateString("pt-BR")}</span></button>`).join("")}</div>`:`<section class="card"><p class="muted small" style="margin:0">Nenhum croqui neste projeto ainda.</p></section>`}`;
+}
+const crArqs=()=>`<input type="file" id="crCam" accept="image/*" capture="environment" hidden><input type="file" id="crGal" accept="image/*" hidden>`;
+function crTela(cr){
+  const u=crUi,svg=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const menu=u.menu?`<div class="crMenu"><label class="small muted">Nome do croqui<input id="crNome" value="${esc(cr.nome)}" maxlength="60"></label>
+      <span class="small muted">Fundo da folha</span><div class="grid3">${[["branco","Branco"],["pontos","Pontos"],["foto","Foto"]].map(([k,n])=>`<button data-cr="fundo" data-v="${k}" ${cr.fundo===k?'class="pri"':""} ${k==="pontos"&&!proj().pontos.length?"disabled":""}>${n}</button>`).join("")}</div>
+      ${cr.fundo==="pontos"?`<button data-cr="enquadrar">Enquadrar todos os pontos</button>`:""}${cr.fundo==="foto"?`<div class="grid2"><button data-cr="camera">Tirar outra foto</button><button data-cr="galeria">Escolher outra</button></div>`:""}
+      <label class="ck"><input type="checkbox" id="crAuto" ${u.auto?"checked":""}> Deixar retas as linhas quase retas</label>
+      <div class="grid2"><button class="pri" data-cr="pdf">Enviar em PDF</button><button class="pri" data-cr="jpg">Enviar como imagem</button></div>
+      <button data-ajuda="croqui">Como usar</button>
+      ${u.apagar?`<div class="grid2"><button data-cr="apagarSim" style="background:var(--bad-bg);color:var(--bad-tx)">Apagar mesmo</button><button data-cr="apagarNao">Cancelar</button></div>`:`<button data-cr="apagar" style="color:var(--bad)">Apagar este croqui</button>`}</div>`:"";
+  return `<div class="crTela"><div class="crTopo"><button data-cr="sair" aria-label="Voltar">‹</button><b>${esc(cr.nome)}</b><button id="crDes" data-cr="des" aria-label="Desfazer" ${u.des.length?"":"disabled"}>${svg('<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -4)"/>')}</button><button id="crRef" data-cr="ref" aria-label="Refazer" ${u.ref.length?"":"disabled"}>${svg('<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12" transform="translate(0 -4)"/>')}</button><button data-cr="menu" aria-expanded="${u.menu}" ${u.menu?'class="pri"':""}>Mais</button></div>
+    <div class="crArea"><canvas id="crCv"></canvas>${menu}
+      ${u.txt?`<div class="crMenu"><label class="small muted">${u.txt.i?"Medida (o que você mediu na trena)":"Texto"}<input id="crTxt" maxlength="120" ${u.txt.i?'inputmode="text" placeholder="ex.: 3,50 m"':'placeholder="ex.: portão, casa, muro"'}></label><div class="grid2"><button data-cr="txtNao">Cancelar</button><button class="pri" data-cr="txtOk">Colocar</button></div></div>`:""}</div>
+    <div class="crBarra"><div class="crCores">${CR_CORES.map(([c,n])=>`<button data-cr="cor" data-v="${c}" aria-label="${n}" aria-pressed="${u.cor===c}"><i style="background:${c}"></i></button>`).join("")}<span></span>${CR_ESP.map((e,i)=>`<button data-cr="esp" data-v="${e}" aria-label="Traço ${["fino","médio","grosso"][i]}" aria-pressed="${u.esp===e}"><i style="width:22px;height:${e+1}px;border-radius:6px;background:currentColor;border:0"></i></button>`).join("")}</div>
+      <div class="crFerr">${CR_FERR.map(([k,n,d])=>`<button data-cr="ferr" data-v="${k}" aria-pressed="${u.f===k}">${svg(d)}<span>${n}</span></button>`).join("")}</div></div>${crArqs()}</div>`;
+}
+function crMontar(){ // depois que a tela é desenhada
+  const cr=crAtual();
+  if(!cr){(proj()?.croquis||[]).forEach(c=>{const v=document.querySelector(`.crMini[data-id="${c.id}"]`);if(!v)return;crFotoCarregar(c);v.getContext("2d").drawImage(crFolha(c,crUi.foto[c.id],220),0,0)});return}
+  const v=$("crCv"),d=Math.min(window.devicePixelRatio||1,2.5);v.width=Math.round(v.clientWidth*d);v.height=Math.round(v.clientHeight*d);
+  crUi.base=Math.min(v.clientWidth/CR_W,v.clientHeight/CR_H);crLimites();crPinta();crFotoCarregar(cr);
+  if(!v.dataset.ok){v.dataset.ok=1;v.addEventListener("pointerdown",crBaixo);v.addEventListener("pointermove",crMove);v.addEventListener("pointerup",crSobe);v.addEventListener("pointercancel",e=>{crUi.pt.delete(e.pointerId);crUi.tr=null;crUi.apg=null;crPinta()})}
+  const t=$("crTxt");if(t)t.focus();
+}
+window.addEventListener("resize",()=>{if(S.tela==="croqui"&&crAtual()&&$("crCv"))crMontar()});
+// ---- toques
+function crTela2(e){const v=$("crCv"),r=v.getBoundingClientRect(),k=v.clientWidth/r.width;return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
+function crPos(q){const k=crUi.z*crUi.base;return [(q[0]-crUi.x)/k,(q[1]-crUi.y)/k]}
+function crBaixo(e){const u=crUi,cr=crAtual();if(!cr||u.txt)return;if(u.menu){u.menu=false;render();return}e.preventDefault();try{$("crCv").setPointerCapture(e.pointerId)}catch(x){}
+  const q=crTela2(e);u.pt.set(e.pointerId,q);if(u.pt.size===2){u.tr=null;if(u.apg){cr.itens=u.apg;u.apg=null}const [a,b]=[...u.pt.values()];u.pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:u.z,m:crPos([(a[0]+b[0])/2,(a[1]+b[1])/2])};crPinta();return}
+  if(u.pt.size>2)return;u.pin=null;const p=crPos(q);u.ini=p;
+  if(u.f==="caneta")u.tr={t:"c",c:u.cor,w:u.esp,p:[crR(p[0]),crR(p[1])]};
+  else if(u.f==="reta"||u.f==="medida"){const a=crIma(cr,p);u.tr={t:u.f==="reta"?"l":"m",c:u.cor,w:u.f==="reta"?u.esp:Math.min(u.esp,3),p:[...a,...a]}}
+  else if(u.f==="borracha"){u.apg=cr.itens;crApaga(cr,p)}
+  else if(u.f==="mao")u.arr=q;
+  crPinta()}
+function crMove(e){const u=crUi,cr=crAtual();if(!cr||!u.pt.has(e.pointerId))return;const q=crTela2(e);u.pt.set(e.pointerId,q);
+  if(u.pin){if(u.pt.size<2)return;const [a,b]=[...u.pt.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];u.z=Math.max(1,Math.min(8,u.pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/u.pin.d));const k=u.z*u.base;u.x=m[0]-u.pin.m[0]*k;u.y=m[1]-u.pin.m[1]*k;crLimites();crPinta();return}
+  const p=crPos(q);
+  if(u.f==="mao"&&u.arr){u.x+=q[0]-u.arr[0];u.y+=q[1]-u.arr[1];u.arr=q;crLimites()}
+  else if(u.f==="borracha"&&u.apg)crApaga(cr,p);
+  else if(u.tr){if(u.tr.t==="c"){for(const x of (e.getCoalescedEvents?.()||[]).concat([e])){const s=crPos(crTela2(x)),P=u.tr.p,n=P.length;if(Math.hypot(s[0]-P[n-2],s[1]-P[n-1])>1.2/u.z)P.push(crR(s[0]),crR(s[1]))}}
+    else{const b=crIma(cr,p),P=u.tr.p;let s=b;if(b===p&&cr.fundo!=="pontos"){const dx=p[0]-P[0],dy=p[1]-P[1],g=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;s=g<4?[p[0],P[1]]:g>86?[P[0],p[1]]:p}P[2]=s[0];P[3]=s[1]}}
+  crPinta()}
+function crSobe(e){const u=crUi,cr=crAtual();if(!u.pt.delete(e.pointerId)||!cr)return;if(u.pin){if(!u.pt.size)u.pin=null;return}
+  const t=u.tr;u.tr=null;u.arr=null;
+  if(u.f==="borracha"&&u.apg){const antes=u.apg,dep=cr.itens;u.apg=null;if(dep.length!==antes.length){cr.itens=antes;crMuda(cr,dep)}}
+  else if(u.f==="texto"&&u.ini){u.txt={p:u.ini};render();return}
+  else if(t&&t.t==="c"){
+    const P=[];for(let j=0;j<t.p.length;j+=2)P.push([t.p[j],t.p[j+1]]);
+    if(P.length>3){const id=crSimpl(P,.6/u.z);t.p=id.flatMap(i=>P[i])} // tira pontos sobrando sem mudar o desenho
+    crMuda(cr,cr.itens.concat([t]));
+    const V=u.auto?crRetas(P,cr.fundo!=="pontos"):null;
+    if(V){const n=V.length-1,fe=n>1&&V[0][0]===V[n][0]&&V[0][1]===V[n][1],W=V.map(v=>crIma(cr,v));if(fe)W[n]=W[0];crMuda(cr,cr.itens.slice(0,-1).concat([{t:"l",c:t.c,w:t.w,p:W.flat().map(crR)}]))} // um "desfazer" volta ao traço à mão
+  }else if(t&&Math.hypot(t.p[2]-t.p[0],t.p[3]-t.p[1])>6){
+    t.p=cr.ref?t.p.map(v=>Math.round(v*1000)/1000):t.p.map(crR);crMuda(cr,cr.itens.concat([t]));
+    if(t.t==="m"&&!crMedidaTxt(cr,t)){u.txt={i:t};render();return}}
+  crPinta()}
+function crApaga(cr,p){const r=16/Math.sqrt(crUi.z);cr.itens=cr.itens.filter(i=>{const q=i.p;
+  if(i.t==="x"){const l=i.s.split("\n"),w=Math.max(...l.map(s=>s.length))*i.w*.52;return !(p[0]>q[0]-r&&p[0]<q[0]+w+r&&p[1]>q[1]-i.w/2-r&&p[1]<q[1]+(l.length-.5)*i.w*1.2+r)}
+  if(q.length===2)return Math.hypot(p[0]-q[0],p[1]-q[1])>r;for(let j=0;j<q.length-2;j+=2)if(crDist(p,[q[j],q[j+1]],[q[j+2],q[j+3]])<r+i.w/2)return false;return true})}
+// ---- botões
+function crAcao(b){const a=b.dataset.cr,v=b.dataset.v,u=crUi,cr=crAtual();
+  if(a==="novo"){crNovo(v);render();return}if(a==="abrir"){crAbrir(+v);render();return}if(a==="camera"){$("crCam").click();return}if(a==="galeria"){$("crGal").click();return}
+  if(!cr)return;
+  if(a==="sair"){crSair();return}
+  if(a==="des"){crDesfaz(cr,"des","ref");return}if(a==="ref"){crDesfaz(cr,"ref","des");return}
+  if(a==="menu"){u.menu=!u.menu;u.apagar=false;u.txt=null}
+  if(a==="cor")u.cor=v;if(a==="esp")u.esp=+v;if(a==="ferr"){u.f=v;u.txt=null;u.menu=false}
+  if(a==="apagar")u.apagar=true;if(a==="apagarNao")u.apagar=false;
+  if(a==="apagarSim"){const p=proj();p.croquis=p.croquis.filter(c=>c!==cr);crFotoApagar(cr.id);R.cr=null;salvar();toast(cr.nome+" apagado")}
+  if(a==="fundo"){if(v==="foto"&&!crUi.foto[cr.id]){crFotoLer(cr.id).then(x=>{if(x){cr.fundo="foto";crGuardar(cr);render()}else toast("Escolha a foto abaixo")});cr.fundo="foto"}else cr.fundo=v;if(v==="pontos"&&!cr.ref)cr.ref=crEnquadro(crPontos());crGuardar(cr)}
+  if(a==="enquadrar"){const n=crEnquadro(crPontos());if(n){crReenquadrar(cr,n);u.des=[];u.ref=[];u.z=1;u.menu=false;crGuardar(cr)}}
+  if(a==="txtNao")u.txt=null;
+  if(a==="txtOk"){const s=$("crTxt").value.trim(),t=u.txt;u.txt=null;if(s)crMuda(cr,t.i?cr.itens.map(i=>i===t.i?Object.assign({},i,{s}):i):cr.itens.concat([{t:"x",c:u.cor,w:u.esp<5?28:u.esp<9?38:54,p:t.p.map(crR),s}]))}
+  if(a==="pdf"||a==="jpg"){crExportar(cr,a);return}
+  render()}
+function crSair(){crJa();if(crUi.txt){crUi.txt=null;render();return}if(crUi.menu){crUi.menu=false;render();return}R.cr=null;render()}
+document.addEventListener("change",e=>{const i=e.target.id;if((i==="crCam"||i==="crGal")&&e.target.files[0]){crFotoUsar(e.target.files[0]);return}
+  const cr=crAtual();if(!cr)return;if(i==="crNome"){cr.nome=e.target.value.trim()||cr.nome;crGuardar(cr);const t=document.querySelector(".crTopo b");if(t)t.textContent=cr.nome}if(i==="crAuto")crUi.auto=e.target.checked});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="crTxt")document.querySelector("[data-cr=txtOk]")?.click()});
+async function crExportar(cr,tipo){
+  if(cr.fundo==="foto"&&!crUi.foto[cr.id])await crFotoCarregar(cr);
+  const p=proj(),v=crFolha(cr,crUi.foto[cr.id],1654),url=v.toDataURL("image/jpeg",.9),dados=atob(url.split(",")[1]),nb=(p.nome+" "+cr.nome).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w-]+/g,"_");
+  if(tipo==="jpg")R_EXP={nome:nb+".jpg",bytes:latin1(dados),mime:"image/jpeg"};else R_EXP={nome:nb+".pdf",bytes:crPDF(p,cr,dados,v.width,v.height),mime:"application/pdf"};
+  await compartilharArquivo()}
+function crPDF(p,cr,jpg,w,h){
+  const W=595,H=842,M=30,T=(x,y,s,t,n)=>`BT /F${n?2:1} ${s} Tf ${x} ${y} Td (${String(t).replace(/[\u2013\u2014]/g,"-").replace(/([\\()])/g,"\\$1")}) Tj ET\n`,ih=H-2*M-52,iw=ih*w/h,x=(W-iw)/2;
+  const L=[p.cliente?"Cliente: "+p.cliente:"",new Date(cr.quando).toLocaleDateString("pt-BR"),cr.fundo==="pontos"?sisTxt():""].filter(Boolean).join("  |  ").replace(/·/g,"-");
+  const c=T(M,H-M-12,14,cr.nome+" - "+p.nome,1)+T(M,H-M-28,9,L)+`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${x.toFixed(2)} ${M+12} cm /I Do Q\n0.6 G 0.7 w ${x.toFixed(2)} ${M+12} ${iw.toFixed(2)} ${ih.toFixed(2)} re S\n`+T(M,M-4,7,"WA Survey"+(cr.fundo==="pontos"?" - croqui em escala, confira pela barra":" - croqui sem escala"));
+  const obj=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << /I 6 0 R >> >> /Contents 7 0 R >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,`<< /Length ${c.length} >>\nstream\n${c}endstream`];
+  let o="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const f=[];obj.forEach((t,i)=>{f.push(o.length);o+=`${i+1} 0 obj\n${t}\nendobj\n`});const xr=o.length;
+  o+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n`+f.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${obj.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;return latin1(o)}
+
 // ================= Camada nativa (app instalado) =================
 // No navegador continua tudo simulado; no app Android usa o receptor de verdade.
 const APP_VERSAO="__VERSAO__".startsWith("__")?"teste":"__VERSAO__",APP_DATA="__DATA__".startsWith("__")?"—":"__DATA__";
@@ -4447,6 +4651,7 @@ function voltarApp(hw){
   if(R.ajuda){ajudaMostrar(null);return}
   if(R.dig){R.dig=null;render();return}
   if(S.passos){S.passos=null;render();return}
+  if(S.tela==="croqui"&&R.cr){crSair();return}
   if(R.impPrev){R.impPrev=null;render();return}
   if(S.locPick){S.locPick=false;render();toast("Seleção no mapa cancelada");return}
   if(S.ptApagar!=null){S.ptApagar=null;render();return}
@@ -4948,7 +5153,8 @@ function bannerAtualizacao(){if(obrigPendente())return obrigBanner();const a=R.a
 // ---------- backup das obras ----------
 async function fazerBackup(){
   const nome="WASurvey_backup_"+new Date().toISOString().slice(0,16).replace(/[-:T]/g,"")+".json";
-  const dados=JSON.stringify({app:"WA Survey",versao:APP_VERSAO,quando:new Date().toISOString(),projetos:S.projetos,arquivos:S.arquivos,codigos:S.codigos});
+  crJa();const fotos={};for(const c of S.projetos.flatMap(p=>p.croquis||[])){const f=await crFotoLer(c.id);if(f)fotos[c.id]=f}
+  const dados=JSON.stringify({fotosCroqui:fotos,app:"WA Survey",versao:APP_VERSAO,quando:new Date().toISOString(),projetos:S.projetos,arquivos:S.arquivos,codigos:S.codigos});
   try{await NP.Filesystem.writeFile({path:"WASurvey/backup/"+nome,data:dados,directory:"DATA",encoding:"utf8",recursive:true});
     const r=await NP.GnssTcp.saveToDownloads({path:"WASurvey/backup/"+nome,mime:"application/json"});bip("ok");toast("Backup salvo em "+r.where)}
   catch(e){toast("Não consegui salvar o backup: "+(e.message||e))}
@@ -4957,7 +5163,9 @@ async function restaurarBackup(){
   let a;try{a=await NP.GnssTcp.pickFile()}catch(e){return}
   try{const r=await NP.Filesystem.readFile({path:a.path,directory:"DATA",encoding:"utf8"});const j=JSON.parse(r.data);if(!Array.isArray(j.projetos))throw new Error("arquivo não é um backup do WA Survey");
     let n=0,np=0;for(const p of j.projetos){const ex=S.projetos.find(x=>x.id===p.id);if(!ex){S.projetos.push(p);n++;np+=p.pontos.length}
-      else{for(const pt of p.pontos)if(!ex.pontos.some(q=>q.nome===pt.nome)){ex.pontos.push(pt);np++}}}
+      else{for(const pt of p.pontos)if(!ex.pontos.some(q=>q.nome===pt.nome)){ex.pontos.push(pt);np++}
+        for(const c of p.croquis||[])if(!(ex.croquis=ex.croquis||[]).some(q=>q.id===c.id))ex.croquis.push(c)}}
+    for(const id in j.fotosCroqui||{})if(!await crFotoLer(id))try{await crFotoGravar(id,j.fotosCroqui[id])}catch(e){}
     if(Array.isArray(j.arquivos))for(const f of j.arquivos)if(!S.arquivos.some(x=>x.id===f.id))S.arquivos.push(f);
     S.projetos.forEach(p=>obrasSujas.add(p.id));salvar();bip("ok");toast(`Backup restaurado: ${n} obras novas · ${np} pontos`);render()}
   catch(e){toast("Não consegui restaurar: "+(e.message||e))}

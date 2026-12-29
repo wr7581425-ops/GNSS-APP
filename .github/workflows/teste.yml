@@ -4,7 +4,7 @@ on:
   push:
     branches: [claude/project-thread-umyeqx]
 permissions:
-  contents: read
+  contents: write # só para o rascunho abaixo
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -32,3 +32,7 @@ jobs:
         with:
           name: WASurvey-TESTE
           path: WASurvey-TESTE.apk
+      # rascunho: só quem tem acesso ao repositório vê; o app não enxerga e nada é publicado
+      - run: gh release create "teste-${{ github.run_number }}" WASurvey-TESTE.apk --draft --title "APK de teste ${{ github.run_number }} (rascunho)" --notes "Só para teste. Não publicar."
+        env:
+          GH_TOKEN: ${{ github.token }}

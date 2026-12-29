@@ -68,6 +68,7 @@ input[type=checkbox]{width:22px;height:22px;height:22px;accent-color:var(--accen
 button{font:700 16px var(--ui);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}
 button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button.big{min-height:64px;font-size:20px}
+button.desl{background:var(--bad-bg);border:2px solid var(--bad);color:var(--bad)}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px}
@@ -1609,7 +1610,7 @@ function vPainel(){
     <div class="coords">${coordsHTML(G.lat,G.lon,G.E,G.N,cotaTerreno())}</div>
   </section>
   <section class="grid3">
-    <div class="card" style="padding:10px;gap:2px"><span class="muted small">Correção</span><b>${S.corrLigada?S.correcao.toUpperCase():"Desligada"}</b><span class="muted small">${S.corrLigada&&S.correcao==="ntrip"?esc(S.mount):S.corrLigada&&S.correcao==="radio"?esc(S.freq)+" MHz":"—"}</span></div>
+    <div class="card" style="padding:10px;gap:2px"><span class="muted small">Correção</span><b>${corrAtivaAgora()?CORR_NOME[corrAtivaAgora()].toUpperCase():"Desligada"}</b><span class="muted small">${corrAtivaAgora()==="ntrip"?esc(S.mount):corrAtivaAgora()==="radio"?esc(S.freq)+" MHz":"—"}</span></div>
     <div class="card" style="padding:10px;gap:2px"><span class="muted small">Idade corr.</span><b class="m">${S.corrLigada?br(G.idade,1)+" s":"—"}</b><span class="muted small">${S.corrLigada?esc(S.mount||""):"sem base"}</span></div>
     <div class="card" style="padding:10px;gap:2px"><span class="muted small">Saída NMEA</span><b>${S.servidor?"TCP :"+esc(S.sport):"Desligada"}</b><span class="muted small">${S.servidor?(NATIVO?R.clientes.length+" cliente(s)":"2 clientes (simulado)"):"—"}</span></div>
   </section>
@@ -2180,7 +2181,7 @@ function vInfoPos(){
     ${kv("Latitude",gms(G.lat,"N","S"))}${kv("Longitude",gms(G.lon,"E","W"))}
     ${kv("E",br(G.E,dc()))}${kv("N",br(G.N,dc()))}
     ${kv("h elipsoidal",br(G.h,dc())+" m")}${kv("Ondulação (receptor)",R.sep!=null?br(R.sep,dc())+" m":"—")}</div></section>
-  <section class="card"><h3>Correção</h3><div class="grid2">${kv("Fonte",S.corrLigada?(S.correcao==="ntrip"?"NTRIP · "+esc(S.mount):esc(S.correcao)):"desligada")}${kv("Recebido",NATIVO&&S.corrLigada?br((R.ntripBytes||0)/1024,1)+" KB":"—")}</div>
+  <section class="card"><h3>Correção</h3><div class="grid2">${kv("Fonte",corrAtivaAgora()==="ntrip"?"NTRIP · "+esc(S.mount):CORR_NOME[corrAtivaAgora()]||"desligada")}${kv("Recebido",NATIVO&&S.corrLigada?br((R.ntripBytes||0)/1024,1)+" KB":"—")}</div>
     <button data-act="reiniciarRtk" ${S.corrLigada?"":"disabled"}>Reiniciar RTK (religar a correção)</button></section>`
   :`<section class="card"><span class="muted small">Conecte o receptor para ver a posição.</span><button class="pri" data-tile="conexao">Conectar</button></section>`}`;
 }
@@ -2623,12 +2624,12 @@ async function iniciarRoverCN(){
   if(pda){
     passo(0,"run");if(real&&(!modoSimples()||marcaRx()==="spectra")){await enviarLista(cmdsRoverPDA(),"Rover PDA Rede",120);S.rxBase=false;S.baseLigada=false}else await espera(500);passo(0,"ok");
     passo(1,"run");S.correcao="ntrip";
-    if(NATIVO){try{if(S.corrLigada)await NP.GnssTcp.ntripDisconnect();R.ntripRecons=0;R.reconN=0;R.ntripUlt=0;const ok=await ntripLigar();if(ok){S.corrLigada=true;S.corrDesde=Date.now();passo(1,"ok")}else passo(1,"erro")}catch(e){passo(1,"erro")}}
-    else{S.corrLigada=true;S.corrDesde=Date.now();passo(1,"ok")}
+    if(NATIVO){try{if(S.corrLigada)await NP.GnssTcp.ntripDisconnect();R.ntripRecons=0;R.reconN=0;R.ntripUlt=0;const ok=await ntripLigar();if(ok){S.corrLigada=true;S.correcaoAtiva="ntrip";S.corrDesde=Date.now();passo(1,"ok")}else passo(1,"erro")}catch(e){passo(1,"erro")}}
+    else{S.corrLigada=true;S.correcaoAtiva="ntrip";S.corrDesde=Date.now();passo(1,"ok")}
   }else{
     passo(0,"run");if(real){await enviarLista(["set rtcmforward off",...cmdsRadio("rover")],"Rádio do rover");await espera(2500)}else await espera(800);passo(0,"ok");
     passo(1,"run");if(real)await enviarLista(cmdsRoverRadio(),"Parâmetros do rover",80);else await espera(800);passo(1,"ok");
-    S.corrLigada=true;S.correcao="radio";S.corrDesde=Date.now();
+    S.corrLigada=true;S.correcao="radio";S.correcaoAtiva="radio";S.corrDesde=Date.now();
   }
   S.modo="rover";salvar();bip("ok");
   S.passos.fim=pda?"Rover configurado. A correção vem pela internet do celular. Aguarde o FIX a céu aberto.":`Rover configurado no rádio ${esc(rd().freq)} MHz (${esc(rd().proto)}). Aguarde o FIX a céu aberto.`;
@@ -2881,15 +2882,26 @@ function usarCaster(id){const c=CASTERS.find(x=>x.id===id);if(!c)return;
   S.senhas=S.senhas||{};if(S.caster&&S.senha)S.senhas[S.caster]=S.senha;
   S.caster=c.ip;S.cport=c.port;S.mount=c.mount||(S.mounts1&&S.mounts1[c.id])||S.mount;S.user=c.user;S.senha=S.senhas[c.ip]||"";R.mounts=[];salvar();render();
   toast(S.senha?c.nome+" pronto":c.nome+": digite a senha uma vez, o app guarda")}
+// correção que está valendo agora: a ligada pelo app ou a que o receptor já usa sozinho (ex.: RTX ligado antes de abrir o app)
+function corrAtivaAgora(){
+  if(S.corrLigada)return S.correcaoAtiva||S.correcao;
+  if(NATIVO&&R.ntripSt==="recebendo")return "ntrip";
+  return S.conectado&&G.rtx?"rtx":null}
+const CORR_NOME={ntrip:"NTRIP",rtx:"RTX",radio:"rádio"};
+function corrBotao(){
+  const c=S.correcao,ativa=corrAtivaAgora(),nome=CORR_NOME[c]||"correção";
+  if(R.corrLigando)return `<button class="big" disabled>Ligando ${CORR_NOME[R.corrLigando]||"correção"}…</button>`;
+  if(ativa===c)return `<button class="big desl" data-act="corrOff">Desconectar ${nome}</button>`;
+  return `<button class="big pri" data-act="corrOn" ${S.conectado?"":"disabled"}>${ativa?`Trocar para ${nome}`:`Ligar ${nome}`}</button>`}
 function sCorr(){
   const c=S.correcao;
-  const ativa=S.corrLigada?(S.correcaoAtiva||c):(R.ntripSt==="recebendo"?"ntrip":G.rtx?"rtx":null);
+  const ativa=corrAtivaAgora();
   const nomeF={ntrip:"NTRIP "+(S.mount||""),rtx:"RTX (satélite)",radio:"Rádio"}[ativa]||"";
   const sol=G.rtx?(G.fix>=4?"RTX · ±"+br(G.hrms)+" m":"RTX convergindo"):G.fix===4?"FIX":G.fix===5?"FLOAT":G.dgps?"DGPS":S.conectado?"Autônomo":"sem receptor";
   return `${ativa?`<section class="card" style="border:2px solid ${G.fix===4||G.rtx?"var(--fix)":"var(--float)"};background:${G.fix===4||G.rtx?"var(--fix-bg)":"var(--float-bg)"}">
     <div class="split"><b>Correção ativa: ${esc(nomeF)}</b><b style="color:${G.fix===4||G.rtx?"var(--fix)":"var(--float)"}">${sol}</b></div>
     <span class="small muted">${ativa==="rtx"?`Ligado há ${tempo(R.rtxDesde||S.corrDesde||Date.now())}. Solução calculada pelo RTX dentro do receptor.`:ativa==="ntrip"?`Recebendo ${br((R.ntripBytes||0)/1024,1)} KB · solução RTK com a base do caster.`:"Correção pelo rádio."}${!S.corrLigada?" (ligada no receptor)":""}</span>
-    <button data-act="corrOff">Desligar ${ativa==="rtx"?"RTX":ativa==="ntrip"?"NTRIP":"correção"}</button></section>`:""}
+    ${ativa!==c?`<button class="desl" data-act="corrOff">Desconectar ${CORR_NOME[ativa]||"correção"}</button>`:""}</section>`:""}
   <div class="grid3">${opt("correcao","radio",c,"Rádio","base local")}${opt("correcao","ntrip",c,"NTRIP","CORS / RBMC")}${opt("correcao","rtx",c,"RTX / PPP","satélite")}</div>
   ${c==="ntrip"?`<section class="card hl"><div class="split"><h3>NTRIP</h3>${S.corrLigada?`<span class="st-fix small">${NATIVO?(R.ntripSt==="recebendo"?`Recebendo · ${br(R.ntripBytes/1024,1)} KB${S.fonte!=="tcp"?" (teste)":""}`:"Conectando…"):`Recebendo · ${br(G.idade,1)} s`}</span>`:""}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${CASTERS.map(c=>`<button style="min-height:36px;font-size:13px;padding:0 12px" data-caster="${c.id}" aria-pressed="${S.caster===c.ip&&S.mount===c.mount}" class="${S.caster===c.ip?"pri":""}">${c.nome}</button>`).join("")}</div>
@@ -2910,7 +2922,7 @@ function sCorr(){
     <span class="muted small">${NATIVO&&S.fonte!=="tcp"?"Sem receptor conectado: aqui dá para testar usuário, senha e ponto de montagem. A correção só é aplicada com o receptor ligado pelo Wi-Fi.":"Internet do celular, repassada ao receptor."}</span></section>`
   :c==="radio"?`<section class="card hl"><h3>Rádio interno</h3>${radioCampos(false)}<span class="muted small">Ligar a correção configura o rover para ouvir a base neste rádio.</span></section>`
   :`<section class="card hl"><h3>RTX / PPP</h3><span class="muted small">${marcaRx()==="trimble"?"Trimble RTX pelo satélite, com a licença gravada no receptor. O app liga o RTX no R980 do mesmo jeito que o app da Trimble; a precisão vai melhorando durante a convergência (alguns minutos)."+(S.corrLigada&&S.correcao==="rtx"?`<br><b style="color:var(--fix)">RTX ligado há ${tempo(R.rtxDesde||S.corrDesde)} · ${G.rtx?"usando RTX · ±"+br(G.hrms)+" m":"aguardando o sinal RTX…"}</b>`:""):"Correção via satélite. Por enquanto funciona no Trimble com licença RTX; nos outros receptores ainda não."}</span><label class="f">Serviço<select><option>Trimble RTX (CenterPoint)</option><option>Atlas (Hemisphere)</option><option>PPP do fabricante</option></select></label></section>`}
-  ${(S.corrLigada&&(S.correcaoAtiva||S.correcao)===S.correcao)?`<button class="pri" data-act="corrOff">Desligar correção</button>`:`<button class="pri" data-act="corrOn" ${S.conectado?"":"disabled"}>Ligar ${S.correcao==="rtx"?"RTX":S.correcao==="ntrip"?"NTRIP":"correção"}</button>`}
+  ${corrBotao()}
   ${S.conectado?"":`<p class="muted small" style="margin:0">${S.reconectando?`<b style="color:var(--float)">Reconectando ao receptor… (tentativa ${R.reconRx||1})</b> A correção continua ligada.`:"Conecte o receptor primeiro."}</p>`}`;
 }
 function semUsoCorrecao(){if(marcaRx()==="trimble"&&!R.ultGGA)return false;return NATIVO&&S.corrLigada&&S.fonte==="tcp"&&R.ntripSt==="recebendo"&&R.ntripBytes>8000&&S.corrDesde&&Date.now()-S.corrDesde>20000&&G.fix<=1&&(G.idade===0||G.idade>=30)}
@@ -3142,12 +3154,12 @@ document.addEventListener("click",e=>{
   if(a==="corrOn"&&S.correcao==="ntrip"&&(S.drLigado||S.rxBase||S.modo==="base")&&marcaRx()!=="trimble"){
     toast("O receptor estava como base. Voltando para rover e ligando o NTRIP…");
     (S.drLigado?pararDrone(true):voltarRover()).then(()=>{R.ntripRecons=0;R.reconN=0;R.ntripUlt=0;return ntripLigar()}).then(ok=>{if(ok){S.corrLigada=true;S.correcaoAtiva="ntrip";S.corrDesde=Date.now();render();toast("Conectando ao caster NTRIP…")}});return}
-  if(a==="corrOn"&&NATIVO&&(S.fonte==="tcp"||S.correcao==="ntrip")){if((S.corrLigada||R.ntripSt==="recebendo")&&S.correcaoAtiva&&S.correcaoAtiva!==S.correcao){toast("Desligando "+(S.correcaoAtiva==="rtx"?"RTX":S.correcaoAtiva==="ntrip"?"NTRIP":"correção anterior")+"…");desligarCorrecao()}if(S.correcao==="radio"){S.roverLink="radio";iniciarRoverCN();return}if(S.correcao==="rtx"&&marcaRx()==="trimble"){toast("Ligando o RTX no receptor…");trimbleRtxIniciar().then(()=>{S.corrLigada=true;S.correcaoAtiva="rtx";S.corrDesde=Date.now();R.rtxDesde=Date.now();render();falar("RTX ligado");toast("RTX ligado. A convergência leva alguns minutos; acompanhe a precisão no topo.")});return}
+  if(a==="corrOn"&&NATIVO&&(S.fonte==="tcp"||S.correcao==="ntrip")){if((S.corrLigada||R.ntripSt==="recebendo")&&S.correcaoAtiva&&S.correcaoAtiva!==S.correcao){toast("Desligando "+(S.correcaoAtiva==="rtx"?"RTX":S.correcaoAtiva==="ntrip"?"NTRIP":"correção anterior")+"…");desligarCorrecao()}if(S.correcao==="radio"){S.roverLink="radio";iniciarRoverCN();return}if(S.correcao==="rtx"&&marcaRx()==="trimble"){toast("Ligando o RTX no receptor…");R.corrLigando="rtx";render();trimbleRtxIniciar().finally(()=>{R.corrLigando=null}).then(()=>{if(!S.conectado){render();return}S.corrLigada=true;S.correcaoAtiva="rtx";S.corrDesde=Date.now();R.rtxDesde=Date.now();render();falar("RTX ligado");toast("RTX ligado. A convergência leva alguns minutos; acompanhe a precisão no topo.")});return}
 if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rádio.");return}
     const ligarNtrip=()=>{R.ntripRecons=0;R.reconN=0;R.ntripUlt=0;ntripLigar().then(ok=>{if(ok){S.corrLigada=true;S.correcaoAtiva="ntrip";S.corrDesde=Date.now();render();toast("Conectando ao caster NTRIP…")}})};
-    if(marcaRx()==="trimble"){toast("Colocando o R980 em modo RTK…");trimbleNtripIniciar().then(ligarNtrip);return}
+    if(marcaRx()==="trimble"){toast("Colocando o R980 em modo RTK…");R.corrLigando="ntrip";render();trimbleNtripIniciar().finally(()=>{R.corrLigando=null}).then(()=>{if(S.conectado)ligarNtrip();else render()});return}
     ligarNtrip();return}
-  if(a==="corrOn"){S.corrLigada=true;S.corrDesde=Date.now();render();toast(S.correcao==="ntrip"?"Conectando ao caster NTRIP…":"Correção ligada")}
+  if(a==="corrOn"){S.corrLigada=true;S.correcaoAtiva=S.correcao;S.corrDesde=Date.now();render();toast(S.correcao==="ntrip"?"Conectando ao caster NTRIP…":"Correção ligada")}
   if(a==="atualizar"){instalarAtualizacao();return}
   if(a==="compApk"){(async()=>{try{const r=await NP.GnssTcp.appApk();await NP.GnssTcp.shareFiles({files:[{path:r.path,name:`WASurvey-${APP_VERSAO}.apk`}],mime:"application/vnd.android.package-archive",title:"Enviar o WA Survey"})}
     catch(e){toast("Não deu para enviar o arquivo: "+(e.message||e)+". Use o link.")}})();return}
@@ -4340,7 +4352,7 @@ async function trimbleRtxIniciar(){
   await trEnviar([[0x64,trRec08(true)],...TR_COMUM,[0x64,trRec08(true)],[0xad,"00"],[0x52,"0102000201ff000002d00101000000"],[0x30,"0940"],[0x53,"c44c19c001000013"],[0x4f,"000a0a0030ff00000000000000000000"],[0xa4,"301100"],[0x48,"010001c2000800010000"],[0x49,"010205000100"],[0xd1,"13"]],"RTX");
   trimbleGsof();
 }
-setInterval(()=>{if(!(NATIVO&&marcaRx()==="trimble"&&receptorReal()&&S.corrLigada&&S.correcao==="ntrip"))return;
+setInterval(()=>{if(!(NATIVO&&marcaRx()==="trimble"&&receptorReal()&&S.corrLigada&&corrAtivaAgora()==="ntrip"))return;
   if(R.ntripSt!=="recebendo"||!R.ntripBytes)return;
   const desde=Date.now()-(S.corrDesde||0);if(desde<8000)return;
   if(!R.tBasePed||(!R.tBaseOk&&Date.now()-R.tBasePed>20000)||(R.tBaseOk&&G.fix!==4&&Date.now()-R.tBasePed>90000)){R.tBasePed=Date.now();NP.GnssTcp.write({data:dcol(0x34,[0x04,0x00])}).catch(()=>{})}
@@ -4800,7 +4812,7 @@ if(NATIVO&&NP.Filesystem)carregarObras();else R.obrasCarregadas=true;
 if(NATIVO)setTimeout(()=>verificarAtualizacao(false),4000);
 if(NATIVO&&NP.GnssTcp)NP.GnssTcp.addListener("update",u=>{R.baixando={bytes:u.bytes,total:u.total};render(false)});
 // envia a posição (GGA) ao caster a cada 10 s, exigido em redes VRS
-setInterval(()=>{if(NATIVO&&S.corrLigada&&S.correcao==="ntrip"&&S.enviaGGA&&R.ultGGA&&Date.now()-R.ggaEnv>10000){R.ggaEnv=Date.now();NP.GnssTcp.ntripGGA({line:R.ultGGA}).catch(()=>{})}},2000);
+setInterval(()=>{if(NATIVO&&S.corrLigada&&corrAtivaAgora()==="ntrip"&&S.enviaGGA&&R.ultGGA&&Date.now()-R.ggaEnv>10000){R.ggaEnv=Date.now();NP.GnssTcp.ntripGGA({line:R.ultGGA}).catch(()=>{})}},2000);
 
 function podeColetar(){return S.conectado&&!S.coletando&&(S.fonte==="celular"||!S.soFix||G.fix===4)}
 // NMEA gerado a partir do GPS do celular (para o monitor e para o servidor TCP)

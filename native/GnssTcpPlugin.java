@@ -61,7 +61,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
         name = "GnssTcp",
         permissions = {
                 @Permission(alias = "bluetooth", strings = {"android.permission.BLUETOOTH_CONNECT", "android.permission.BLUETOOTH_SCAN"}),
-                @Permission(alias = "notif", strings = {"android.permission.POST_NOTIFICATIONS"})
+                @Permission(alias = "notif", strings = {"android.permission.POST_NOTIFICATIONS"}),
+                @Permission(alias = "camera", strings = {"android.permission.CAMERA"})
         })
 public class GnssTcpPlugin extends Plugin {
 
@@ -394,6 +395,57 @@ public class GnssTcpPlugin extends Plugin {
                 call.reject(e.getMessage() == null ? e.toString() : e.getMessage());
             }
         }).start();
+    }
+
+    // ---------- trena pela câmera (realidade aumentada) ----------
+    /** Diz se o aparelho aceita: "ok", "instalar" (falta o serviço do Google), "nao" ou "duvida" (sem internet para conferir). */
+    @PluginMethod
+    public void trenaSuporte(final PluginCall call) {
+        new Thread(() -> {
+            String r = "nao";
+            try {
+                if (Build.VERSION.SDK_INT >= 24) {
+                    com.google.ar.core.ArCoreApk.Availability a = com.google.ar.core.ArCoreApk.getInstance().checkAvailability(getContext());
+                    for (int i = 0; i < 25 && a.isTransient(); i++) { Thread.sleep(200); a = com.google.ar.core.ArCoreApk.getInstance().checkAvailability(getContext()); }
+                    if (a == com.google.ar.core.ArCoreApk.Availability.SUPPORTED_INSTALLED) r = "ok";
+                    else if (a.isSupported()) r = "instalar";
+                    else r = a.isUnsupported() ? "nao" : "duvida";
+                }
+            } catch (Throwable e) { r = "duvida"; }
+            JSObject o = new JSObject();
+            o.put("estado", r);
+            call.resolve(o);
+        }).start();
+    }
+
+    @PluginMethod
+    public void trena(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 24) { call.reject("nao"); return; }
+        if (getPermissionState("camera") != PermissionState.GRANTED) { requestPermissionForAlias("camera", call, "camPermTrena"); return; }
+        startActivityForResult(call, new android.content.Intent(getContext(), TrenaActivity.class), "trenaPronta");
+    }
+
+    @PermissionCallback
+    private void camPermTrena(PluginCall call) {
+        if (getPermissionState("camera") != PermissionState.GRANTED) { call.reject("semcamera"); return; }
+        startActivityForResult(call, new android.content.Intent(getContext(), TrenaActivity.class), "trenaPronta");
+    }
+
+    @com.getcapacitor.annotation.ActivityCallback
+    private void trenaPronta(PluginCall call, androidx.activity.result.ActivityResult res) {
+        if (call == null) return;
+        android.content.Intent d = res.getData();
+        if (res.getResultCode() == android.app.Activity.RESULT_OK && d != null) {
+            JSObject o = new JSObject();
+            o.put("pontos", d.getStringExtra("pontos"));
+            o.put("fecha", d.getBooleanExtra("fecha", false));
+            o.put("foto", d.getStringExtra("foto"));
+            o.put("dir", d.getStringExtra("dir"));
+            call.resolve(o);
+        } else if (res.getResultCode() == TrenaActivity.SEM_SUPORTE) call.reject("nao");
+        else if (res.getResultCode() == TrenaActivity.SEM_INSTALAR) call.reject("instalar");
+        else if (res.getResultCode() == TrenaActivity.ERRO && d != null) call.reject(d.getStringExtra("erro"));
+        else call.reject("cancelado");
     }
 
     /** Abre o seletor de arquivos do Android e copia o arquivo escolhido para a pasta do app. */

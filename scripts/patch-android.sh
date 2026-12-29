@@ -8,9 +8,11 @@ cp native/MainActivity.java "$PKG_DIR/"
 cp native/GnssService.java "$PKG_DIR/"
 cp native/CnbRinex.java "$PKG_DIR/"
 cp native/CasterNtrip.java "$PKG_DIR/"
+cp native/TrenaActivity.java "$PKG_DIR/"
+cp native/TrenaGeo.java "$PKG_DIR/"
 
 MANIFEST="android/app/src/main/AndroidManifest.xml"
-for perm in ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_NETWORK_STATE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE WAKE_LOCK ACCESS_MOCK_LOCATION FOREGROUND_SERVICE FOREGROUND_SERVICE_CONNECTED_DEVICE POST_NOTIFICATIONS REQUEST_IGNORE_BATTERY_OPTIMIZATIONS REQUEST_INSTALL_PACKAGES; do
+for perm in CAMERA ACCESS_NETWORK_STATE ACCESS_WIFI_STATE CHANGE_NETWORK_STATE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE WAKE_LOCK ACCESS_MOCK_LOCATION FOREGROUND_SERVICE FOREGROUND_SERVICE_CONNECTED_DEVICE POST_NOTIFICATIONS REQUEST_IGNORE_BATTERY_OPTIMIZATIONS REQUEST_INSTALL_PACKAGES; do
   if ! grep -q "android.permission.$perm" "$MANIFEST"; then
     sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$perm\" />\n</manifest>#" "$MANIFEST"
   fi
@@ -31,6 +33,12 @@ done
 if ! grep -q "android.hardware.location.gps" "$MANIFEST"; then
   sed -i "s#</manifest>#    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n</manifest>#" "$MANIFEST"
 fi
+# trena pela câmera: opcional, o app instala e funciona igual em aparelho sem câmera ou sem realidade aumentada
+if ! grep -q "TrenaActivity" "$MANIFEST"; then
+  sed -i 's#</manifest>#    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />\n</manifest>#' "$MANIFEST"
+  sed -i 's#</application>#    <meta-data android:name="com.google.ar.core" android:value="optional" />\n        <activity android:name=".TrenaActivity" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />\n    </application>#' "$MANIFEST"
+fi
+grep -q "com.google.ar:core" android/app/build.gradle || sed -i "s#^dependencies {#dependencies {\n    implementation 'com.google.ar:core:1.45.0'#" android/app/build.gradle
 # serviço em primeiro plano (app continua ligado com a tela fechada ou tirado dos recentes)
 if ! grep -q "GnssService" "$MANIFEST"; then
   sed -i 's#</application>#    <service android:name=".GnssService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="connectedDevice" />\n    </application>#' "$MANIFEST"
@@ -69,5 +77,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   cp resources/android/mipmap-$d/ic_launcher.png "$RES/mipmap-$d/ic_launcher.png"
   cp resources/android/mipmap-$d/ic_launcher_round.png "$RES/mipmap-$d/ic_launcher_round.png"
 done
+# tela de carregamento lisa, da mesma cor da abertura (no lugar da imagem padrão do Capacitor)
+find "$RES" -name splash.png -exec cp resources/splash.png {} \;
 rm -rf "$RES/mipmap-anydpi-v26"
 echo "Projeto Android ajustado."

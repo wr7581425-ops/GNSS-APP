@@ -69,5 +69,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   cp resources/android/mipmap-$d/ic_launcher.png "$RES/mipmap-$d/ic_launcher.png"
   cp resources/android/mipmap-$d/ic_launcher_round.png "$RES/mipmap-$d/ic_launcher_round.png"
 done
+# tela de carregamento lisa, da mesma cor da abertura (no lugar da imagem padrão do Capacitor)
+find "$RES" -name splash.png -exec cp resources/splash.png {} \;
 rm -rf "$RES/mipmap-anydpi-v26"
 echo "Projeto Android ajustado."

@@ -3,13 +3,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* Layout: app de campo em uma coluna, barra de status no topo, navegação embaixo. Tema escuro único por escolha (leitura no sol). */
-:root{
-  --bg:#0F1720; --panel:#17212C; --panel2:#131C26; --line:#263241; --fg:#E8EEF4; --muted:#9FB0C2;
-  --accent:#FF8A1F; --accent-ink:#1A0E02; --accent-bg:#2A1A0A; --fix:#3DDC84; --fix-bg:#12301F; --float:#FFC24B; --float-bg:#33270A; --bad:#FF6B5E; --bad-bg:#3A1512;
-  --ui:"Barlow",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:dark;
-}
+/* Layout: app de campo em uma coluna, barra de status no topo, navegação embaixo. Temas em variáveis: azul (padrão), claro (sol forte) e grafite. */
+:root,[data-tema="claro"] #mapBox{--bg:#05080F;--panel:#0C1424;--panel2:#080D18;--line:#22334F;--fg:#F2F6FC;--muted:#A3B5D0;--accent:#1F66F5;--accent-tx:#62A6FF;--accent-ink:#FFFFFF;--accent-bg:#0C2148;--fix:#3DDC84;--fix-bg:#0C2A1C;--float:#FFC24B;--float-bg:#30260A;--bad:#FF7468;--bad-bg:#381412;--campo:#070B14;--aviso-tx:#FFE3A3;--bad-tx:#FFB4AC;--ok-tx:#CDEFD9;color-scheme:dark}
+[data-tema="grafite"]{--bg:#0D1012;--panel:#181D21;--panel2:#121619;--line:#303A40;--fg:#F1F5F6;--muted:#A9B7BD;--accent:#16CDBB;--accent-tx:#3FE0D0;--accent-ink:#00211D;--accent-bg:#0B312D;--fix:#5BE38C;--fix-bg:#12301F;--float:#FFC24B;--float-bg:#33270A;--bad:#FF7468;--bad-bg:#3A1512;--campo:#0A0D0F;--aviso-tx:#FFE3A3;--bad-tx:#FFB4AC;--ok-tx:#CDEFD9;color-scheme:dark}
+[data-tema="claro"]{--bg:#EEF3FA;--panel:#FFFFFF;--panel2:#FFFFFF;--line:#B4C2D6;--fg:#08121F;--muted:#43536A;--accent:#0B57E0;--accent-tx:#0B4FCC;--accent-ink:#FFFFFF;--accent-bg:#E0EBFF;--fix:#0A7038;--fix-bg:#DBF5E5;--float:#855300;--float-bg:#FFF0C7;--bad:#B71C12;--bad-bg:#FDE4E1;--campo:#FFFFFF;--aviso-tx:#5E3B00;--bad-tx:#9C160D;--ok-tx:#17452C;color-scheme:light}
+:root{--ui:"Barlow",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;}
+#mapBox{color:var(--fg)}
+.ic{background:var(--accent-bg);color:var(--accent-tx);border:1.5px solid var(--accent)}
+.faixa{display:flex;justify-content:center;padding:10px 16px 0}
+.marca{height:15px;display:block}.marca .t{stroke:var(--fg)}.marca .a{stroke:var(--accent-tx)}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 var(--ui)}
@@ -45,7 +47,7 @@ main{flex:1;padding:14px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,
 .ring{width:84px;height:84px;flex:0 0 84px;border-radius:50%;border:6px solid var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring b{font-size:21px}.ring small{font-size:11px;color:var(--muted)}
 .coords{display:grid;grid-template-columns:26px 1fr;row-gap:6px;font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
-.coords i{font-style:normal;color:var(--accent);font-weight:700}
+.coords i{font-style:normal;color:var(--accent-tx);font-weight:700}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 input,select{font:600 16px var(--ui);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;height:46px;padding:0 12px;width:100%;min-width:0}
 input.m,.m{font-family:var(--mono)}
@@ -60,25 +62,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px}
 .opt small{font-size:12px;font-weight:500;color:var(--muted)}
 .opt[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-bg)}
-.opt[aria-pressed="true"] small{color:#FFB066}
+.opt[aria-pressed="true"] small{color:var(--accent-tx)}
 .subtabs{display:flex;gap:6px;overflow-x:auto}
 .subtabs button{min-height:40px;font-size:14px;font-weight:600;flex:0 0 auto}
 .subtabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 nav.bottom{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel2);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 nav.bottom button{border:0;border-radius:0;background:transparent;color:var(--muted);font-size:13px;padding:0 2px;font-weight:600;min-height:58px}
-nav.bottom button[aria-current="page"]{color:var(--accent);font-weight:700}
+nav.bottom button[aria-current="page"]{color:var(--accent-tx);font-weight:700}
 nav.bottom button{min-height:62px!important;font-size:12px!important}
 .list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .row{display:grid;grid-template-columns:76px 1fr auto;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;align-items:center}
 .row:last-child{border-bottom:0}
 .muted{color:var(--muted)}.small{font-size:13px}
 .st-fix{color:var(--fix);font-weight:700}.st-float{color:var(--float);font-weight:700}
-.monitor{background:#0A1118;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 11px/1.6 var(--mono);color:#8FD6A8;height:120px;overflow:auto;white-space:pre}
+.monitor{background:var(--campo);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 11px/1.6 var(--mono);color:var(--ok-tx);height:120px;overflow:auto;white-space:pre}
 .proj{text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px 16px;font-weight:500}
 .proj[aria-pressed="true"]{border:2px solid var(--accent)}
-textarea{width:100%;min-height:150px;background:#0A1118;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:500 12px var(--mono)}
-.banner{background:var(--float-bg);border:1px solid var(--float);color:#FFE3A3;border-radius:10px;padding:10px 12px;font-size:13px}
+textarea{width:100%;min-height:150px;background:var(--campo);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:500 12px var(--mono)}
+.banner{background:var(--float-bg);border:1px solid var(--float);color:var(--aviso-tx);border-radius:10px;padding:10px 12px;font-size:13px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:20;max-width:90vw;text-align:center}
 .split{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -86,13 +88,14 @@ textarea{width:100%;min-height:150px;background:#0A1118;color:var(--fg);border:1
 </style>
 
 <div class="app">
+  <div class="faixa"><svg class="marca" role="img" aria-label="WA Survey" xmlns="http://www.w3.org/2000/svg" viewBox="20 594 1080 104"><g fill="none" stroke-width="12" stroke-linejoin="round"><path transform="translate(25 601)" d="M0 0L42 86L83 8L124 86L166 0" class="a"/><path transform="translate(192 601)" d="M0 90L56 4L112 90M22 62H90" class="a"/><path transform="translate(376 601)" d="M92 2H20Q2 2 2 20V26Q2 44 20 44H74Q92 44 92 62V70Q92 88 74 88H2" class="t"/><path transform="translate(500 601)" d="M2 0V66Q2 88 24 88H72Q94 88 94 66V0" class="t"/><path transform="translate(632 601)" d="M2 90V2H72Q92 2 92 22V32Q92 52 72 52H2M56 52L92 90" class="t"/><path transform="translate(750 601)" d="M0 0L52 88L104 0" class="t"/><path transform="translate(884 601)" d="M88 2H2V88H88M2 45H82" class="t"/><path transform="translate(990 601)" d="M0 0L52 48L104 0M52 48V90" class="t"/></g></svg></div>
   <header class="top">
     <button type="button" id="hBack" data-act="voltar" aria-label="Voltar" hidden style="min-height:40px;width:40px;padding:0;flex:0 0 40px;font-size:22px;line-height:1">‹</button>
     <div style="display:flex;flex-direction:column;min-width:0;flex:1">
       <span class="eyebrow" id="hEyebrow">Receptor</span>
       <span class="ttl" id="hTitle">Nenhum conectado</span>
     </div>
-    <div style="display:flex;gap:8px;align-items:center"><button type="button" id="hRec" hidden data-tile="estatico" aria-label="Gravando estático" title="Gravando estático" style="min-height:28px;padding:0 8px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px"><span class="recdot"></span><span id="hRecT">REC</span></button><span class="chip c-off" id="hChip">Desconectado</span><button type="button" data-go="config" aria-label="Configurações" style="min-height:40px;width:40px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" id="hRec" hidden data-tile="estatico" aria-label="Gravando estático" title="Gravando estático" style="min-height:28px;padding:0 8px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent-tx);font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px"><span class="recdot"></span><span id="hRecT">REC</span></button><span class="chip c-off" id="hChip">Desconectado</span><button type="button" data-go="config" aria-label="Configurações" style="min-height:40px;width:40px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </header>
 
   <main id="view"></main>
@@ -1380,7 +1383,7 @@ const S={
   rxBase:false, drHost:"", drHPorta:"2101", drHMount:"", drHUser:"", drHSenha:"", drHVer:"auto", drLigado:false,
   est:{gravando:false,inicio:0,nome:"BASE01",taxa:"1",destino:"receptor",formato:"CNB",altAnt:"2.000",medida:"Base da rosca",duracao:"60",mascara:"10"},
   arquivos:[],
-  cfg:{dec:"3",sepDec:"ponto",ang:"gms",prefixo:"",digitos:"2",cfgVer:4,somColeta:true,vibrar:true,somFix:true,voz:true,locVibrar:true,locSom:true,locRaio:"5",rotuloMapa:"num",idadeMax:"5",estacaInt:"20",csvSep:",",cabecalho:true,
+  cfg:{dec:"3",sepDec:"ponto",ang:"gms",prefixo:"",digitos:"2",cfgVer:4,somColeta:true,vibrar:true,somFix:true,voz:true,locVibrar:true,locSom:true,tema:"azul",locRaio:"5",rotuloMapa:"num",idadeMax:"5",estacaInt:"20",csvSep:",",cabecalho:true,
        nomesMapa:true,tamPonto:"5",seguirPadrao:true,fonte:"normal",telaLigada:true,tolV:"0.040",pdopAlerta:"4.0",formatoPadrao:"csv",fundoMapa:"sat",unidadeArea:"m2"},
 };
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){for(const k of ["receptores","ativo","projetos","projAtivo","ip","porta","caster","cport","mount","user","codigo","altura","soFix","tolH","epocas","sport","hz","sent","conexao","correcao","arquivos","btAddr","btNome","ultPos","senha","enviaGGA","modo","mascara","taxa","pdopMax","freq","canal","proto","locTol","baseAnt","baseFmt","baseId","baseSaida","servidorAuto","cnPortaRadio","cnPortaApp","altTipo","antRaio","antFase","codigos","mock","radio","diff","roverLink","baseModo","antFaseManual","cnEnv","senhas","envRx","envFix2","simples","canalTentado","btCanais","bgPedido","exp","impCfg","rnxInt","rnxAlt","rnxSis","colModo","colInt","colDist","obsVal","obsUn","pontosNoArquivo","correcaoAtiva","nmeaSessoes","drLocal","drExt","drPorta","drMount","drUser","drSenha","drMsg","drHost","drHPorta","drHMount","drHUser","drHSenha","drHVer","rxBase","licChave","licInicio","licMaxT","obrig"])if(s[k]!==undefined)S[k]=s[k];
@@ -1600,7 +1603,7 @@ function vPainel(){
     <div class="card" style="padding:10px;gap:2px"><span class="muted small">Idade corr.</span><b class="m">${S.corrLigada?br(G.idade,1)+" s":"—"}</b><span class="muted small">${S.corrLigada?esc(S.mount||""):"sem base"}</span></div>
     <div class="card" style="padding:10px;gap:2px"><span class="muted small">Saída NMEA</span><b>${S.servidor?"TCP :"+esc(S.sport):"Desligada"}</b><span class="muted small">${S.servidor?(NATIVO?R.clientes.length+" cliente(s)":"2 clientes (simulado)"):"—"}</span></div>
   </section>
-  <section style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px">${Object.entries(G.const).map(([k,v])=>`<span style="padding:4px 10px;border-radius:99px;background:#1E2B38">${k} ${S.conectado?v:0}</span>`).join("")}</section>
+  <section style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px">${Object.entries(G.const).map(([k,v])=>`<span style="padding:4px 10px;border-radius:99px;background:var(--accent-bg)">${k} ${S.conectado?v:0}</span>`).join("")}</section>
   ${!S.corrLigada?`<div class="banner">Sem correção: a precisão está em metros. Ligue o NTRIP ou o rádio em Receptor › Correção para chegar ao FIX.</div>`:""}
   <button class="pri big" data-go="coleta">Coletar ponto</button>`;
 }
@@ -1630,10 +1633,10 @@ function vRnRef(){
   const r=proj()?.rn||{},c=S.conectado;
   return `<span class="ttl">RN - REF</span>
   <section class="card"><span class="muted small">Use quando a obra tem uma <b>RN (referência de nível)</b> com cota própria. Posicione o bastão sobre a RN, informe a cota dela e o app passa a calcular todas as cotas a partir dela. <b>As coordenadas E e N continuam as mesmas.</b></span></section>
-  ${r.ativo?`<section class="card" style="border:2px solid var(--bad);background:var(--bad-bg)"><h3 style="color:#FFB4AC">RN-REF ATIVA</h3>
+  ${r.ativo?`<section class="card" style="border:2px solid var(--bad);background:var(--bad-bg)"><h3 style="color:var(--bad-tx)">RN-REF ATIVA</h3>
     <div class="grid2"><div class="kv"><span>RN</span><b class="m">${esc(r.nome||"—")}</b></div><div class="kv"><span>Cota da RN</span><b class="m">${br(r.cota,3)} m</b></div>
     <div class="kv"><span>Diferença aplicada</span><b class="m">${r.off>=0?"+":""}${br(r.off,3)} m</b></div><div class="kv"><span>Definida em</span><b style="font-size:14px">${r.quando?new Date(r.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"}</b></div></div>
-    <button data-act="rnDesligar" style="border-color:var(--bad);color:#FFB4AC">Desligar RN-REF (voltar às cotas do GNSS)</button></section>`:""}
+    <button data-act="rnDesligar" style="border-color:var(--bad);color:var(--bad-tx)">Desligar RN-REF (voltar às cotas do GNSS)</button></section>`:""}
   <section class="card"><h3>${r.ativo?"Redefinir a RN":"Definir a RN"}</h3>
     <div class="grid2"><label class="f">Nome da RN<input data-bind="rnNome" value="${esc(S.rnNome||r.nome||"RN-01")}"></label>
     <label class="f">Cota da RN na obra (m)<input class="m" inputmode="decimal" data-bind="rnCota" value="${esc(S.rnCota||"")}" placeholder="ex.: 100,000"></label></div>
@@ -1692,7 +1695,7 @@ function vProjetos(){
   <div class="split"><span class="ttl">Projetos</span><button class="pri" data-act="novoProj">Novo projeto</button></div>
   ${R.obraEd&&R.obraEd.id===null?obraCard():""}
   ${S.projetos.map(p=>`<button class="proj card" data-proj="${p.id}" aria-pressed="${p.id===S.projAtivo}">
-     <span class="split" style="width:100%"><b style="font-size:17px">${esc(p.nome)}</b>${p.id===S.projAtivo?`<span style="font-size:12px;color:var(--accent);font-weight:700">ABERTO</span>`:""}</span>
+     <span class="split" style="width:100%"><b style="font-size:17px">${esc(p.nome)}</b>${p.id===S.projAtivo?`<span style="font-size:12px;color:var(--accent-tx);font-weight:700">ABERTO</span>`:""}</span>
      <span class="muted small">Cliente: ${esc(p.cliente||"—")} · ${esc(Object.assign({},SIS_PADRAO,p.sis||{}).datum)} / ${(p.sis?.proj||"UTM")==="UTM"?"UTM "+((p.sis?.zona||"auto")==="auto"?"auto":p.sis.zona+(p.sis.hemi||"S")):"Geográficas"}</span>
      <span class="small"><b class="m">${p.pontos.length}</b> pontos</span></button>`).join("")}
   ${proj()&&!(R.obraEd&&R.obraEd.id===null)?obraCard():""}
@@ -1733,12 +1736,12 @@ function sAjuste(){
       <div class="split"><h3>${A.status==="aplicado"?"Ajuste aplicado ✓":"Coordenada corrigida recebida"}</h3><span class="muted small">${esc(A.origem)}</span></div>
       <div class="tbl" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
         <tr><th style="text-align:left;color:var(--muted);padding:4px 0"></th><th style="text-align:right;color:var(--muted)">Provisória</th><th style="text-align:right;color:var(--muted)">Corrigida</th><th style="text-align:right;color:var(--muted)">Diferença</th></tr>
-        <tr><td>E</td><td class="m" style="text-align:right">${br(prov.E)}</td><td class="m" style="text-align:right">${br(c.E)}</td><td class="m" style="text-align:right;color:var(--accent)">${dE>=0?"+":""}${br(dE)}</td></tr>
-        <tr><td>N</td><td class="m" style="text-align:right">${br(prov.N)}</td><td class="m" style="text-align:right">${br(c.N)}</td><td class="m" style="text-align:right;color:var(--accent)">${dN>=0?"+":""}${br(dN)}</td></tr>
-        <tr><td>h</td><td class="m" style="text-align:right">${br(prov.h)}</td><td class="m" style="text-align:right">${br(c.h)}</td><td class="m" style="text-align:right;color:var(--accent)">${dh>=0?"+":""}${br(dh)}</td></tr>
+        <tr><td>E</td><td class="m" style="text-align:right">${br(prov.E)}</td><td class="m" style="text-align:right">${br(c.E)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dE>=0?"+":""}${br(dE)}</td></tr>
+        <tr><td>N</td><td class="m" style="text-align:right">${br(prov.N)}</td><td class="m" style="text-align:right">${br(c.N)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dN>=0?"+":""}${br(dN)}</td></tr>
+        <tr><td>h</td><td class="m" style="text-align:right">${br(prov.h)}</td><td class="m" style="text-align:right">${br(c.h)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dh>=0?"+":""}${br(dh)}</td></tr>
       </table></div>
       ${c.sig?`<span class="muted small">Precisão informada (1σ): E ${br(c.sig[0])} · N ${br(c.sig[1])} · h ${br(c.sig[2])} m</span>`:""}
-      ${A.status==="aplicado"?`<span class="small" style="color:#CDEFD9">${A.nAplic} pontos e a base foram transladados às ${hm(A.aplicado)}. O receptor da base já recebeu a coordenada nova. Pode locar.</span>`
+      ${A.status==="aplicado"?`<span class="small" style="color:var(--ok-tx)">${A.nAplic} pontos e a base foram transladados às ${hm(A.aplicado)}. O receptor da base já recebeu a coordenada nova. Pode locar.</span>`
         :`<span class="small">Deslocamento horizontal: <b>${br(Math.hypot(dE,dN))} m</b>. Ao aplicar, a base e os <b>${nPts} pontos</b> coletados desde ${hm(S.baseInicio)} são corrigidos, e a coordenada nova é enviada ao receptor da base.</span>
          <button class="pri" data-act="ajAplicar">Aplicar ajuste em ${nPts} pontos e na base</button>`}
     </section>`}
@@ -1932,16 +1935,16 @@ function vLocacao(){
     const tol=num(S.locTol)||0.03,R=130,esc_=Math.max(dist*1.25,tol*6,0.2),pr=Math.min(dist/esc_*R,R);
     const tx=150+Math.sin(az*Math.PI/180)*pr,ty=150-Math.cos(az*Math.PI/180)*pr,ok=dist<=tol;
     const aneis=[1,2,3,4].map(i=>`<circle cx="150" cy="150" r="${R*i/4}" fill="none" stroke="#263241"/>`).join("");
-    const lbl=[1,2,3,4].map(i=>`<text x="${150+4}" y="${150-R*i/4-3}" fill="#9FB0C2" font-size="10" font-family="Barlow, sans-serif">${br(esc_*i/4,esc_<2?2:1)} m</text>`).join("");
+    const lbl=[1,2,3,4].map(i=>`<text x="${150+4}" y="${150-R*i/4-3}" fill="var(--muted)" font-size="10" font-family="Barlow, sans-serif">${br(esc_*i/4,esc_<2?2:1)} m</text>`).join("");
     return `${locPainel()}
     <details class="card" style="padding:10px"><summary class="small" style="cursor:pointer">Radar e simulação</summary>
     <section style="display:flex;flex-direction:column;align-items:center">
       <svg viewBox="0 0 300 300" width="100%" style="max-width:320px" role="img" aria-label="Radar de aproximação até o ponto">
-        ${aneis}${lbl}<line x1="150" y1="20" x2="150" y2="280" stroke="#1E2B38"/><line x1="20" y1="150" x2="280" y2="150" stroke="#1E2B38"/>
-        <text x="150" y="14" fill="#E8EEF4" font-size="12" text-anchor="middle" font-weight="700" font-family="Barlow, sans-serif">N</text>
-        ${S.conectado?`<line x1="150" y1="150" x2="${tx}" y2="${ty}" stroke="#FF8A1F" stroke-width="2.5" stroke-dasharray="6 5"/>
-        <g transform="translate(${tx} ${ty})"><circle r="11" fill="none" stroke="${ok?"#3DDC84":"#FF8A1F"}" stroke-width="3"/><line x1="-16" y1="0" x2="16" y2="0" stroke="${ok?"#3DDC84":"#FF8A1F"}" stroke-width="2"/><line x1="0" y1="-16" x2="0" y2="16" stroke="${ok?"#3DDC84":"#FF8A1F"}" stroke-width="2"/></g>
-        <g transform="translate(150 150) rotate(${G.course})"><polygon points="0,-16 11,12 0,6 -11,12" fill="${G.fix===4?"#3DDC84":"#FFC24B"}" stroke="#0F1720" stroke-width="2"/></g>`:`<text x="150" y="155" fill="#9FB0C2" font-size="13" text-anchor="middle" font-family="Barlow, sans-serif">Conecte o receptor</text>`}
+        ${aneis}${lbl}<line x1="150" y1="20" x2="150" y2="280" stroke="var(--line)"/><line x1="20" y1="150" x2="280" y2="150" stroke="var(--line)"/>
+        <text x="150" y="14" fill="var(--fg)" font-size="12" text-anchor="middle" font-weight="700" font-family="Barlow, sans-serif">N</text>
+        ${S.conectado?`<line x1="150" y1="150" x2="${tx}" y2="${ty}" stroke="var(--accent-tx)" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <g transform="translate(${tx} ${ty})"><circle r="11" fill="none" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="3"/><line x1="-16" y1="0" x2="16" y2="0" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="2"/><line x1="0" y1="-16" x2="0" y2="16" stroke="${ok?"var(--fix)":"var(--accent-tx)"}" stroke-width="2"/></g>
+        <g transform="translate(150 150) rotate(${G.course})"><polygon points="0,-16 11,12 0,6 -11,12" fill="${G.fix===4?"var(--fix)":"var(--float)"}" stroke="#0F1720" stroke-width="2"/></g>`:`<text x="150" y="155" fill="var(--muted)" font-size="13" text-anchor="middle" font-family="Barlow, sans-serif">Conecte o receptor</text>`}
       </svg>
       <span class="muted small">${S.cfg.locVibrar||S.cfg.locSom?`Aviso de aproximação ligado a partir de ${S.cfg.locRaio} m: quanto mais perto, mais rápido. No ponto com FIX, apita sem parar com som diferente.`:"Aviso de aproximação desligado nas Configurações."}</span>
     </section>
@@ -2084,7 +2087,6 @@ const IC={
   intersecao:'<path d="M4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="2.5"/>',
   converter:'<path d="M4 8h15l-3-3M20 16H5l3 3"/>',
 };
-const COR={verde:"#2E9E5B",roxo:"#9B4DCA",violeta:"#6E5BD9",laranja:"#E0702A",teal:"#138A7E",azul:"#2F7FD1",vermelho:"#C9453D",ambar:"#B8860B",rosa:"#C2477A",ciano:"#1D8FAE",cinza:"#55657A"};
 const TILES={
   projeto:[["projetos","Projetos","projetos","azul",()=>go("projetos")],["sistema","Sistema de coordenadas","sistema","teal",()=>go("projetos")],["pontos","Pontos coletados","pontos","verde",()=>go("pontos")],
            ["importar","Importar pontos","importar","violeta",()=>go("importar")],["codigos","Códigos","codigos","rosa",()=>go("codigos")],["exportar","Exportar","exportar","laranja",()=>go("exportar")],["config","Configurações","config","cinza",()=>go("config")]],
@@ -2104,7 +2106,7 @@ const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",an
 function go(t){S.tela=t;exportTxt="";render()}
 function sub(k){S.sub=k;go("receptor")}
 function calc(k){S.ferr=k;go("calc")}
-function icone(k,cor,tam=30){return `<span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:${COR[cor]};display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35)"><svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`}
+function icone(k,cor,tam=30){return `<span aria-hidden="true" class="ic" style="width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;"><svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`}
 function statusStrip(){
   const s=sis(),c=S.conectado;
   const cor=!c?"var(--muted)":G.fix===4?"var(--fix)":G.fix===5?"var(--float)":"var(--bad)";
@@ -2206,7 +2208,7 @@ function vPontos(){
   let lista=p.pontos.map((x,i)=>({x,i})).filter(({x})=>f==="todos"||(f==="coletados"?ehCol(x):f==="fix"?x.st==="FIX":!ehCol(x)))
     .filter(({x})=>!q||x.nome.toLowerCase().includes(q)||(x.cod||"").toLowerCase().includes(q));
   if(ord==="recente")lista.reverse();else if(ord==="nome")lista.sort((a,b)=>a.x.nome.localeCompare(b.x.nome,"pt",{numeric:true}));else if(ord==="prec")lista.sort((a,b)=>(b.x.h_rms||0)-(a.x.h_rms||0));
-  const tag=st=>st==="FIX"?`<span class="st-fix">FIX</span>`:st==="CALC"?`<span style="color:#5B9CFF;font-weight:700">CALC</span>`:st==="PROJ"?`<span style="color:var(--accent);font-weight:700">PROJ</span>`:`<span class="st-float">${esc(st)}</span>`;
+  const tag=st=>st==="FIX"?`<span class="st-fix">FIX</span>`:st==="CALC"?`<span style="color:#5B9CFF;font-weight:700">CALC</span>`:st==="PROJ"?`<span style="color:var(--accent-tx);font-weight:700">PROJ</span>`:`<span class="st-float">${esc(st)}</span>`;
   const chip=(v,t)=>`<button style="min-height:36px;font-size:13px;padding:0 12px" data-ptf="${v}" ${f===v?'class="pri"':""}>${t}</button>`;
   const ab=S.ptAberto;
   return `<div class="split"><span class="ttl">Pontos coletados</span><span class="muted small">${esc(p.nome)}</span></div>
@@ -2319,9 +2321,9 @@ function vConfig(){
     <label class="f">Formato padrão${sel("formatoPadrao",Object.entries(FORMATOS))}</label>
     <label class="f">Separador do CSV${sel("csvSep",[[",","Vírgula"],[";","Ponto e vírgula"],["tab","Tabulação"]])}</label></div>
     ${ck("cabecalho","Incluir linha com projeto e sistema no topo do arquivo")}`)}
-  ${sec("Tela",`<div class="grid2"><label class="f">Tamanho do texto${sel("fonte",[["normal","Normal"],["grande","Grande"],["maior","Maior (sol forte)"]])}</label></div>
+  ${sec("Tela",`<div class="grid2"><label class="f">Tamanho do texto${sel("fonte",[["normal","Normal"],["grande","Grande"],["maior","Maior (sol forte)"]])}</label><label class="f">Cores${sel("tema",[["azul","Azul noite"],["claro","Claro (sol forte)"],["grafite","Grafite"]])}</label></div>
     ${ck("telaLigada","Manter a tela ligada durante o uso")}`)}
-  ${sec("Sobre o app",`<div style="display:flex;gap:12px;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="72" height="72">  <defs>    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C2B3B"/><stop offset="1" stop-color="#0B121A"/></linearGradient>    <linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient>  </defs>  <rect width="72" height="72" rx="112" fill="url(#bg)"/>    <path d="M120 150 A215 70 -12 0 1 452 90" fill="none" stroke="#5BC8FF" stroke-width="10" stroke-linecap="round" opacity=".9"/>  <circle cx="452" cy="90" r="16" fill="#5BC8FF"/>    <path d="M78 178 L138 372 L198 236 L258 372 L333 152 L408 372" fill="none" stroke="url(#or)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>  <path d="M290 286 L376 286" stroke="#FF8F2E" stroke-width="30" stroke-linecap="round"/>    <circle cx="333" cy="152" r="9" fill="#FFFFFF"/>  <text x="256" y="452" text-anchor="middle" font-family="Barlow, Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="14" fill="#E8EEF4">SURVEY</text></svg><div><b style="font-size:20px">WA Survey</b><br><span class="muted small">Coletora GNSS · William &amp; Anthony</span></div></div><div class="grid2"><div class="kv"><span>Versão instalada</span><b>${APP_VERSAO}</b></div><div class="kv"><span>Montada em</span><b style="font-size:15px">${APP_DATA}</b></div></div>
+  ${sec("Sobre o app",`<div style="display:flex;gap:12px;align-items:center"><svg width="72" height="72" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="gic" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#0D2147"/><stop offset="1" stop-color="#03060D"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#gic)"/><rect x="9" y="9" width="494" height="494" rx="103" fill="none" stroke="#1F8BFF" stroke-width="8"/><g transform="translate(-1.4 127.1) scale(0.44)"><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="17"><path d="M122 231H150L273 465L360 310Q374 289 388 310L472 465L598 231H627L486 494Q472 514 458 494L374 341L287 494Q273 514 259 494Z" stroke="#FFFFFF"/><path d="M530 507L695 214Q710 193 725 214L918 543H886L805 401H668L687 369H787L710 243L568 507Z" stroke="#2F8BFF"/><path d="M648 113A243 243 0 0 1 933 113M988 175A243 243 0 0 1 940 500" stroke="#2F8BFF" stroke-width="18.700000000000003"/><g transform="translate(985 116) rotate(45)" stroke="#FFFFFF" stroke-width="15.3"><rect x="-74" y="-11" width="42" height="22"/><rect x="32" y="-11" width="42" height="22"/><rect x="-9" y="-20" width="18" height="34" rx="9"/><path d="M-32 0H-9M9 0H32"/><path d="M0 14V34"/><path d="M-15 34Q0 48 15 34M0 42L-7 62L0 100L7 62Z" fill="#FFFFFF"/></g></g></g></svg><div><b style="font-size:20px">WA Survey</b><br><span class="muted small">Coletora GNSS · William &amp; Anthony</span></div></div><div class="grid2"><div class="kv"><span>Versão instalada</span><b>${APP_VERSAO}</b></div><div class="kv"><span>Montada em</span><b style="font-size:15px">${APP_DATA}</b></div></div>
     <span class="muted small">${NATIVO?"App instalado (Android)":"Versão de teste no navegador"} · Os dados de conexão (IP, porta, caster, ponto de montagem, usuário e senha) ficam guardados neste aparelho e voltam preenchidos ao abrir o app.</span>`)}
   ${sec("Dados",`<span class="muted small">Projetos, pontos, receptores e configurações ficam salvos neste aparelho.</span>
     <button data-act="apagarTudo">Apagar todos os dados de teste</button><button data-act="apagarConfirma" hidden id="apagarConfirma" class="pri">Confirmar: apagar tudo</button>`)}`;
@@ -2398,7 +2400,7 @@ function sConexao(){
     <button data-act="btBuscar">Buscar aparelhos pareados</button>
     ${R.btDevs.length?`<div class="list">${R.btDevs.map(d=>`<button class="row" style="grid-template-columns:1fr auto;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line)" data-btaddr="${esc(d.address)}" data-btnome="${esc(d.name)}"><span><b>${esc(d.name)}</b> <span class="muted small m">${esc(d.address)}</span></span><span class="${S.btAddr===d.address?"st-fix":"muted"}">${S.btAddr===d.address?"✓":""}</span></button>`).join("")}</div>`:""}
     ${S.btAddr?`<span class="small">Selecionado: <b>${esc(S.btNome||S.btAddr)}</b></span>`:""}`):`<span class="muted small">Procurando aparelhos próximos… (simulado)</span><div class="list"><div class="row"><b class="m">S6_48731</b><span class="muted">sinal forte</span><span class="st-fix">●</span></div></div>`}</section>`}
-  ${S.conectado?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Conectado há ${tempo(S.desde)}</b><span class="small" style="color:#CDEFD9">${S.fonte==="tcp"?(R.ultGGA?`Recebendo NMEA · última mensagem há ${Math.round((Date.now()-R.ultimo)/1000)} s`:(semNmea()?"Conectado. Sem NMEA: a posição não aparece, mas NTRIP e Drone RTK funcionam.":"Conectado, aguardando NMEA…")):S.fonte==="celular"?"GPS do celular":"Simulador · bateria do receptor 76%"}</span></section>`:""}
+  ${S.conectado?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Conectado há ${tempo(S.desde)}</b><span class="small" style="color:var(--ok-tx)">${S.fonte==="tcp"?(R.ultGGA?`Recebendo NMEA · última mensagem há ${Math.round((Date.now()-R.ultimo)/1000)} s`:(semNmea()?"Conectado. Sem NMEA: a posição não aparece, mas NTRIP e Drone RTK funcionam.":"Conectado, aguardando NMEA…")):S.fonte==="celular"?"GPS do celular":"Simulador · bateria do receptor 76%"}</span></section>`:""}
   ${NATIVO&&S.conexao!=="celular"&&S.conexao!=="demo"?`<label class="ck small"><input type="checkbox" id="simples" ${modoSimples()?"checked":""}> Modo simples para este receptor (não envia comandos, só repassa a correção)</label>`:""}
   ${NATIVO&&S.conexao!=="celular"&&S.conexao!=="demo"?`<label class="ck small"><input type="checkbox" id="semnmea" ${semNmea()?"checked":""}> Usar sem NMEA (este receptor não manda posição pela Bluetooth; não espera NMEA)</label>`:""}
   ${!S.conectado&&S.reconectando?`<section class="card" style="border-color:var(--float)"><b style="color:var(--float)">Reconectando ao receptor… (tentativa ${R.reconRx||1})</b><span class="muted small">A conexão caiu. O app tenta de novo a cada 3 s, sem desligar a correção.</span><button data-act="desconectar">Parar de tentar</button></section>`:""}
@@ -2661,7 +2663,7 @@ function sBaseCfg(){
     <div class="grid2"><label class="f">Modo diferencial<select data-bind="diff">${Object.keys(DIFF_MSG).map(v=>`<option ${(S.diff||"RTCM3.2")===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label class="f">Elevação (°)<input class="m" inputmode="numeric" value="${esc(S.mascara)}" data-bind="mascara"></label></div></section>
   ${previaCmds([...cmdsRadio("base"),...cmdsBaseCN()],"")}
-  ${S.baseLigada?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Base iniciada</b><span class="small" style="color:#CDEFD9">Rádio ${esc(rd().freq)} MHz · ${esc(rd().proto)} · ${esc(S.diff||"RTCM3.2")}</span></section>`:""}
+  ${S.baseLigada?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Base iniciada</b><span class="small" style="color:var(--ok-tx)">Rádio ${esc(rd().freq)} MHz · ${esc(rd().proto)} · ${esc(S.diff||"RTCM3.2")}</span></section>`:""}
   <button class="pri big" data-act="iniciarBase" ${S.conectado?"":"disabled"}>${S.baseLigada?"Reiniciar base":"Iniciar base"}</button>
   ${S.conectado?"":`<p class="muted small" style="margin:0">Conecte a base primeiro (Dispositivo › Conexão).</p>`}`;
 }
@@ -2670,7 +2672,7 @@ function baseCoordCampos(){
   const md=S.baseModo||"auto";
   return `<span class="eyebrow">Iniciar modo</span>
   ${S.conectado&&G.fix===4&&!baseTx()?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Receptor em FIX agora</b>
-    <span class="small" style="color:#CDEFD9">E ${br(G.E,3)} · N ${br(G.N,3)} · cota do chão ${br(cotaTerreno(),3)} m (bastão ${br(alturaVertical(),3)} m). Essa é a coordenada corrigida: use ela para a base.</span>
+    <span class="small" style="color:var(--ok-tx)">E ${br(G.E,3)} · N ${br(G.N,3)} · cota do chão ${br(cotaTerreno(),3)} m (bastão ${br(alturaVertical(),3)} m). Essa é a coordenada corrigida: use ela para a base.</span>
     <button class="pri" data-act="baseUsarFix">Usar esta coordenada na base</button></section>`:""}
   <div class="grid3">${opt("baseModo","auto",md,"Auto base","o receptor usa a própria posição")}${opt("baseModo","atual",md,"Média","média da posição atual")}${opt("baseModo","conhecida",md,"Coordenada conhecida","marco ou ponto")}</div>
   ${md==="atual"?`<section class="card"><h3>Média da posição atual</h3>
@@ -2724,8 +2726,8 @@ function sDrone(){
     <div class="grid2"><div class="kv"><span>Host / IP</span><b class="m" style="font-size:17px">${esc(ip)}</b></div><div class="kv"><span>Porta</span><b class="m" style="font-size:17px">${esc(S.drPorta)}</b></div>
     <div class="kv"><span>Usuário (conta)</span><b class="m" style="font-size:17px">${esc(S.drUser||"—")}</b></div><div class="kv"><span>Senha</span><b class="m" style="font-size:17px">${esc(S.drSenha||"—")}</b></div>
     <div class="kv" style="grid-column:1/-1"><span>Ponto de montagem</span><b class="m" style="font-size:17px">${esc(S.drMount)}</b></div></div>
-    ${ips.length>1?`<span class="small" style="color:#CDEFD9">Outros IPs do celular: ${ips.slice(1).map(x=>esc(x.ip)).join(" · ")}</span>`:""}
-    <span class="small" style="color:#CDEFD9">O controle precisa estar no Wi-Fi do roteador do celular.</span>
+    ${ips.length>1?`<span class="small" style="color:var(--ok-tx)">Outros IPs do celular: ${ips.slice(1).map(x=>esc(x.ip)).join(" · ")}</span>`:""}
+    <span class="small" style="color:var(--ok-tx)">O controle precisa estar no Wi-Fi do roteador do celular.</span>
     <button data-act="drIp">Atualizar IP</button></section>`:""}
   ${cn?"":mr==="trimble"?`<section class="card" style="border-color:var(--float)"><b style="color:var(--float)">Trimble (R980, R12i…)</b><span class="small">O app não manda comandos para a Trimble. Duas opções:<br>1. <b>Caster da própria Trimble</b> (mais simples): na página web do receptor ligue RTCM 3 MSM4 1 s e o NTripCaster (porta 2101); o controle conecta direto no Wi-Fi do receptor. Nesse caso não precisa iniciar o Drone RTK aqui.<br>2. <b>Pelo celular</b>: na página web, em I/O Configuration, ligue a saída RTCM 3 na porta Bluetooth; o app repassa para o caster do celular ou da internet.</span></section>`
     :`<p class="small" style="color:var(--float);margin:0">A configuração automática da base funciona com receptores ComNav. Em outras marcas, configure pelo app do fabricante a saída RTCM 3 na porta Bluetooth e marque o modo simples na Conexão.</p>`}
@@ -3047,6 +3049,7 @@ document.addEventListener("wheel",e=>{const sv=e.target.closest&&e.target.closes
 // ---------- Render ----------
 let ultimaTela="";
 function render(full=true){
+  document.documentElement.dataset.tema=S.cfg.tema||"azul";
   header();
   const key=S.tela+"|"+S.sub;
   const ativo=document.activeElement;
@@ -3403,16 +3406,16 @@ function vizLoc(){
 function locPainel(compacto){
   const st=locEstado();if(!st)return "";
   const {al,de,dn,dist,az,tol,chegou,achado,perto}=st,dh=cotaTerreno()-al.h,ru=locRumo(),rel=((az-ru.h)%360+360)%360;
-  const cor=achado?"var(--fix)":chegou?"var(--float)":perto?"var(--float)":"var(--accent)";
+  const cor=achado?"var(--fix)":chegou?"var(--float)":perto?"var(--float)":"var(--accent-tx)";
   const CARD=["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"];
   const lado=ru.fonte.startsWith("norte")?"Siga para o "+CARD[Math.round(az/45)%8]:rel<=20||rel>=340?"Siga em frente":rel>=160&&rel<=200?"Vire para trás":rel<180?"Vire à direita":"Vire à esquerda";
   const fr=dist*Math.cos(rel*Math.PI/180),di=dist*Math.sin(rel*Math.PI/180);
   const ja=(proj()?.pontos||[]).some(p=>p.nome===al.nome+"_Estaq");
   const seta=`<svg viewBox="-60 -60 120 120" width="${compacto?110:190}" height="${compacto?110:190}" aria-hidden="true">
-      <circle r="56" fill="none" stroke="${achado?"#3DDC84":"#263241"}" stroke-width="${achado?4:2}"/>
-      ${achado?`<circle r="20" fill="#3DDC84"/><path d="M-9 0 l6 7 l13 -14" stroke="#0F1720" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      :`<g id="locSeta" style="transform:rotate(${rel.toFixed(1)}deg);transition:transform .25s"><polygon points="0,-50 22,10 7,3 7,40 -7,40 -7,3 -22,10" fill="${perto?"#FFC24B":"#FF8A1F"}" stroke="#0F1720" stroke-width="2"/></g>`}
-      ${ru.fonte.startsWith("norte")?`<text x="0" y="-44" fill="#9FB0C2" font-size="9" text-anchor="middle" font-weight="700">N</text>`:""}</svg>`;
+      <circle r="56" fill="none" stroke="${achado?"var(--fix)":"var(--line)"}" stroke-width="${achado?4:2}"/>
+      ${achado?`<circle r="20" fill="var(--fix)"/><path d="M-9 0 l6 7 l13 -14" stroke="var(--bg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      :`<g id="locSeta" style="transform:rotate(${rel.toFixed(1)}deg);transition:transform .25s"><polygon points="0,-50 22,10 7,3 7,40 -7,40 -7,3 -22,10" fill="${perto?"var(--float)":"var(--accent-tx)"}" stroke="var(--bg)" stroke-width="2"/></g>`}
+      ${ru.fonte.startsWith("norte")?`<text x="0" y="-44" fill="var(--muted)" font-size="9" text-anchor="middle" font-weight="700">N</text>`:""}</svg>`;
   return `<section class="card" style="border:3px solid ${cor};${achado?"background:var(--fix-bg)":""};align-items:center;text-align:center">
     <div class="split" style="width:100%"><h3 style="margin:0">Locando <span class="m">${esc(al.nome)}</span></h3><button style="min-height:34px;font-size:13px" data-act="pararLoc">Parar</button></div>
     ${S.conectado?`${seta}

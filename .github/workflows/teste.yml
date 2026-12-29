@@ -1,0 +1,28 @@
+name: APK de teste (não publica)
+on:
+  push:
+    branches: [claude/project-thread-umyeqx]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: npm install
+      - run: sed -i "s/__VERSAO__/1.0.85/g; s|__DATA__|teste $(TZ=America/Manaus date '+%d/%m/%Y %H:%M')|g" www/index.html
+      - run: |
+          npx cap add android
+          VERSION_CODE=85 bash scripts/patch-android.sh
+          npx cap sync android
+          mkdir -p ~/.android && cp assinatura/wasurvey.keystore ~/.android/debug.keystore
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../WASurvey-teste-descricao.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WASurvey-teste
+          path: WASurvey-teste-descricao.apk

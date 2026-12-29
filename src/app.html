@@ -16,6 +16,7 @@
 .crTela{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .crTopo{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line)}.crTopo b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crTopo button{min-height:44px;min-width:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}.crTopo button:first-child{font-size:24px}
 .crArea{flex:1;position:relative;min-height:0}#crCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.crGira{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.crGira div{display:flex;gap:6px;align-items:center}.crGira button{min-height:44px;font-size:15px;padding:0 10px;flex:1}.crGira button[data-cr=gira]{flex:0 0 52px;padding:0;display:flex;align-items:center;justify-content:center}.crGira b{min-width:48px;text-align:center}
 .crMenu{position:absolute;left:8px;right:8px;top:8px;max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .crBarra{border-top:1px solid var(--line);padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px}.crCores{display:flex;justify-content:space-between;align-items:center}.crCores span{width:1px;height:24px;background:var(--line)}
 .crCores button{min-height:40px;width:40px;padding:0;background:transparent;border:2px solid transparent;border-radius:10px;display:flex;align-items:center;justify-content:center}.crCores button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-bg)}.crCores i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:block}
@@ -3099,7 +3100,7 @@ let ultimaTela="";
 const AJUDA={
  cient:["Calculadora científica","Faz contas simples e científicas, também com ângulos em graus, minutos e segundos.",["Digite a conta como você escreve no papel. O resultado aparece enquanto você digita.","Para um ângulo, use a tecla <b>° ' \"</b> depois de cada número: 12 ° 30 ' 15 \".","Confira se está em <b>GRAU</b> ou <b>RAD</b>. Na topografia, use GRAU.","A tecla <b>2ª</b> mostra as outras funções: sen⁻¹, cos⁻¹, tan⁻¹, 10ˣ, eˣ, ∛, x³ e 1/x.","Toque em <b>=</b> para terminar. <b>Ans</b> usa o último resultado."],"Distância inclinada de 50 m com ângulo vertical de 3°15': digite 50 × cos( 3 ° 15 ' ) e o app mostra a distância horizontal, 49.92 m.","Para ver o resultado em graus, minutos e segundos, toque em <b>ver ° ' \"</b>."],
  trena:["Trena pela câmera","Mede distâncias apontando a câmera, sem trena e sem receptor. O resultado é aproximado.",["Toque em <b>Abrir a câmera e medir</b> e mexa o celular devagar, de um lado para o outro, até a mira ficar branca.","Ponha a mira no lugar onde começa a medida e toque em <b>Marcar 1º ponto</b>.","Mire no próximo lugar e toque em <b>Marcar</b> de novo. Continue com quantos pontos quiser.","Cada trecho mostra a distância. Em cima aparece o total.","Para fechar um contorno, volte a mira ao primeiro ponto. Depois toque em <b>Concluir</b>."],"Janela: marque um canto, o outro lado e a altura. Saem a largura, a altura e o total.","O erro é de centímetros e aumenta com a distância. Funciona melhor de perto, com luz e em superfície com detalhes. As medidas não viram pontos do levantamento. A trena usa o Google Play Services for AR (ARCore), fornecido pelo Google e regido pela Política de Privacidade do Google."],
- croqui:["Croqui","Uma caderneta para desenhar à mão livre. O croqui fica guardado no projeto e sai em PDF ou imagem.",["Escolha <b>Folha em branco</b>, <b>Com os pontos</b> ou uma <b>foto</b> de fundo.","Desenhe com o dedo ou com a caneta. Linha quase reta fica reta sozinha.","Toque em <b>Medida</b> e arraste de um lado ao outro. Com os pontos no fundo, o app calcula a distância. Sem pontos, você digita o que mediu.","Toque em <b>Texto</b> e depois no lugar onde quer escrever.","Para aproximar, use <b>dois dedos</b>. Em <b>Mais</b>, envie em PDF ou como imagem."],"Lote com casa: abra com os pontos, ligue os cantos com a <b>Reta</b> (ela gruda no ponto), desenhe a casa e escreva o número.","Se não queria a linha reta, toque em desfazer uma vez: volta o traço que você fez. Só o croqui com pontos fica em escala."],
+ croqui:["Croqui","Uma caderneta para desenhar à mão livre. O croqui fica guardado no projeto e sai em PDF ou imagem.",["Escolha <b>Folha em branco</b>, <b>Com os pontos</b> ou uma <b>foto</b> de fundo.","Desenhe com o dedo ou com a caneta. Linha quase reta fica reta sozinha.","Toque em <b>Medida</b> e arraste de um lado ao outro. Com os pontos no fundo, o app calcula a distância. Sem pontos, você digita o que mediu.","Toque em <b>Texto</b> e depois no lugar onde quer escrever. Para girar, mover ou corrigir, toque no texto: arraste a <b>bolinha azul</b> para girar, ou use <b>Alinhar na linha</b>.","Para aproximar, use <b>dois dedos</b>. Em <b>Mais</b>, envie em PDF ou como imagem."],"Lote com casa: abra com os pontos, ligue os cantos com a <b>Reta</b> (ela gruda no ponto), desenhe a casa e escreva o número.","Se não queria a linha reta, toque em desfazer uma vez: volta o traço que você fez. Só o croqui com pontos fica em escala."],
  medir:["Distância e azimute","Mede a distância, a direção (azimute) e o desnível entre dois pontos.",["Em <b>Ponto</b>, escolha o primeiro ponto e toque em <b>Adicionar</b>.","Escolha o segundo ponto e toque em <b>Adicionar</b> de novo.","O resultado aparece embaixo. Com 3 pontos ou mais, aparecem também o perímetro e a área."],"Para medir andando: escolha <b>Posição atual</b>, toque em Adicionar, caminhe até o outro lugar e toque em Adicionar outra vez.","A distância horizontal é a do mapa. A inclinada acompanha a rampa do terreno."],
  area:["Área e perímetro","Calcula a área de um terreno em m² e hectares, e o perímetro em volta dele.",["Escolha o primeiro canto do terreno e toque em <b>Adicionar</b>.","Adicione os outros cantos <b>na ordem em que você andaria pela divisa</b>.","Não repita o primeiro ponto no fim: o app fecha o contorno sozinho."],"Um lote com os cantos 01, 02, 03 e 04: adicione nessa ordem e leia a área embaixo.","Se aparecer o aviso de contorno cruzado, algum ponto está fora de ordem. Toque em Tirar e coloque na sequência certa."],
  volume:["Volume","Calcula quantos m³ tem uma pilha ou uma cava, ou quanto cortar e aterrar até uma cota de projeto.",["No campo, colete pontos em toda a volta, <b>no pé da pilha</b> (ou na borda da cava), e depois nas laterais, no topo e em cada mudança de inclinação.","Aqui, toque em <b>Usar todos os pontos</b> ou adicione um por um.","Em <b>Medir até onde?</b>, deixe <b>Pé da pilha ou borda da cava</b> para pilha e buraco.","Para terraplenagem, escolha <b>Digitar cota de projeto</b> e escreva a cota final do platô."],"Pilha de areia: 8 pontos no pé e 10 em cima. O número em “Acima da base” é o volume da pilha.","Quanto mais pontos, mais certo. O cálculo liga os pontos de fora em linha reta: em área com formato de L, calcule em duas partes. Use só os pontos daquela pilha."],
@@ -4589,7 +4590,7 @@ const CR_W=1000,CR_H=1414,CR_CORES=[["#101820","Preto"],["#1457D9","Azul"],["#D3
 const CR_FERR=[["caneta","Caneta",'<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>'],["reta","Reta",'<path d="M5 19L19 5"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/>'],
   ["medida","Medida",'<path d="M4 8v8M20 8v8M4 12h16"/><path d="M7 9l-3 3 3 3M17 9l3 3-3 3"/>'],["texto","Texto",'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
   ["borracha","Borracha",'<path d="M8 20l-5-5L14 4l7 7-9 9z"/><path d="M9 9l7 7M8 20h13"/>'],["mao","Mover",'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>']];
-const crUi={f:"caneta",cor:CR_CORES[0][0],esp:3,auto:true,menu:false,txt:null,z:1,x:0,y:0,des:[],ref:[],pt:new Map(),tr:null,apagar:false,foto:{}};
+const crUi={f:"caneta",cor:CR_CORES[0][0],esp:3,auto:true,menu:false,txt:null,z:1,x:0,y:0,des:[],ref:[],pt:new Map(),tr:null,apagar:false,foto:{},sel:null,mex:null};
 const crAtual=()=>(proj()?.croquis||[]).find(c=>c.id===R.cr);
 const crR=v=>Math.round(v*10)/10;
 function crPontos(){return (proj()?.pontos||[]).map(p=>{const [E,N]=ptEN(p);return {n:p.nome,E,N}}).filter(p=>isFinite(p.E)&&isFinite(p.N))}
@@ -4633,7 +4634,7 @@ function crDesenha(c,cr,foto,extra){
     c.strokeStyle=c.fillStyle="#56657A";c.lineWidth=3;c.beginPath();c.moveTo(950,92);c.lineTo(950,34);c.stroke();c.beginPath();c.moveTo(950,22);c.lineTo(940,48);c.lineTo(960,48);c.fill();letra("N",950,110,24,"#56657A","center");
     const alvo=200*cr.ref.m,e=10**Math.floor(Math.log10(alvo)),v=[5,2,1].map(k=>k*e).find(k=>k<=alvo),L=v/cr.ref.m;c.strokeStyle="#56657A";c.lineWidth=3;c.beginPath();c.moveTo(40,1372);c.lineTo(40,1384);c.lineTo(40+L,1384);c.lineTo(40+L,1372);c.stroke();letra((v>=1?v:br(v,2))+" m",40+L/2,1360,20,"#56657A","center")}
   for(const i of extra?cr.itens.concat([extra]):cr.itens){const p=i.p;
-    if(i.t==="x"){i.s.split("\n").forEach((l,k)=>letra(l,p[0],p[1]+k*i.w*1.2,i.w,i.c));continue}
+    if(i.t==="x"){c.save();c.translate(p[0],p[1]);c.rotate(i.a||0);i.s.split("\n").forEach((l,k)=>letra(l,0,k*i.w*1.2,i.w,i.c));c.restore();continue}
     c.strokeStyle=i.c;c.lineWidth=i.w;c.beginPath();c.moveTo(p[0],p[1]);
     if(i.t==="l"||p.length<6){for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);if(p.length===2)c.lineTo(p[0]+.1,p[1])}
     else{for(let j=2;j<p.length-2;j+=2)c.quadraticCurveTo(p[j],p[j+1],(p[j]+p[j+2])/2,(p[j+1]+p[j+3])/2);c.lineTo(p[p.length-2],p[p.length-1])}
@@ -4643,8 +4644,27 @@ function crDesenha(c,cr,foto,extra){
 }
 function crFolha(cr,foto,larg){const v=document.createElement("canvas");v.width=larg;v.height=Math.round(larg*CR_H/CR_W);const c=v.getContext("2d");c.scale(larg/CR_W,larg/CR_W);const z=crUi.z;crUi.z=9;crDesenha(c,cr,foto);crUi.z=z;return v}
 function crPinta(extra){const v=$("crCv"),cr=crAtual();if(!v||!cr)return;const c=v.getContext("2d"),d=v.width/v.clientWidth,k=crUi.z*crUi.base*d;
-  c.setTransform(1,0,0,1,0,0);c.fillStyle="#8D99AB";c.fillRect(0,0,v.width,v.height);c.setTransform(k,0,0,k,crUi.x*d,crUi.y*d);c.save();c.beginPath();c.rect(0,0,CR_W,CR_H);c.clip();crDesenha(c,cr,crUi.foto[cr.id],extra||crUi.tr);c.restore()}
+  c.setTransform(1,0,0,1,0,0);c.fillStyle="#8D99AB";c.fillRect(0,0,v.width,v.height);c.setTransform(k,0,0,k,crUi.x*d,crUi.y*d);c.save();c.beginPath();c.rect(0,0,CR_W,CR_H);c.clip();crDesenha(c,cr,crUi.foto[cr.id],extra||crUi.tr);if(crSel(cr))crMarca(c,crUi.sel);c.restore()}
 function crLimites(){const v=$("crCv"),k=crUi.z*crUi.base,w=CR_W*k,h=CR_H*k,W=v.clientWidth,H=v.clientHeight;crUi.x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,crUi.x));crUi.y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,crUi.y))}
+// ---- texto escolhido: mover, girar e corrigir. i.a = giro em radianos, no sentido do relógio; i.p = começo da primeira linha
+const crMed=document.createElement("canvas").getContext("2d");
+function crCaixa(i){const l=i.s.split("\n");crMed.font=`600 ${i.w}px Barlow,system-ui,sans-serif`;return {w:Math.max(...l.map(t=>crMed.measureText(t).width)),h:i.w*1.2*l.length,y:-i.w*.6}} // na posição sem giro, a partir de i.p
+const crLocal=(i,p)=>{const a=-(i.a||0),x=p[0]-i.p[0],y=p[1]-i.p[1];return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]};
+const crFora=(i,x,y)=>{const a=i.a||0;return [i.p[0]+x*Math.cos(a)-y*Math.sin(a),i.p[1]+x*Math.sin(a)+y*Math.cos(a)]};
+const crCentro=i=>{const b=crCaixa(i);return crFora(i,b.w/2,b.y+b.h/2)};
+const crNoTexto=(i,p,r)=>{const b=crCaixa(i),q=crLocal(i,p);return q[0]>-r&&q[0]<b.w+r&&q[1]>b.y-r&&q[1]<b.y+b.h+r};
+const crSel=cr=>crUi.sel&&cr.itens.includes(crUi.sel)?crUi.sel:(crUi.sel=null);
+const crPonta=(i,esq)=>{const b=crCaixa(i);return crFora(i,esq?-46/crUi.z:b.w+46/crUi.z,b.y+b.h/2)};
+const crLado=i=>{const d=crPonta(i,false),m=22/crUi.z;return d[0]>CR_W-m||d[0]<m||d[1]<m||d[1]>CR_H-m}; // a bolinha de girar passa para o outro lado quando sairia da folha
+const crAlca=i=>crPonta(i,crLado(i));
+const crVolta=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<=-Math.PI?a+2*Math.PI:a};
+function crGirado(i,a){const c=crCentro(i),b=crCaixa(i),x=b.w/2,y=b.y+b.h/2;a=crVolta(a);return Object.assign({},i,{a,p:[crR(c[0]-x*Math.cos(a)+y*Math.sin(a)),crR(c[1]-x*Math.sin(a)-y*Math.cos(a))]})} // gira em volta do meio do texto
+function crTroca(cr,novo){const v=crUi.sel;crUi.sel=novo;crMuda(cr,cr.itens.map(i=>i===v?novo:i))}
+function crMarca(c,i){const b=crCaixa(i),z=crUi.z,f=8/z,h=crAlca(i),g=Math.round((i.a||0)*180/Math.PI),esq=crLado(i);c.save();c.translate(i.p[0],i.p[1]);c.rotate(i.a||0);c.strokeStyle="#1F66F5";c.lineWidth=2.5/z;c.setLineDash([10/z,7/z]);c.strokeRect(-f,b.y-f,b.w+2*f,b.h+2*f);c.setLineDash([]);c.beginPath();c.moveTo(esq?-f:b.w+f,b.y+b.h/2);c.lineTo(esq?-30/z:b.w+30/z,b.y+b.h/2);c.stroke();c.restore();
+  c.beginPath();c.arc(h[0],h[1],20/z,0,7);c.fillStyle="#1F66F5";c.fill();c.strokeStyle="#fff";c.lineWidth=3/z;c.beginPath();c.arc(h[0],h[1],9/z,.6,5.4);c.stroke();c.beginPath();c.moveTo(h[0]+3/z,h[1]-10/z);c.lineTo(h[0]+10/z,h[1]-5/z);c.lineTo(h[0]+10/z,h[1]-13/z);c.closePath();c.fillStyle="#fff";c.fill();
+  const t=$("crGrau");if(t)t.textContent=(g===-180?180:g===0?0:g)+"°"}
+function crAlinhar(cr){const i=crSel(cr);if(!i)return;const m=crCentro(i);let d=1/0,g=null;for(const q of cr.itens){if(q.t!=="l"&&q.t!=="m")continue;for(let j=0;j<q.p.length-2;j+=2){const A=[q.p[j],q.p[j+1]],B=[q.p[j+2],q.p[j+3]],e=crDist(m,A,B);if(e<d&&(A[0]!==B[0]||A[1]!==B[1])){d=e;g=Math.atan2(B[1]-A[1],B[0]-A[0])}}}
+  if(g===null){toast("Desenhe uma reta ou uma medida primeiro");return}if(g>Math.PI/2+.01)g-=Math.PI;if(g<=-Math.PI/2+.01)g+=Math.PI;crTroca(cr,crGirado(i,g))}
 // ---- fotos ficam em arquivo próprio (não pesam na gravação dos pontos)
 const crArqFoto=id=>"WASurvey/croquis/"+id+".jpg";
 async function crFotoLer(id){try{if(NATIVO){const r=await NP.Filesystem.readFile({path:crArqFoto(id),directory:"DATA"});return "data:image/jpeg;base64,"+r.data}return localStorage.getItem("wa-croqui-"+id)}catch(e){return null}}
@@ -4661,12 +4681,12 @@ async function crFotoUsar(arq){
 // ---- criar, guardar, desfazer
 function crNovo(fundo){const p=proj();p.croquis=p.croquis||[];let n=p.croquis.length+1;while(p.croquis.some(c=>c.nome==="Croqui "+n))n++;
   const cr={id:Date.now(),nome:"Croqui "+n,quando:Date.now(),fundo,itens:[]};if(fundo==="pontos")cr.ref=crEnquadro(crPontos());p.croquis.push(cr);crAbrir(cr.id);salvar();return cr}
-function crAbrir(id){R.cr=id;Object.assign(crUi,{f:"caneta",z:1,x:0,y:0,des:[],ref:[],menu:false,txt:null,tr:null,apagar:false});crUi.pt.clear()}
+function crAbrir(id){R.cr=id;Object.assign(crUi,{f:"caneta",z:1,x:0,y:0,des:[],ref:[],sel:null,mex:null,menu:false,txt:null,tr:null,apagar:false});crUi.pt.clear()}
 let crT=null;function crGuardar(cr){cr.quando=Date.now();clearTimeout(crT);crT=setTimeout(crJa,900)}
 function crJa(){if(crT){clearTimeout(crT);crT=null;salvar()}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)crJa()});
 function crMuda(cr,itens){crUi.des.push(cr.itens);if(crUi.des.length>120)crUi.des.shift();crUi.ref=[];cr.itens=itens;crGuardar(cr);crBotoes()}
-function crDesfaz(cr,de,para){if(!crUi[de].length)return;crUi[para].push(cr.itens);cr.itens=crUi[de].pop();crGuardar(cr);crBotoes();crPinta()}
+function crDesfaz(cr,de,para){if(!crUi[de].length)return;crUi[para].push(cr.itens);cr.itens=crUi[de].pop();crGuardar(cr);if(crUi.sel){crUi.sel=null;render();return}crBotoes();crPinta()}
 function crBotoes(){const a=$("crDes"),b=$("crRef");if(a)a.disabled=!crUi.des.length;if(b)b.disabled=!crUi.ref.length}
 // ---- telas
 function vCroqui(){
@@ -4691,7 +4711,7 @@ function crTela(cr){
       ${u.apagar?`<div class="grid2"><button data-cr="apagarSim" style="background:var(--bad-bg);color:var(--bad-tx)">Apagar mesmo</button><button data-cr="apagarNao">Cancelar</button></div>`:`<button data-cr="apagar" style="color:var(--bad)">Apagar este croqui</button>`}</div>`:"";
   return `<div class="crTela"><div class="crTopo"><button data-cr="sair" aria-label="Voltar">‹</button><b>${esc(cr.nome)}</b><button id="crDes" data-cr="des" aria-label="Desfazer" ${u.des.length?"":"disabled"}>${svg('<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -4)"/>')}</button><button id="crRef" data-cr="ref" aria-label="Refazer" ${u.ref.length?"":"disabled"}>${svg('<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12" transform="translate(0 -4)"/>')}</button><button data-cr="menu" aria-expanded="${u.menu}" ${u.menu?'class="pri"':""}>Mais</button></div>
     <div class="crArea"><canvas id="crCv"></canvas>${menu}
-      ${u.txt?`<div class="crMenu"><label class="small muted">${u.txt.i?"Medida (o que você mediu na trena)":"Texto"}<input id="crTxt" maxlength="120" ${u.txt.i?'inputmode="text" placeholder="ex.: 3,50 m"':'placeholder="ex.: portão, casa, muro"'}></label><div class="grid2"><button data-cr="txtNao">Cancelar</button><button class="pri" data-cr="txtOk">Colocar</button></div></div>`:""}</div>
+      ${u.txt?`<div class="crMenu"><label class="small muted">${u.txt.i?"Medida (o que você mediu na trena)":"Texto"}<input id="crTxt" maxlength="120" ${u.txt.e?`value="${esc(u.txt.e.s)}"`:""} ${u.txt.i?'inputmode="text" placeholder="ex.: 3,50 m"':'placeholder="ex.: portão, casa, muro"'}></label><div class="grid2"><button data-cr="txtNao">Cancelar</button><button class="pri" data-cr="txtOk">${u.txt.e?"Salvar":"Colocar"}</button></div></div>`:crSel(cr)?`<div class="crGira" ${u.y+crCentro(u.sel)[1]*u.z*(u.base||1)>($("crCv")?.clientHeight||600)*.55?'style="top:8px;bottom:auto"':""}><div><button data-cr="gira" data-v="-1" aria-label="Girar para a esquerda">${svg('<path d="M4 4v6h6"/><path d="M4.500 10a8 8 0 1 1-.5 4"/>')}</button><b id="crGrau">0°</b><button data-cr="gira" data-v="1" aria-label="Girar para a direita">${svg('<path d="M20 4v6h-6"/><path d="M19.500 10a8 8 0 1 0 .5 4"/>')}</button><button data-cr="alinhar">Alinhar na linha</button></div><div><button data-cr="corrigir">Corrigir texto</button><button class="pri" data-cr="soltar">Pronto</button></div></div>`:""}</div>
     <div class="crBarra"><div class="crCores">${CR_CORES.map(([c,n])=>`<button data-cr="cor" data-v="${c}" aria-label="${n}" aria-pressed="${u.cor===c}"><i style="background:${c}"></i></button>`).join("")}<span></span>${CR_ESP.map((e,i)=>`<button data-cr="esp" data-v="${e}" aria-label="Traço ${["fino","médio","grosso"][i]}" aria-pressed="${u.esp===e}"><i style="width:22px;height:${e+1}px;border-radius:6px;background:currentColor;border:0"></i></button>`).join("")}</div>
       <div class="crFerr">${CR_FERR.map(([k,n,d])=>`<button data-cr="ferr" data-v="${k}" aria-pressed="${u.f===k}">${svg(d)}<span>${n}</span></button>`).join("")}</div></div>${crArqs()}</div>`;
 }
@@ -4708,25 +4728,34 @@ window.addEventListener("resize",()=>{if(S.tela==="croqui"&&crAtual()&&$("crCv")
 function crTela2(e){const v=$("crCv"),r=v.getBoundingClientRect(),k=v.clientWidth/r.width;return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
 function crPos(q){const k=crUi.z*crUi.base;return [(q[0]-crUi.x)/k,(q[1]-crUi.y)/k]}
 function crBaixo(e){const u=crUi,cr=crAtual();if(!cr||u.txt)return;if(u.menu){u.menu=false;render();return}e.preventDefault();try{$("crCv").setPointerCapture(e.pointerId)}catch(x){}
-  const q=crTela2(e);u.pt.set(e.pointerId,q);if(u.pt.size===2){u.tr=null;if(u.apg){cr.itens=u.apg;u.apg=null}const [a,b]=[...u.pt.values()];u.pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:u.z,m:crPos([(a[0]+b[0])/2,(a[1]+b[1])/2])};crPinta();return}
+  const q=crTela2(e);u.pt.set(e.pointerId,q);if(u.pt.size===2){u.tr=null;if(u.apg){cr.itens=u.apg;u.apg=null}if(u.mex){cr.itens=u.mex.antes;u.sel=u.mex.i;u.mex=null}const [a,b]=[...u.pt.values()];u.pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:u.z,m:crPos([(a[0]+b[0])/2,(a[1]+b[1])/2])};crPinta();return}
   if(u.pt.size>2)return;u.pin=null;const p=crPos(q);u.ini=p;
   if(u.f==="caneta")u.tr={t:"c",c:u.cor,w:u.esp,p:[crR(p[0]),crR(p[1])]};
   else if(u.f==="reta"||u.f==="medida"){const a=crIma(cr,p);u.tr={t:u.f==="reta"?"l":"m",c:u.cor,w:u.f==="reta"?u.esp:Math.min(u.esp,3),p:[...a,...a]}}
   else if(u.f==="borracha"){u.apg=cr.itens;crApaga(cr,p)}
   else if(u.f==="mao")u.arr=q;
+  else if(u.f==="texto"){const s=crSel(cr),r=26/u.z;u.tinha=!!s;let modo=null,i=s;
+    if(s){const h=crAlca(s);if(Math.hypot(p[0]-h[0],p[1]-h[1])<34/u.z)modo="girar"}
+    if(!modo){i=s&&crNoTexto(s,p,r)?s:[...cr.itens].reverse().find(x=>x.t==="x"&&crNoTexto(x,p,14/u.z));if(i)modo="mover"}
+    if(modo){u.sel=i;const m=crCentro(i);u.mex={modo,i,antes:cr.itens,p,m,g:Math.atan2(p[1]-m[1],p[0]-m[0])}}else u.sel=null}
   crPinta()}
 function crMove(e){const u=crUi,cr=crAtual();if(!cr||!u.pt.has(e.pointerId))return;const q=crTela2(e);u.pt.set(e.pointerId,q);
   if(u.pin){if(u.pt.size<2)return;const [a,b]=[...u.pt.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];u.z=Math.max(1,Math.min(8,u.pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/u.pin.d));const k=u.z*u.base;u.x=m[0]-u.pin.m[0]*k;u.y=m[1]-u.pin.m[1]*k;crLimites();crPinta();return}
   const p=crPos(q);
   if(u.f==="mao"&&u.arr){u.x+=q[0]-u.arr[0];u.y+=q[1]-u.arr[1];u.arr=q;crLimites()}
   else if(u.f==="borracha"&&u.apg)crApaga(cr,p);
+  else if(u.mex){const x=u.mex;let n;if(!x.foi&&Math.hypot(p[0]-x.p[0],p[1]-x.p[1])<5/u.z)return;x.foi=true;
+    if(x.modo==="mover")n=Object.assign({},x.i,{p:[crR(x.i.p[0]+p[0]-x.p[0]),crR(x.i.p[1]+p[1]-x.p[1])]});
+    else{let a=(x.i.a||0)+Math.atan2(p[1]-x.m[1],p[0]-x.m[0])-x.g;const e=Math.PI/4,k=Math.round(a/e)*e;if(Math.abs(a-k)<.06)a=k;n=crGirado(x.i,a)} // perto de 0, 45 e 90 graus ele encaixa
+    cr.itens=x.antes.map(i=>i===x.i?n:i);u.sel=n}
   else if(u.tr){if(u.tr.t==="c"){for(const x of (e.getCoalescedEvents?.()||[]).concat([e])){const s=crPos(crTela2(x)),P=u.tr.p,n=P.length;if(Math.hypot(s[0]-P[n-2],s[1]-P[n-1])>1.2/u.z)P.push(crR(s[0]),crR(s[1]))}}
     else{const b=crIma(cr,p),P=u.tr.p;let s=b;if(b===p&&cr.fundo!=="pontos"){const dx=p[0]-P[0],dy=p[1]-P[1],g=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;s=g<4?[p[0],P[1]]:g>86?[P[0],p[1]]:p}P[2]=s[0];P[3]=s[1]}}
   crPinta()}
 function crSobe(e){const u=crUi,cr=crAtual();if(!u.pt.delete(e.pointerId)||!cr)return;if(u.pin){if(!u.pt.size)u.pin=null;return}
   const t=u.tr;u.tr=null;u.arr=null;
   if(u.f==="borracha"&&u.apg){const antes=u.apg,dep=cr.itens;u.apg=null;if(dep.length!==antes.length){cr.itens=antes;crMuda(cr,dep)}}
-  else if(u.f==="texto"&&u.ini){u.txt={p:u.ini};render();return}
+  else if(u.mex){const x=u.mex,dep=cr.itens;u.mex=null;if(x.foi){cr.itens=x.antes;crMuda(cr,dep)}render();return}
+  else if(u.f==="texto"&&u.ini){if(!u.tinha)u.txt={p:u.ini};render();return} // com um texto escolhido, tocar fora só solta
   else if(t&&t.t==="c"){
     const P=[];for(let j=0;j<t.p.length;j+=2)P.push([t.p[j],t.p[j+1]]);
     if(P.length>3){const id=crSimpl(P,.6/u.z);t.p=id.flatMap(i=>P[i])} // tira pontos sobrando sem mudar o desenho
@@ -4738,25 +4767,28 @@ function crSobe(e){const u=crUi,cr=crAtual();if(!u.pt.delete(e.pointerId)||!cr)r
     if(t.t==="m"&&!crMedidaTxt(cr,t)){u.txt={i:t};render();return}}
   crPinta()}
 function crApaga(cr,p){const r=16/Math.sqrt(crUi.z);cr.itens=cr.itens.filter(i=>{const q=i.p;
-  if(i.t==="x"){const l=i.s.split("\n"),w=Math.max(...l.map(s=>s.length))*i.w*.52;return !(p[0]>q[0]-r&&p[0]<q[0]+w+r&&p[1]>q[1]-i.w/2-r&&p[1]<q[1]+(l.length-.5)*i.w*1.2+r)}
+  if(i.t==="x")return !crNoTexto(i,p,r);
   if(q.length===2)return Math.hypot(p[0]-q[0],p[1]-q[1])>r;for(let j=0;j<q.length-2;j+=2)if(crDist(p,[q[j],q[j+1]],[q[j+2],q[j+3]])<r+i.w/2)return false;return true})}
+const crLetra=()=>crUi.esp<5?28:crUi.esp<9?38:54;
 // ---- botões
 function crAcao(b){const a=b.dataset.cr,v=b.dataset.v,u=crUi,cr=crAtual();
   if(a==="novo"){crNovo(v);render();return}if(a==="abrir"){crAbrir(+v);render();return}if(a==="camera"){$("crCam").click();return}if(a==="galeria"){$("crGal").click();return}
   if(!cr)return;
   if(a==="sair"){crSair();return}
   if(a==="des"){crDesfaz(cr,"des","ref");return}if(a==="ref"){crDesfaz(cr,"ref","des");return}
-  if(a==="menu"){u.menu=!u.menu;u.apagar=false;u.txt=null}
-  if(a==="cor")u.cor=v;if(a==="esp")u.esp=+v;if(a==="ferr"){u.f=v;u.txt=null;u.menu=false}
+  if(a==="menu"){u.menu=!u.menu;u.sel=null;u.apagar=false;u.txt=null}
+  if(a==="cor"){u.cor=v;const i=crSel(cr);if(i&&i.c!==v)crTroca(cr,Object.assign({},i,{c:v}))}if(a==="esp"){u.esp=+v;const i=crSel(cr);if(i&&i.w!==crLetra())crTroca(cr,crGirado(Object.assign({},i,{w:crLetra()}),i.a||0))}if(a==="ferr"){u.f=v;u.txt=null;u.sel=null;u.menu=false}
+  if(a==="gira"){const i=crSel(cr),q=Math.PI/12;if(i)crTroca(cr,crGirado(i,Math.round(((i.a||0)+v*q)/q)*q))}
+  if(a==="alinhar")crAlinhar(cr);if(a==="corrigir"){const i=crSel(cr);if(i)u.txt={e:i}}if(a==="soltar")u.sel=null;
   if(a==="apagar")u.apagar=true;if(a==="apagarNao")u.apagar=false;
   if(a==="apagarSim"){const p=proj();p.croquis=p.croquis.filter(c=>c!==cr);crFotoApagar(cr.id);R.cr=null;salvar();toast(cr.nome+" apagado")}
   if(a==="fundo"){if(v==="foto"&&!crUi.foto[cr.id]){crFotoLer(cr.id).then(x=>{if(x){cr.fundo="foto";crGuardar(cr);render()}else toast("Escolha a foto abaixo")});cr.fundo="foto"}else cr.fundo=v;if(v==="pontos"&&!cr.ref)cr.ref=crEnquadro(crPontos());crGuardar(cr)}
   if(a==="enquadrar"){const n=crEnquadro(crPontos());if(n){crReenquadrar(cr,n);u.des=[];u.ref=[];u.z=1;u.menu=false;crGuardar(cr)}}
   if(a==="txtNao")u.txt=null;
-  if(a==="txtOk"){const s=$("crTxt").value.trim(),t=u.txt;u.txt=null;if(s)crMuda(cr,t.i?cr.itens.map(i=>i===t.i?Object.assign({},i,{s}):i):cr.itens.concat([{t:"x",c:u.cor,w:u.esp<5?28:u.esp<9?38:54,p:t.p.map(crR),s}]))}
+  if(a==="txtOk"){const s=$("crTxt").value.trim(),t=u.txt;u.txt=null;if(s&&t.e){u.sel=t.e;if(s!==t.e.s)crTroca(cr,Object.assign({},t.e,{s}))}else if(s&&t.i)crMuda(cr,cr.itens.map(i=>i===t.i?Object.assign({},i,{s}):i));else if(s){const n={t:"x",c:u.cor,w:crLetra(),p:t.p.map(crR),s};crMuda(cr,cr.itens.concat([n]));u.sel=n}}
   if(a==="pdf"||a==="jpg"){crExportar(cr,a);return}
   render()}
-function crSair(){crJa();if(crUi.txt){crUi.txt=null;render();return}if(crUi.menu){crUi.menu=false;render();return}R.cr=null;render()}
+function crSair(){crJa();if(crUi.txt){crUi.txt=null;render();return}if(crUi.sel){crUi.sel=null;render();return}if(crUi.menu){crUi.menu=false;render();return}R.cr=null;render()}
 document.addEventListener("change",e=>{const i=e.target.id;if((i==="crCam"||i==="crGal")&&e.target.files[0]){crFotoUsar(e.target.files[0]);return}
   const cr=crAtual();if(!cr)return;if(i==="crNome"){cr.nome=e.target.value.trim()||cr.nome;crGuardar(cr);const t=document.querySelector(".crTopo b");if(t)t.textContent=cr.nome}if(i==="crAuto")crUi.auto=e.target.checked});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="crTxt")document.querySelector("[data-cr=txtOk]")?.click()});

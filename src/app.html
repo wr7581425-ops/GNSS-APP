@@ -23,7 +23,7 @@
 #ajuda{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#ajuda[hidden]{display:none}
 .ajcx{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 .ajcx p{margin:0}.ajcx ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:8px}.ajt{color:var(--accent-tx)}.ajx{background:var(--accent-bg);border-radius:10px;padding:10px 12px;font-size:15px}.ajat{background:var(--float-bg)}
-#abertura{position:fixed;inset:0;z-index:60;background:#05080F;display:flex;align-items:center;justify-content:center;overflow:hidden}#abCanvas{position:absolute;inset:0;width:100%;height:100%}#abLogo{width:min(78vw,380px);margin-bottom:8vh;opacity:0;will-change:transform}
+#abertura{position:fixed;inset:0;z-index:60;background:#05080F;display:flex;align-items:center;justify-content:center;overflow:hidden}#abLogo{width:min(78vw,380px);margin-bottom:8vh;opacity:0;will-change:transform}
 .marca{height:15px;display:block}.marca .t{stroke:var(--fg)}.marca .a{stroke:var(--accent-tx)}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -100,31 +100,19 @@ textarea{width:100%;min-height:150px;background:var(--campo);color:var(--fg);bor
 .recdot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:recpulso 1.2s infinite}@keyframes recpulso{0%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}#hRec[hidden]{display:none!important}
 </style>
 
-<div id="abertura" aria-hidden="true"><canvas id="abCanvas"></canvas><svg id="abLogo" role="img" aria-label="WA Survey" xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1120 700"><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><path d="M122 231H150L273 465L360 310Q374 289 388 310L472 465L598 231H627L486 494Q472 514 458 494L374 341L287 494Q273 514 259 494Z" stroke="#FFFFFF"/><path d="M530 507L695 214Q710 193 725 214L918 543H886L805 401H668L687 369H787L710 243L568 507Z" stroke="#1F6BFF"/><path d="M648 113A243 243 0 0 1 933 113M988 175A243 243 0 0 1 940 500" stroke="#1F6BFF" stroke-width="5.5"/><path d="M790 68V82M1006 309H1048" stroke="#1F6BFF" stroke-width="3.5"/><path d="M790 102V226M856 309H992" stroke="#1F6BFF" stroke-width="2.0" opacity=".6"/><circle cx="790" cy="42" r="3.5" fill="#1F6BFF" stroke="none"/><g transform="translate(985 116) rotate(45)" stroke="#FFFFFF" stroke-width="4.5"><rect x="-74" y="-11" width="42" height="22"/><rect x="32" y="-11" width="42" height="22"/><rect x="-9" y="-20" width="18" height="34" rx="9"/><path d="M-32 0H-9M9 0H32"/><path d="M0 14V34"/><path d="M-15 34Q0 48 15 34M0 42L-7 62L0 100L7 62Z" fill="#FFFFFF"/></g><g fill="#FFFFFF" stroke="none"><path d="M629 109L632 150H626ZM629 211L632 176H626ZM590 163L616 160V166ZM670 163L642 160V166Z"/></g><circle cx="629" cy="163" r="11" stroke="#FFFFFF" stroke-width="4.0"/></g><g fill="none" stroke-width="9" stroke-linejoin="round"><path transform="translate(25 601)" d="M0 0L42 86L83 8L124 86L166 0" stroke="#1F6BFF"/><path transform="translate(192 601)" d="M0 90L56 4L112 90M22 62H90" stroke="#1F6BFF"/><path transform="translate(376 601)" d="M92 2H20Q2 2 2 20V26Q2 44 20 44H74Q92 44 92 62V70Q92 88 74 88H2" stroke="#FFFFFF"/><path transform="translate(500 601)" d="M2 0V66Q2 88 24 88H72Q94 88 94 66V0" stroke="#FFFFFF"/><path transform="translate(632 601)" d="M2 90V2H72Q92 2 92 22V32Q92 52 72 52H2M56 52L92 90" stroke="#FFFFFF"/><path transform="translate(750 601)" d="M0 0L52 88L104 0" stroke="#FFFFFF"/><path transform="translate(884 601)" d="M88 2H2V88H88M2 45H82" stroke="#FFFFFF"/><path transform="translate(990 601)" d="M0 0L52 48L104 0M52 48V90" stroke="#FFFFFF"/></g></svg></div>
+<div id="abertura" aria-hidden="true"><svg id="abLogo" role="img" aria-label="WA Survey" xmlns="http://www.w3.org/2000/svg" viewBox="0 20 1120 700"><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><path d="M122 231H150L273 465L360 310Q374 289 388 310L472 465L598 231H627L486 494Q472 514 458 494L374 341L287 494Q273 514 259 494Z" stroke="#FFFFFF"/><path d="M530 507L695 214Q710 193 725 214L918 543H886L805 401H668L687 369H787L710 243L568 507Z" stroke="#1F6BFF"/><path d="M648 113A243 243 0 0 1 933 113M988 175A243 243 0 0 1 940 500" stroke="#1F6BFF" stroke-width="5.5"/><path d="M790 68V82M1006 309H1048" stroke="#1F6BFF" stroke-width="3.5"/><path d="M790 102V226M856 309H992" stroke="#1F6BFF" stroke-width="2.0" opacity=".6"/><circle cx="790" cy="42" r="3.5" fill="#1F6BFF" stroke="none"/><g transform="translate(985 116) rotate(45)" stroke="#FFFFFF" stroke-width="4.5"><rect x="-74" y="-11" width="42" height="22"/><rect x="32" y="-11" width="42" height="22"/><rect x="-9" y="-20" width="18" height="34" rx="9"/><path d="M-32 0H-9M9 0H32"/><path d="M0 14V34"/><path d="M-15 34Q0 48 15 34M0 42L-7 62L0 100L7 62Z" fill="#FFFFFF"/></g><g fill="#FFFFFF" stroke="none"><path d="M629 109L632 150H626ZM629 211L632 176H626ZM590 163L616 160V166ZM670 163L642 160V166Z"/></g><circle cx="629" cy="163" r="11" stroke="#FFFFFF" stroke-width="4.0"/></g><g fill="none" stroke-width="9" stroke-linejoin="round"><path transform="translate(25 601)" d="M0 0L42 86L83 8L124 86L166 0" stroke="#1F6BFF"/><path transform="translate(192 601)" d="M0 90L56 4L112 90M22 62H90" stroke="#1F6BFF"/><path transform="translate(376 601)" d="M92 2H20Q2 2 2 20V26Q2 44 20 44H74Q92 44 92 62V70Q92 88 74 88H2" stroke="#FFFFFF"/><path transform="translate(500 601)" d="M2 0V66Q2 88 24 88H72Q94 88 94 66V0" stroke="#FFFFFF"/><path transform="translate(632 601)" d="M2 90V2H72Q92 2 92 22V32Q92 52 72 52H2M56 52L92 90" stroke="#FFFFFF"/><path transform="translate(750 601)" d="M0 0L52 88L104 0" stroke="#FFFFFF"/><path transform="translate(884 601)" d="M88 2H2V88H88M2 45H82" stroke="#FFFFFF"/><path transform="translate(990 601)" d="M0 0L52 48L104 0M52 48V90" stroke="#FFFFFF"/></g></svg></div>
 <script>
-// ===================== Abertura: a logo cresce e estoura em fogos (2,6 s; tocar na tela pula) =====================
+// ===================== Abertura: a logo começa pequena e cresce (1,8 s; tocar na tela pula) =====================
 // O app carrega e reconecta por baixo enquanto isso. Não aparece se já havia receptor ligado em segundo plano.
-const ABERTURA_MS=2600;
-const abertura=(()=>{const cx=document.getElementById("abertura"),lg=document.getElementById("abLogo"),cv=document.getElementById("abCanvas");let raf=0,ctx,W,H,P=[];
-  const CORES=["#2F8BFF","#62A6FF","#FFFFFF","#3DDC84","#FFC24B"];
-  function preparar(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx=cv.getContext("2d");ctx.scale(d,d);
-    let g=11;const rnd=()=>(g=(g*16807)%2147483647)/2147483647,m=Math.min(W,H*.7);P=[];
-    [[.5,.46,1350,110,1],[.2,.26,1560,45,.6],[.82,.22,1680,45,.6],[.24,.74,1800,40,.55],[.8,.7,1880,40,.55]].forEach(([x,y,t0,n,f])=>{
-      for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,v=m*f*(.25+.75*Math.sqrt(rnd()));P.push({x:x*W,y:y*H,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0,vida:520+rnd()*380,c:CORES[Math.floor(rnd()*CORES.length)],r:1.4+rnd()*2})}})}
-  function quadro(t){ // desenha o instante t (ms)
-    const k=Math.min(1,t/1100),e=1+1.9*Math.pow(k-1,3)+.9*Math.pow(k-1,2),b=Math.max(0,Math.min(1,(t-1300)/260));
-    lg.style.transform=`scale(${Math.max(.02,.04+.96*e+b*.9)})`;lg.style.opacity=t<1300?Math.min(1,t/200):1-b;
-    ctx.clearRect(0,0,W,H);const fl=1-Math.abs(t-1400)/160;
-    if(fl>0){const gr=ctx.createRadialGradient(W/2,H*.46,0,W/2,H*.46,Math.max(W,H)*.5);gr.addColorStop(0,`rgba(190,220,255,${.85*fl})`);gr.addColorStop(1,"rgba(47,139,255,0)");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
-    for(const p of P){const q=t-p.t0;if(q<0||q>p.vida)continue;const u=q/p.vida,s=1-Math.pow(1-u,2.4),s0=1-Math.pow(1-Math.max(0,u-.07),2.4),c=H*.1*u*u;
-      ctx.globalAlpha=1-u*u;ctx.strokeStyle=p.c;ctx.lineWidth=p.r;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(p.x+p.vx*s0*.6,p.y+p.vy*s0*.6+c);ctx.lineTo(p.x+p.vx*s*.6,p.y+p.vy*s*.6+c);ctx.stroke()}
-    ctx.globalAlpha=1;cx.style.opacity=t>2300?Math.max(0,1-(t-2300)/300):1}
+const ABERTURA_MS=1800;
+const abertura=(()=>{const cx=document.getElementById("abertura"),lg=document.getElementById("abLogo");let raf=0;
+  function quadro(t){const k=Math.min(1,t/1150),e=1-Math.pow(1-k,3);lg.style.transform=`scale(${.06+.94*e})`;lg.style.opacity=Math.min(1,t/250);cx.style.opacity=t>1500?Math.max(0,1-(t-1500)/300):1}
   function fechar(){cancelAnimationFrame(raf);cx.remove()}
   function tocar(){let quer=true;try{quer=JSON.parse(localStorage.getItem("coletora-gnss-v1")||"{}").cfg?.abertura!==false}catch(e){}
     if(!quer||matchMedia("(prefers-reduced-motion:reduce)").matches){fechar();return}
-    preparar();cx.addEventListener("click",fechar);setTimeout(fechar,ABERTURA_MS+600);let t0;
+    cx.addEventListener("click",fechar);setTimeout(fechar,ABERTURA_MS+600);let t0;
     const passo=n=>{if(!cx.isConnected)return;t0=t0??n;const t=n-t0;if(t>=ABERTURA_MS){fechar();return}quadro(t);raf=requestAnimationFrame(passo)};raf=requestAnimationFrame(passo)}
-  return {tocar,quadro,preparar,fechar}})();
+  return {tocar,quadro,fechar}})();
 try{abertura.tocar()}catch(e){abertura.fechar()}
 </script>
 <div class="app">
@@ -1622,8 +1610,8 @@ function stCls(){if(baseTx())return S.drLigado&&!((R.dr||{}).rtcmIdade>=0&&(R.dr
 function nomeRx(){if(S.fonte==="celular"&&S.conectado)return "GPS do celular";if(S.conexao==="bt"&&S.btNome)return S.btNome;if(R.serie)return R.serie;const r=rec();return r?`${r.marca} ${r.modelo}`:""}
 function header(){
   const r=rec(),hr=$("hRec");if(hr){hr.hidden=!S.est.gravando;if(S.est.gravando){const t=Math.floor((Date.now()-S.est.inicio)/1000);$("hRecT").textContent=(S.est.destino==="receptor"&&!noReceptorGravando()?"BASE ":"")+(t>=3600?Math.floor(t/3600)+"h":"")+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}}
-  $("hEyebrow").textContent=["coleta","locacao","calc","croqui"].includes(S.tela)?"Projeto":S.tela==="config"?"WA Survey":"Receptor ativo";
-  $("hTitle").textContent=["coleta","locacao","calc","croqui"].includes(S.tela)?(proj()?.nome||"Sem projeto"):(nomeRx()?`${nomeRx()} · ${S.modo==="rover"?"Rover":"Base"}`:"Nenhum");
+  $("hEyebrow").textContent=["coleta","locacao","calc","croqui","trena"].includes(S.tela)?"Projeto":S.tela==="config"?"WA Survey":"Receptor ativo";
+  $("hTitle").textContent=["coleta","locacao","calc","croqui","trena"].includes(S.tela)?(proj()?.nome||"Sem projeto"):(nomeRx()?`${nomeRx()} · ${S.modo==="rover"?"Rover":"Base"}`:"Nenhum");
   const c=$("hChip");c.className="chip "+stCls();
   c.textContent=baseTx()?baseTxt():S.conectado&&S.fonte==="celular"?`GPS celular · ±${br(G.hrms,1)} m`:!S.conectado?(S.conectando?"Conectando…":"Desconectado"):G.rtx&&G.fix>=4?`RTX ${rtxOk()?"fixo":"convergindo"} · ${br(G.hrms)} m`:G.fix===4?`FIX ${fonteSolucao().startsWith("RTK")?"RTK ":""}· ${br(G.hrms)} m`:G.fix===5?`FLOAT · ${br(G.hrms)} m`:G.fix===1?(G.dgps?"DGPS (correção só de código)":"Autônomo (sem correção)"):"Buscando satélites";
   if(S.tela!=="home"&&ABA_DE[S.tela])S.aba=ABA_DE[S.tela];
@@ -2157,6 +2145,7 @@ const IC={
   config:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   medir:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
   area:'<path d="M4 8l7-5 9 6-3 11H6z"/><path d="M8 14l4-4M11 17l6-6" stroke-dasharray="1.5 2"/>',
+  trena:'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7.500 12.500h9M7.500 10.500v4M16.500 10.500v4"/>',
   croqui:'<path d="M14 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M10 14l1-4 8-8 3 3-8 8z"/><path d="M7 17c2-1.500 3 1 5 0"/>',
   volume:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12L3 7M12 12v10"/>',
   offset:'<path d="M3 17L17 3M7 21L21 7"/><path d="M9 9l3 3" stroke-dasharray="1.5 2"/>',
@@ -2175,12 +2164,12 @@ const TILES={
   levantamento:[["painel","Painel RTK","painel","verde",()=>go("painel")],["coletar","Coletar pontos","coletar","laranja",()=>go("coleta")],["mapa","Mapa","mapa","azul",()=>go("mapa")],
            ["locarPonto","Locar ponto","locarPonto","vermelho",()=>{S.lcModo="lista";go("locacao")}],["locarLinha","Locar linha","locarLinha","rosa",()=>calc("locLinha")],["linha","Criar linha","linha","teal",()=>calc("linha")],
            ["pontos2","Lista de pontos","pontos","ciano",()=>go("pontos")]],
-  ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],["croqui","Croqui","croqui","azul",()=>go("croqui")],
+  ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],["croqui","Croqui","croqui","azul",()=>go("croqui")],["trena","Trena pela câmera","trena","verde",()=>go("trena")],
            ["estaq","Estaqueamento","estaq","laranja",()=>calc("estaq")],["decliv","Declividade","decliv","verde",()=>calc("decliv")],["offset","Offset","offset","roxo",()=>calc("offset")],["estender","Estender e dividir","estender","violeta",()=>calc("estender")],["irradiar","Irradiação","irradiar","teal",()=>calc("irradiar")],
            ["intersecao","Interseção","intersecao","vermelho",()=>calc("intersecao")],["rnref","RN - REF","rnref","vermelho",()=>go("rnref")],["pontoLinha","Ponto para linha","pontoLinha","ciano",()=>calc("pontoLinha")],["deflexao","Ângulo entre pontos","deflexao","rosa",()=>calc("deflexao")],["media","Média de pontos","media","cinza",()=>calc("media")],["converter","Converter coordenadas","converter","ambar",()=>calc("converter")],["licenca","Licença","chave","laranja",()=>go("licenca")]],
 };
 const ABA_NOME={projeto:"Projeto",dispositivo:"Dispositivo",levantamento:"Levantamento",ferramentas:"Ferramentas"};
-const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas"};
+const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas",trena:"ferramentas"};
 function go(t){S.tela=t;exportTxt="";render()}
 function sub(k){S.sub=k;go("receptor")}
 function calc(k){S.ferr=k;go("calc")}
@@ -3132,6 +3121,7 @@ let ultimaTela="";
 // ===================== Como usar (explicação de cada ferramenta) =====================
 // chave: [título, para que serve, [passos], exemplo, atenção]
 const AJUDA={
+ trena:["Trena pela câmera","Mede distâncias apontando a câmera, sem trena e sem receptor. O resultado é aproximado.",["Toque em <b>Abrir a câmera e medir</b> e mexa o celular devagar, de um lado para o outro, até a mira ficar branca.","Ponha a mira no lugar onde começa a medida e toque em <b>Marcar 1º ponto</b>.","Mire no próximo lugar e toque em <b>Marcar</b> de novo. Continue com quantos pontos quiser.","Cada trecho mostra a distância. Em cima aparece o total.","Para fechar um contorno, volte a mira ao primeiro ponto. Depois toque em <b>Concluir</b>."],"Janela: marque um canto, o outro lado e a altura. Saem a largura, a altura e o total.","O erro é de centímetros e aumenta com a distância. Funciona melhor de perto, com luz e em superfície com detalhes. As medidas não viram pontos do levantamento. A trena usa o Google Play Services for AR (ARCore), fornecido pelo Google e regido pela Política de Privacidade do Google."],
  croqui:["Croqui","Uma caderneta para desenhar à mão livre. O croqui fica guardado no projeto e sai em PDF ou imagem.",["Escolha <b>Folha em branco</b>, <b>Com os pontos</b> ou uma <b>foto</b> de fundo.","Desenhe com o dedo ou com a caneta. Linha quase reta fica reta sozinha.","Toque em <b>Medida</b> e arraste de um lado ao outro. Com os pontos no fundo, o app calcula a distância. Sem pontos, você digita o que mediu.","Toque em <b>Texto</b> e depois no lugar onde quer escrever.","Para aproximar, use <b>dois dedos</b>. Em <b>Mais</b>, envie em PDF ou como imagem."],"Lote com casa: abra com os pontos, ligue os cantos com a <b>Reta</b> (ela gruda no ponto), desenhe a casa e escreva o número.","Se não queria a linha reta, toque em desfazer uma vez: volta o traço que você fez. Só o croqui com pontos fica em escala."],
  medir:["Distância e azimute","Mede a distância, a direção (azimute) e o desnível entre dois pontos.",["Em <b>Ponto</b>, escolha o primeiro ponto e toque em <b>Adicionar</b>.","Escolha o segundo ponto e toque em <b>Adicionar</b> de novo.","O resultado aparece embaixo. Com 3 pontos ou mais, aparecem também o perímetro e a área."],"Para medir andando: escolha <b>Posição atual</b>, toque em Adicionar, caminhe até o outro lugar e toque em Adicionar outra vez.","A distância horizontal é a do mapa. A inclinada acompanha a rampa do terreno."],
  area:["Área e perímetro","Calcula a área de um terreno em m² e hectares, e o perímetro em volta dele.",["Escolha o primeiro canto do terreno e toque em <b>Adicionar</b>.","Adicione os outros cantos <b>na ordem em que você andaria pela divisa</b>.","Não repita o primeiro ponto no fim: o app fecha o contorno sozinho."],"Um lote com os cantos 01, 02, 03 e 04: adicione nessa ordem e leia a área embaixo.","Se aparecer o aviso de contorno cruzado, algum ponto está fora de ordem. Toque em Tirar e coloque na sequência certa."],
@@ -3200,7 +3190,7 @@ function render(full=true){
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
   const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
   if(S.tela!=="croqui"&&R.cr){crJa();R.cr=null}
-  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,croqui:vCroqui,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
   if(S.tela==="croqui")crMontar();
   if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
@@ -3221,7 +3211,7 @@ document.addEventListener("click",e=>{
   if(sel){S.ptSel=+sel.dataset.ptsel;S.ptEdit=false;S.ptDelConf=false;S.seguir=false;render();return}
   if(e.target.id==="ajuda"){ajudaMostrar(null);return}
   const b=e.target.closest("button");if(!b||b.disabled)return;
-  if(b.dataset.cr){crAcao(b);return}
+  if(b.dataset.cr){crAcao(b);return}if(b.dataset.tr){trAcao(b);return}
   if(b.dataset.ajuda){ajudaMostrar(b.dataset.ajuda);return}if(b.dataset.act==="ajudaFechar"){ajudaMostrar(null);return}
   if(b.dataset.ptf){S.ptFiltro=b.dataset.ptf;S.ptAberto=null;render();return}
   if(b.dataset.ptabre!==undefined){const i=+b.dataset.ptabre;S.ptAberto=S.ptAberto===i?null:i;S.ptApagar=null;render();return}
@@ -4626,6 +4616,50 @@ function crPDF(p,cr,jpg,w,h){
   let o="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const f=[];obj.forEach((t,i)=>{f.push(o.length);o+=`${i+1} 0 obj\n${t}\nendobj\n`});const xr=o.length;
   o+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n`+f.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${obj.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;return latin1(o)}
 
+// ================= Trena pela câmera (realidade aumentada) =================
+// Medidas aproximadas, sem coordenada: ficam em proj().trena, separadas dos pontos levantados, e não saem nas exportações de pontos.
+const trD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),trTxt=d=>d<1?br(d*100,1)+" cm":br(d,2)+" m";
+function trTrechos(m){const P=m.pts,L=[];for(let i=1;i<P.length;i++)L.push([i,i+1,P[i-1],P[i]]);if(m.fecha&&P.length>2)L.push([P.length,1,P[P.length-1],P[0]]);return L.map(([a,b,p,q])=>({a,b,d:trD(p,q),dh:Math.hypot(p[0]-q[0],p[2]-q[2]),dv:q[1]-p[1]}))}
+function trArea(m){if(!m.fecha)return 0;let x=0,y=0,z=0;const o=m.pts[0];for(let i=1;i<m.pts.length-1;i++){const u=m.pts[i].map((v,k)=>v-o[k]),v=m.pts[i+1].map((w,k)=>w-o[k]);x+=u[1]*v[2]-u[2]*v[1];y+=u[2]*v[0]-u[0]*v[2];z+=u[0]*v[1]-u[1]*v[0]}return Math.hypot(x,y,z)/2}
+// desenho plano das medidas: planta (vista de cima) ou, se for parede, vista de frente
+function trPlano(m){const P=m.pts,o=P[0];let f=o;for(const p of P)for(const q of P)if(Math.hypot(p[0]-q[0],p[2]-q[2])>Math.hypot(f[0]-o[0],f[2]-o[2]))f=[o[0]+p[0]-q[0],0,o[2]+p[2]-q[2]];
+  const L=Math.hypot(f[0]-o[0],f[2]-o[2]),ys=P.map(p=>p[1]),alt=Math.max(...ys)-Math.min(...ys),ux=L?(f[0]-o[0])/L:1,uz=L?(f[2]-o[2])/L:0;
+  return P.map(p=>{const x=p[0]-o[0],z=p[2]-o[2];return alt>.3*L?[x*ux+z*uz,-(p[1]-o[1])]:[x*ux+z*uz,-x*uz+z*ux]})}
+function trCroqui(m){const Q=trPlano(m),xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min(CR_W*.7/((x1-x0)||.01),CR_H*.6/((y1-y0)||.01)),
+    X=p=>[crR(CR_W/2+(p[0]-(x0+x1)/2)*k),crR(CR_H/2+(p[1]-(y0+y1)/2)*k)],T=trTrechos(m);
+  const cr=crNovo("branco");cr.nome=nomeLivre("Croqui "+m.nome,proj().croquis.filter(c=>c!==cr));cr.itens=T.map(t=>({t:"m",c:"#101820",w:3,p:[...X(Q[t.a-1]),...X(Q[t.b-1])],s:trTxt(t.d)}));
+  cr.itens.push({t:"x",c:"#1457D9",w:28,p:[60,70],s:"Medidas aproximadas, pela câmera"});salvar();go("croqui")}
+function nomeLivre(n,L){let r=n,i=2;while(L.some(x=>x.nome===r))r=n+" ("+i+++")";return r}
+async function trSuporte(){if(!NATIVO||R.trSup||R.trVendo)return;R.trVendo=true;try{R.trSup=(await NP.GnssTcp.trenaSuporte()).estado}catch(e){R.trSup="duvida"}R.trVendo=false;if(S.tela==="trena")render()}
+function vTrena(){
+  const p=proj();if(!p)return `<span class="ttl">Trena pela câmera</span><section class="card"><p class="muted">Abra um projeto primeiro.</p><button data-go="projetos">Projetos</button></section>`;
+  trSuporte();const L=(p.trena||[]).slice().reverse(),nao=!NATIVO||R.trSup==="nao";
+  return `<span class="ttl">Trena pela câmera</span>
+  ${nao?`<section class="card" style="border-color:var(--float)"><h3>${NATIVO?"Este aparelho não tem suporte":"Só funciona no app instalado"}</h3><p class="small" style="margin:0">${NATIVO?"A trena usa a realidade aumentada do Google, que não existe em todos os celulares e coletoras. O resto do app funciona normalmente.":"A trena usa a câmera do celular pelo app do Android."}</p>
+      <p class="small" style="margin:0">Para anotar medidas aqui, abra o <b>Croqui</b>, tire uma foto e use a ferramenta <b>Medida</b> para escrever o que mediu com a trena comum.</p><button data-go="croqui">Abrir o Croqui</button></section>`
+    :`<section class="card"><p style="margin:0">Marque o primeiro ponto, depois os outros. A distância aparece na hora, em cima da imagem.</p>
+      ${R.trSup==="instalar"?`<p class="small muted" style="margin:0">Na primeira vez, o Android pede para instalar ou atualizar o serviço de realidade aumentada do Google. Precisa de internet.</p>`:""}
+      <button class="pri" data-tr="medir" ${R.trAbrindo?"disabled":""}>${R.trAbrindo?"Abrindo…":"Abrir a câmera e medir"}</button><span class="muted small">Medida aproximada, com erro de centímetros. Não use para locação, divisa ou cubagem.</span></section>`}
+  ${L.map(m=>{const T=trTrechos(m),tot=T.reduce((s,t)=>s+t.d,0);return `<section class="card"><div class="split"><h3 style="margin:0">${esc(m.nome)}</h3><span class="muted small">${new Date(m.quando).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span></div>
+      ${T.map(t=>`<div class="split" style="border-bottom:1px solid var(--line);padding:6px 0"><span>${t.a} → ${t.b}<br><span class="muted small">horizontal ${trTxt(t.dh)} · desnível ${t.dv<0?"−":"+"}${trTxt(Math.abs(t.dv))}</span></span><b class="m">${trTxt(t.d)}</b></div>`).join("")}
+      ${T.length>1?`<div class="split"><b>${m.fecha?"Perímetro":"Total"}</b><b class="m" style="color:var(--accent-tx)">${trTxt(tot)}</b></div>`:""}${m.fecha?`<div class="split"><b>Área</b><b class="m">${br(trArea(m),2)} m²</b></div>`:""}
+      <div class="grid2"><button data-tr="croqui" data-id="${m.id}">Desenhar no Croqui</button>${m.foto?`<button data-tr="foto" data-id="${m.id}">Ver foto medida</button>`:`<button data-tr="apagar" data-id="${m.id}">${R.trApg===m.id?"Apagar mesmo":"Apagar"}</button>`}</div>
+      ${m.foto?`<button data-tr="apagar" data-id="${m.id}" style="color:var(--bad)">${R.trApg===m.id?"Toque de novo para apagar":"Apagar"}</button>`:""}</section>`}).join("")}`;
+}
+async function trMedir(){
+  const p=proj();R.trAbrindo=true;render();
+  try{const r=await NP.GnssTcp.trena(),pts=JSON.parse(r.pontos).map(q=>q.map(v=>Math.round(v*1e4)/1e4));
+    p.trena=p.trena||[];const m={id:Date.now(),nome:nomeLivre("Medida "+(p.trena.length+1),p.trena),quando:Date.now(),pts,fecha:!!r.fecha};
+    if(r.foto)try{const f=await NP.Filesystem.readFile({path:r.foto,directory:"CACHE"}),cr={id:m.id+1,nome:"Foto da "+m.nome,quando:Date.now(),fundo:"foto",itens:[]};cr.nome=nomeLivre(cr.nome,p.croquis||[]);await crFotoGravar(cr.id,"data:image/jpeg;base64,"+f.data);(p.croquis=p.croquis||[]).push(cr);m.foto=cr.id}catch(e){}
+    p.trena.push(m);salvar();bip("ok");R.trSup="ok"}
+  catch(e){const x=String(e.message||e);if(x==="nao")R.trSup="nao";else if(x!=="cancelado")toast(x==="semcamera"?"Permita o uso da câmera nas configurações do Android":x==="instalar"?"Sem o serviço de realidade aumentada do Google a trena não abre":x)}
+  R.trAbrindo=false;render()}
+function trAcao(b){const a=b.dataset.tr,p=proj(),m=(p?.trena||[]).find(x=>x.id===+b.dataset.id);
+  if(a==="medir"){trMedir();return}if(!m)return;
+  if(a==="croqui")trCroqui(m);
+  if(a==="foto"){if((p.croquis||[]).some(c=>c.id===m.foto)){crAbrir(m.foto);go("croqui")}else{m.foto=null;salvar();render();toast("A foto foi apagada do Croqui")}}
+  if(a==="apagar"){if(R.trApg!==m.id){R.trApg=m.id;render();return}R.trApg=null;p.trena=p.trena.filter(x=>x!==m);salvar();render();toast(m.nome+" apagada")}}
+
 // ================= Camada nativa (app instalado) =================
 // No navegador continua tudo simulado; no app Android usa o receptor de verdade.
 const APP_VERSAO="__VERSAO__".startsWith("__")?"teste":"__VERSAO__",APP_DATA="__DATA__".startsWith("__")?"—":"__DATA__";
@@ -5150,7 +5184,8 @@ async function restaurarBackup(){
   try{const r=await NP.Filesystem.readFile({path:a.path,directory:"DATA",encoding:"utf8"});const j=JSON.parse(r.data);if(!Array.isArray(j.projetos))throw new Error("arquivo não é um backup do WA Survey");
     let n=0,np=0;for(const p of j.projetos){const ex=S.projetos.find(x=>x.id===p.id);if(!ex){S.projetos.push(p);n++;np+=p.pontos.length}
       else{for(const pt of p.pontos)if(!ex.pontos.some(q=>q.nome===pt.nome)){ex.pontos.push(pt);np++}
-        for(const c of p.croquis||[])if(!(ex.croquis=ex.croquis||[]).some(q=>q.id===c.id))ex.croquis.push(c)}}
+        for(const c of p.croquis||[])if(!(ex.croquis=ex.croquis||[]).some(q=>q.id===c.id))ex.croquis.push(c);
+        for(const m of p.trena||[])if(!(ex.trena=ex.trena||[]).some(q=>q.id===m.id))ex.trena.push(m)}}
     for(const id in j.fotosCroqui||{})if(!await crFotoLer(id))try{await crFotoGravar(id,j.fotosCroqui[id])}catch(e){}
     if(Array.isArray(j.arquivos))for(const f of j.arquivos)if(!S.arquivos.some(x=>x.id===f.id))S.arquivos.push(f);
     S.projetos.forEach(p=>obrasSujas.add(p.id));salvar();bip("ok");toast(`Backup restaurado: ${n} obras novas · ${np} pontos`);render()}

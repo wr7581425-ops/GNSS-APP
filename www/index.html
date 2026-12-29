@@ -55,7 +55,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mtb{width:42px;height:42px;min-height:42px;padding:0;border-radius:10px;background:rgba(15,23,32,.88);border:1px solid var(--line);color:var(--fg);display:flex;align-items:center;justify-content:center}
 .mtb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #mapBox .mfab{position:absolute;right:12px;bottom:34px;width:72px;height:72px;min-height:72px;border-radius:50%;padding:0;background:var(--accent);color:var(--accent-ink);border:3px solid #fff3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.levb{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px}
 #mapBox .mfab:disabled{background:#3a4654;color:#9FB0C2}
 #mapBox .mrapida{position:absolute;left:8px;right:8px;bottom:8px;padding:12px;border-radius:12px;background:rgba(19,28,38,.97);border:1px solid var(--line)}
 .mbar{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:8px;align-items:end;margin-top:-4px}
@@ -100,6 +99,15 @@ nav.bottom button{border:0;border-radius:0;background:transparent;color:var(--mu
 nav.bottom button[aria-current="page"]{color:var(--accent-tx);font-weight:700}
 nav.bottom button{min-height:62px!important;font-size:12px!important}
 .list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fxb{display:none}.lev .faixa{align-items:center;justify-content:space-between;padding:6px 12px 0}.lev .fxb{display:flex;align-items:center;justify-content:center;min-height:42px;width:42px;padding:0;background:transparent;border-color:transparent;font-size:18px;font-weight:800;color:var(--accent-tx)}.lev .marca{height:19px}.lev header.top{display:none}.lev #mapBox .mtools{top:8px;max-height:calc(100% - 16px)}.lev main{gap:8px;padding-top:6px;padding-bottom:10px}
+.pn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.pn>*{min-height:0;text-align:left;background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:7px 10px;min-width:0;display:block}.pn>*:first-child{border-left:0}
+.pn s{text-decoration:none;display:block;font-size:12.5px;font-weight:500;color:var(--muted)}.pn b{display:block;font-size:22px;line-height:1.3;white-space:nowrap}.pn b i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:7px}.pn small{font-size:14px;color:var(--muted)}.pn p{margin:0;font-size:14.5px;font-weight:600;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lev main>.big{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3}.levb span{line-height:1.15}.levb small{display:block;font-size:14px;font-weight:600;opacity:.9}.levb:disabled{background:#3a4654;border-color:#3a4654;color:#B9C6D4;opacity:1}.levb{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px}.levf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.levf.dois{grid-template-columns:1fr 1.4fr}.levf label{display:flex;flex-direction:column;gap:0;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px 2px;min-width:0}.levf input{border:0;background:transparent;padding:0;height:30px;min-height:0;width:100%;font-size:17px;font-weight:600}.levf button{min-height:0;font-size:13px;line-height:1.25;padding:4px}
+.svb{display:flex;gap:5px;overflow-x:auto;align-items:flex-end;padding-bottom:6px}.svb div{flex:1 0 26px;display:flex;flex-direction:column;align-items:center;font-size:12px}.svb i{width:18px;border-radius:4px 4px 0 0;margin:2px 0}.svb b{font-size:11px;border-top:1px solid var(--line);width:100%;text-align:center;padding-top:3px}.svl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.svl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.fxd{display:none}.lev .fxd{display:flex}.lev .fxb{width:40px}.lev #fxVolta{font-size:28px;line-height:1;margin-right:40px}
+#colOpc{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#colOpc[hidden]{display:none}
+.colT{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:4px 10px}.colT.on{border:2px solid var(--accent)}.colN{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;padding:8px 2px;min-height:56px}.colN b{display:block;font-size:17px}.colN small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}.colN i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}.on .colN i{border:6px solid var(--accent)}
+.colV{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px;align-items:flex-end}.colV button{min-height:42px;padding:0 10px;font-size:15px}.on .colV button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.colV label{font-size:12px;color:var(--muted);display:flex;flex-direction:column}.colV input{width:64px;min-height:42px;height:42px}
 .row{display:grid;grid-template-columns:76px 1fr auto;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;align-items:center}
 .row:last-child{border-bottom:0}
 .muted{color:var(--muted)}.small{font-size:13px}
@@ -131,7 +139,7 @@ const abertura=(()=>{const cx=document.getElementById("abertura"),lg=document.ge
 try{abertura.tocar()}catch(e){abertura.fechar()}
 </script>
 <div class="app">
-  <div class="faixa"><svg class="marca" role="img" aria-label="WA Survey" xmlns="http://www.w3.org/2000/svg" viewBox="20 594 1080 104"><g fill="none" stroke-width="12" stroke-linejoin="round"><path transform="translate(25 601)" d="M0 0L42 86L83 8L124 86L166 0" class="a"/><path transform="translate(192 601)" d="M0 90L56 4L112 90M22 62H90" class="a"/><path transform="translate(376 601)" d="M92 2H20Q2 2 2 20V26Q2 44 20 44H74Q92 44 92 62V70Q92 88 74 88H2" class="t"/><path transform="translate(500 601)" d="M2 0V66Q2 88 24 88H72Q94 88 94 66V0" class="t"/><path transform="translate(632 601)" d="M2 90V2H72Q92 2 92 22V32Q92 52 72 52H2M56 52L92 90" class="t"/><path transform="translate(750 601)" d="M0 0L52 88L104 0" class="t"/><path transform="translate(884 601)" d="M88 2H2V88H88M2 45H82" class="t"/><path transform="translate(990 601)" d="M0 0L52 48L104 0M52 48V90" class="t"/></g></svg></div>
+  <div class="faixa"><button type="button" class="fxb" id="fxVolta" data-act="voltar" aria-label="Voltar">‹</button><svg class="marca" role="img" aria-label="WA Survey" xmlns="http://www.w3.org/2000/svg" viewBox="20 594 1080 104"><g fill="none" stroke-width="12" stroke-linejoin="round"><path transform="translate(25 601)" d="M0 0L42 86L83 8L124 86L166 0" class="a"/><path transform="translate(192 601)" d="M0 90L56 4L112 90M22 62H90" class="a"/><path transform="translate(376 601)" d="M92 2H20Q2 2 2 20V26Q2 44 20 44H74Q92 44 92 62V70Q92 88 74 88H2" class="t"/><path transform="translate(500 601)" d="M2 0V66Q2 88 24 88H72Q94 88 94 66V0" class="t"/><path transform="translate(632 601)" d="M2 90V2H72Q92 2 92 22V32Q92 52 72 52H2M56 52L92 90" class="t"/><path transform="translate(750 601)" d="M0 0L52 88L104 0" class="t"/><path transform="translate(884 601)" d="M88 2H2V88H88M2 45H82" class="t"/><path transform="translate(990 601)" d="M0 0L52 48L104 0M52 48V90" class="t"/></g></svg><span class="fxd"><button type="button" class="fxb" data-ajuda="coleta" aria-label="Como usar">?</button><button type="button" class="fxb" id="hBt" data-tile="conexao" aria-label="Conexão com o receptor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></button></span></div>
   <header class="top">
     <button type="button" id="hBack" data-act="voltar" aria-label="Voltar" hidden style="min-height:40px;width:40px;padding:0;flex:0 0 40px;font-size:22px;line-height:1">‹</button>
     <div style="display:flex;flex-direction:column;min-width:0;flex:1">
@@ -151,6 +159,7 @@ try{abertura.tocar()}catch(e){abertura.fechar()}
   </nav>
 </div>
 <div id="ajuda" hidden></div>
+<div id="colOpc" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -1411,7 +1420,7 @@ return {QRCode:req('./index'),ECL:req('./QRErrorCorrectLevel')}})();
 // ---------- Estado ----------
 const KEY="coletora-gnss-v1";
 const S={
-  tela:"home", aba:"levantamento", sub:"conexao",
+  tela:"receptor", aba:"levantamento", sub:"conexao",
   receptores:[{id:1,marca:"ComNav",modelo:"S6",serie:"S6-2210-48731",nivel:"completo"},{id:2,marca:"CHC",modelo:"i73",serie:"I73-0091-22410",nivel:"completo"},{id:3,marca:"Trimble",modelo:"R10",serie:"",nivel:"leitura"}],
   ativo:1, conexao:"wifi", ip:"192.168.1.1", porta:"9902", conectado:false, conectando:false, desde:0,
   modo:"rover", mascara:"10", taxa:"1", pdopMax:"4.0",
@@ -1430,7 +1439,7 @@ const S={
   cfg:{dec:"3",sepDec:"ponto",ang:"gms",prefixo:"",digitos:"2",cfgVer:4,somColeta:true,vibrar:true,somFix:true,voz:true,locVibrar:true,locSom:true,tema:"azul",abertura:true,locRaio:"5",rotuloMapa:"num",idadeMax:"5",estacaInt:"20",csvSep:",",cabecalho:true,
        nomesMapa:true,tamPonto:"5",seguirPadrao:true,fonte:"normal",telaLigada:true,tolV:"0.040",pdopAlerta:"4.0",formatoPadrao:"csv",fundoMapa:"sat",unidadeArea:"m2"},
 };
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){for(const k of ["receptores","ativo","projetos","projAtivo","ip","porta","caster","cport","mount","user","casters","codigo","altura","soFix","tolH","epocas","sport","hz","sent","conexao","correcao","arquivos","btAddr","btNome","ultPos","senha","enviaGGA","modo","mascara","taxa","pdopMax","freq","canal","proto","locTol","baseAnt","baseFmt","baseId","baseSaida","servidorAuto","cnPortaRadio","cnPortaApp","altTipo","antRaio","antFase","codigos","mock","radio","diff","roverLink","baseModo","antFaseManual","cnEnv","senhas","envRx","envFix2","simples","canalTentado","btCanais","bgPedido","exp","impCfg","rnxInt","rnxAlt","rnxSis","colModo","colInt","colDist","obsVal","obsUn","pontosNoArquivo","correcaoAtiva","nmeaSessoes","drLocal","drExt","drPorta","drMount","drUser","drSenha","drMsg","drHost","drHPorta","drHMount","drHUser","drHSenha","drHVer","rxBase","licChave","licInicio","licMaxT","obrig"])if(s[k]!==undefined)S[k]=s[k];
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){for(const k of ["receptores","ativo","projetos","projAtivo","ip","porta","caster","cport","mount","user","casters","codigo","codDesc","altura","soFix","tolH","epocas","sport","hz","sent","conexao","correcao","arquivos","btAddr","btNome","ultPos","senha","enviaGGA","modo","mascara","taxa","pdopMax","freq","canal","proto","locTol","baseAnt","baseFmt","baseId","baseSaida","servidorAuto","cnPortaRadio","cnPortaApp","altTipo","antRaio","antFase","codigos","mock","radio","diff","roverLink","baseModo","antFaseManual","cnEnv","senhas","envRx","envFix2","simples","canalTentado","btCanais","bgPedido","exp","impCfg","rnxInt","rnxAlt","rnxSis","colModo","colInt","colDist","obsVal","obsUn","pontosNoArquivo","correcaoAtiva","nmeaSessoes","drLocal","drExt","drPorta","drMount","drUser","drSenha","drMsg","drHost","drHPorta","drHMount","drHUser","drHSenha","drHVer","rxBase","licChave","licInicio","licMaxT","obrig"])if(s[k]!==undefined)S[k]=s[k];
   if(s.cfg){S.cfg=Object.assign(S.cfg,s.cfg);if(!s.cfg.cfgVer){if(S.cfg.prefixo==="P-")S.cfg.prefixo="";if(S.cfg.digitos==="4")S.cfg.digitos="2";if(S.cfg.fundoMapa==="grade")S.cfg.fundoMapa="sat";S.cfg.cfgVer=2}
     // v3: pontos começam em 01, coleta rápida com 1 época, antena 2,000 m
     if(S.cfg.cfgVer<3){if(S.epocas==="5")S.epocas="1";if(/^1[.,]800$/.test(S.altura))S.altura="2.000";S.cfg.cfgVer=3;delete S.pNum}}if(s.est)S.est=Object.assign(S.est,s.est,{gravando:!!(s.est.gravando&&s.est.destino==="receptor")})}}catch(e){}
@@ -1624,6 +1633,7 @@ function stCls(){if(baseTx())return S.drLigado&&!((R.dr||{}).rtcmIdade>=0&&(R.dr
 // nome do receptor em uso: o nome do Bluetooth (ex.: S61L05376, T72L01017, SP60_480002); no Wi-Fi, o número de série lido do receptor
 function nomeRx(){if(S.fonte==="celular"&&S.conectado)return "GPS do celular";if(S.conexao==="bt"&&S.btNome)return S.btNome;if(R.serie)return R.serie;const r=rec();return r?`${r.marca} ${r.modelo}`:""}
 function header(){
+  if(S.tela!=="receptor"||S.sub!=="conexao")R.saiuInicio=true;
   const r=rec(),hr=$("hRec");if(hr){hr.hidden=!S.est.gravando;if(S.est.gravando){const t=Math.floor((Date.now()-S.est.inicio)/1000);$("hRecT").textContent=(S.est.destino==="receptor"&&!noReceptorGravando()?"BASE ":"")+(t>=3600?Math.floor(t/3600)+"h":"")+String(Math.floor(t%3600/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}}
   $("hEyebrow").textContent=["coleta","locacao","calc","croqui","trena"].includes(S.tela)?"Projeto":S.tela==="config"?"WA Survey":"Receptor ativo";
   $("hTitle").textContent=["coleta","locacao","calc","croqui","trena"].includes(S.tela)?(proj()?.nome||"Sem projeto"):(nomeRx()?`${nomeRx()} · ${S.modo==="rover"?"Rover":"Base"}`:"Nenhum");
@@ -1631,6 +1641,7 @@ function header(){
   c.textContent=baseTx()?baseTxt():S.conectado&&S.fonte==="celular"?`GPS celular · ±${br(G.hrms,1)} m`:!S.conectado?(S.conectando?"Conectando…":"Desconectado"):G.rtx&&G.fix>=4?`RTX ${rtxOk()?"fixo":"convergindo"} · ${br(G.hrms)} m`:G.fix===4?`FIX ${fonteSolucao().startsWith("RTK")?"RTK ":""}· ${br(G.hrms)} m`:G.fix===5?`FLOAT · ${br(G.hrms)} m`:G.fix===1?`${G.dgps?"DGPS":"SINGLE"} · ${br(G.hrms,1)} m`:"Buscando satélites";
   if(S.tela!=="home"&&ABA_DE[S.tela])S.aba=ABA_DE[S.tela];
   $("hBack").hidden=S.tela==="home";
+  document.querySelector(".app").classList.toggle("lev",S.tela==="coleta"&&!S.est.gravando);const hb=$("hBt");if(hb)hb.style.color=S.conectado?"var(--fix)":"var(--muted)";
   document.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-current",b.dataset.aba===S.aba?"page":"false"));
 }
 
@@ -1698,51 +1709,6 @@ function vRnRef(){
     <div class="grid2"><div class="kv"><span>Cota GNSS no bastão agora (${COTA_CURTA[tipoCota()]})</span><b class="m">${c?br(hBase(),3)+" m":"—"}</b></div><div class="kv"><span>Bastão</span><b class="m">${br(alturaVertical(),3)} m</b></div></div>
     <button class="pri big" data-act="rnMedir" ${c&&!S.rnMedindo?"":"disabled"}>${S.rnMedindo?`Medindo… ${S.rnMedindo} s`:"Bastão sobre a RN: medir e aplicar (média de 10 s)"}</button>
     ${c&&!fixOk()?`<span class="small" style="color:var(--float)">Atenção: receptor sem FIX. Para definir a RN use FIX.</span>`:""}</section>`;
-}
-function vColeta(){
-  const p=proj();
-  if(!p) return `<div class="card"><h3>Nenhum projeto aberto</h3><button class="pri" data-go="projetos">Abrir ou criar projeto</button></div>`;
-  const pode=podeColetar();
-  const motivo=!S.conectado?"Conecte o receptor primeiro.":S.soFix&&!fixOk()?G.rtx?"Aguardando o RTX convergir (H e V até 4 cm).":"Aguardando FIX (critério 'Somente FIX' ligado).":"";
-  const ult=p.pontos.map((x,i)=>({x,i})).slice(-5).reverse();
-  return `${vMapa("coleta")}
-  <div class="grid2">
-    <label class="f">Número do ponto<input class="m" id="pNome" data-bind="pNum" value="${esc(proxNome())}"></label>
-    <label class="f">Descrição<input id="pCod" value="${esc(S.codigo)}" data-bind="codigo" placeholder="Ex.: MF, poste, cerca"></label>
-    <label class="f">Altura do bastão (m)<input class="m" id="pAlt" inputmode="decimal" value="${esc(S.altura)}" data-bind="altura"></label>
-    <label class="f">Medida da altura<select id="pTipo"><option>Base da rosca</option><option>Centro de fase</option><option>Inclinada</option></select></label>
-  </div>
-  ${descRecentes().length?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="muted small">Recentes:</span>${descRecentes().map(d=>`<button style="min-height:36px;font-size:14px;padding:0 12px" data-desc="${esc(d)}" aria-pressed="${S.codigo===d}">${esc(d)}</button>`).join("")}</div>`:""}
-  <section class="card">
-    <span class="eyebrow">Critérios de aceite</span>
-    <div class="grid3">
-      <label class="ck small"><input type="checkbox" id="soFix" ${S.soFix?"checked":""}> Somente FIX</label>
-      <label class="f">Tolerância H (m)<input class="m" id="tolH" inputmode="decimal" value="${esc(S.tolH)}" data-bind="tolH"></label>
-      <label class="f">Épocas (s)<input class="m" id="ep" inputmode="numeric" value="${esc(S.epocas)}" data-bind="epocas"></label>
-    </div>
-  </section>
-  <div class="subtabs" role="tablist">${[["ponto","Rápido"],["obs","Observado"],["tempo","Tempo"],["dist","Distância"]].map(([k,t])=>`<button role="tab" data-colmodo="${k}" aria-selected="${(S.colModo||"ponto")===k}" ${R.auto||S.coletando?"disabled":""}>${t}</button>`).join("")}</div>
-  ${(S.colModo||"ponto")==="ponto"?botaoColetar("ponto",pode)
-  :S.colModo==="obs"?`<section class="card">
-    <label class="f">Tempo de observação<div style="display:flex;gap:6px;flex-wrap:wrap">${[["2","s"],["3","s"],["5","s"],["10","s"],["30","s"],["1","min"],["2","min"],["5","min"]].map(([v,u])=>`<button style="min-height:40px;padding:0 12px" data-obsv="${v}" data-obsu="${u}" aria-pressed="${String(S.obsVal||"3")===v&&(S.obsUn||"s")===u}" ${S.coletando?"disabled":""}>${v} ${u}</button>`).join("")}</div></label>
-    <div class="grid2"><label class="f">Ou digite<input class="m" inputmode="decimal" data-bind="obsVal" value="${esc(S.obsVal||"3")}" ${S.coletando?"disabled":""}></label>
-    <label class="f">Unidade<select data-bind="obsUn" ${S.coletando?"disabled":""}><option value="s" ${(S.obsUn||"s")==="s"?"selected":""}>segundos</option><option value="min" ${S.obsUn==="min"?"selected":""}>minutos</option></select></label></div>
-    <span class="muted small">O receptor fica parado observando o ponto pelo tempo definido; o app tira a média de todas as épocas e guarda a dispersão.</span>
-    ${botaoColetar("obs",pode)}</section>`
-  :`<section class="card" style="${R.auto?"border:2px solid var(--fix)":""}">
-    ${S.colModo==="tempo"?`<label class="f">Coletar um ponto a cada (segundos)<div style="display:flex;gap:6px;flex-wrap:wrap">${["1","2","3","5","10"].map(v=>`<button style="min-height:40px;padding:0 14px" data-colint="${v}" aria-pressed="${String(S.colInt||"1")===v}" ${R.auto?"disabled":""}>${v} s</button>`).join("")}<input class="m" style="width:90px" inputmode="decimal" data-bind="colInt" value="${esc(S.colInt||"1")}" ${R.auto?"disabled":""}></div></label>`
-    :`<label class="f">Coletar um ponto a cada (metros)<div style="display:flex;gap:6px;flex-wrap:wrap">${["0.5","1","2","5","10"].map(v=>`<button style="min-height:40px;padding:0 14px" data-coldist="${v}" aria-pressed="${String(S.colDist||"1")===v}" ${R.auto?"disabled":""}>${v} m</button>`).join("")}<input class="m" style="width:90px" inputmode="decimal" data-bind="colDist" value="${esc(S.colDist||"1")}" ${R.auto?"disabled":""}></div></label>`}
-    <span class="muted small">Cada ponto usa 1 época, com número automático (${esc(proxNome())}, …) e a descrição acima. Respeita "Somente FIX" e a tolerância H; os pontos fora do critério são pulados.</span>
-    ${R.auto?`<div class="grid2"><div class="kv"><span>Coletados</span><b style="font-size:24px">${R.auto.n}</b></div><div class="kv"><span>Pulados (critério)</span><b>${R.auto.pulos}</b></div></div>
-      <button class="pri big" style="background:var(--bad);border-color:var(--bad)" data-act="autoParar">Parar coleta contínua</button>`
-    :`<button class="pri big" data-act="autoIniciar" ${S.conectado?"":"disabled"}>Iniciar coleta ${S.colModo==="tempo"?"por tempo":"por distância"}</button>`}
-  </section>`}
-  ${motivo?`<p class="muted small" style="margin:0">${motivo}</p>`:""}
-  <div class="grid2"><button data-go="pontos">Lista de pontos (${p.pontos.filter(x=>!["PROJ","CALC"].includes(x.st)).length})</button><button data-go="mapa">Ver no mapa</button></div>
-  <section style="display:flex;flex-direction:column;gap:8px">
-    <div class="split"><span class="eyebrow">Últimos pontos</span><span class="muted small">${p.pontos.length} no projeto</span></div>
-    ${ult.length?`<div class="list">${ult.map(({x,i})=>`<button class="row" data-ptultimo="${i}" style="width:100%;text-align:left;cursor:pointer${S.ptSel===i?";outline:2px solid var(--accent)":""}"><b class="m">${esc(x.nome)}</b><span class="muted">${esc(x.cod)} · ${br(x.h_rms)} m</span><span class="${stBom(x.st)?"st-fix":"st-float"}">${x.st}</span></button>`).join("")}</div><span class="muted small">Toque num ponto para editar ou apagar.</span>`:`<p class="muted small" style="margin:0">Nenhum ponto ainda. O primeiro aparece aqui.</p>`}
-  </section>`;
 }
 let exportTxt="";
 function vProjetos(){
@@ -2184,7 +2150,7 @@ const TILES={
            ["intersecao","Interseção","intersecao","vermelho",()=>calc("intersecao")],["rnref","RN - REF","rnref","vermelho",()=>go("rnref")],["pontoLinha","Ponto para linha","pontoLinha","ciano",()=>calc("pontoLinha")],["deflexao","Ângulo entre pontos","deflexao","rosa",()=>calc("deflexao")],["media","Média de pontos","media","cinza",()=>calc("media")],["converter","Converter coordenadas","converter","ambar",()=>calc("converter")],["licenca","Licença","chave","laranja",()=>go("licenca")]],
 };
 const ABA_NOME={projeto:"Projeto",dispositivo:"Dispositivo",levantamento:"Levantamento",ferramentas:"Ferramentas"};
-const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas",trena:"ferramentas"};
+const ABA_DE={licenca:"ferramentas",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas",trena:"ferramentas",sat:"levantamento"};
 function go(t){S.tela=t;exportTxt="";render()}
 function sub(k){S.sub=k;go("receptor")}
 function calc(k){S.ferr=k;go("calc")}
@@ -2302,7 +2268,7 @@ function vPontos(){
   <div class="grid2"><button data-go="exportar">Exportar lista</button><button data-go="mapa">Ver no mapa</button></div>
   ${lista.length?`<div class="list">${lista.slice(0,R.ptLim||200).map(({x,i})=>{const [E,N]=ptEN(x),aberto=ab===i;return `<div class="row" style="grid-template-columns:1fr auto;gap:4px 8px">
     <button data-ptabre="${i}" style="all:unset;cursor:pointer;grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:2px 8px">
-    <span><b class="m">${esc(x.nome)}</b> <span class="muted small">${esc(x.cod||"")}</span></span><span class="small">${tag(x.st)}</span>
+    <span><b class="m">${esc(x.nome)}</b> <span class="muted small">${esc([x.cod,x.dsc].filter(Boolean).join(" · "))}</span></span><span class="small">${tag(x.st)}</span>
     <span class="m small muted" style="grid-column:1/-1">N ${br(N,d)} · E ${br(E,d)} · Z ${br(x.h,d)}${x.h_rms?` · ±${br(x.h_rms)} m`:""}</span></button>
     ${aberto?`<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--line)">
       <div class="kv"><span>Data / hora</span><b>${x.quando?new Date(x.quando).toLocaleString("pt-BR"):"—"}</b></div>
@@ -2343,7 +2309,7 @@ function ptSelCard(){
     ${S.peAlt!==""?`<span class="muted small">Mudando a altura do bastão, a cota é recalculada sozinha. Só mude a cota à mão se quiser outro valor.</span>`:""}
     <div class="grid2"><button data-act="ptCancelar">Cancelar</button><button class="pri" data-act="ptSalvar">Salvar</button></div></section>`;
   return `<section class="card hl" style="gap:8px">
-    <div class="split"><h3><span class="m">${esc(p.nome)}</span> <span class="muted small">${esc(p.cod||"")}</span></h3><button style="min-height:34px;font-size:13px" data-act="ptFechar">Fechar</button></div>
+    <div class="split"><h3><span class="m">${esc(p.nome)}</span> <span class="muted small">${esc([p.cod,p.dsc].filter(Boolean).join(" · "))}</span></h3><button style="min-height:34px;font-size:13px" data-act="ptFechar">Fechar</button></div>
     <span class="m small">E ${br(E,dc())} · N ${br(N,dc())} · h ${br(p.h,dc())}</span>
     <span class="muted small">${p.st}${p.h_rms?` · precisão ${br(p.h_rms)} m`:""}${p.quando?` · ${new Date(p.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:""}${d!==null?` · a ${br(d,2)} m de você`:""}</span>
     <div class="grid2"><a class="small" style="display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg)" href="https://www.google.com/maps/search/?api=1&query=${p.lat??""},${p.lon??""}" target="_blank" rel="noopener">Abrir no Google Maps</a><a class="small" style="display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg)" href="https://earth.google.com/web/search/${p.lat??""},${p.lon??""}" target="_blank" rel="noopener">Abrir no Google Earth</a></div>
@@ -2870,13 +2836,10 @@ async function pararDrone(silencio){
   if(!silencio)toast("Drone RTK desligado. Voltando o receptor para rover…");
   await voltarRover();render();if(!silencio)toast("Receptor de volta em rover. Já pode ligar o NTRIP.")}
 function fmtBR(v){return v.toFixed(3)}
-function botaoMapa(){if(S.coletando)return botaoColetar("ponto",true);
-  return `<button class="pri big levb" data-act="coletar" ${podeColetar()?"":"disabled"} aria-label="Coletar ponto ${esc(proxNome())}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>COLETAR PONTO</button>`}
 function vMapa(compacto){
-  const largo=compacto==="coleta"||(!compacto&&!S.loc); // botão Coletar largo, embaixo do mapa; na locação continua o redondo
   const pts=proj()?.pontos||[];
   if(S.seguir||S.mapCE===null){S.mapCE=G.E;S.mapCN=G.N}
-  const W=Math.round(Math.max(300,Math.min((window.innerWidth||390)-32,1000))),H=compacto?Math.round(Math.max(320,Math.min(440,(window.innerHeight||800)*0.46))):Math.round(Math.max(largo?300:400,(window.innerHeight||800)-(largo?68:0)-(S.loc?520:S.ptSel!=null?470:300))),mpp=S.zoom/100; // 1 unidade = 1 px
+  const W=compacto==="lev"?Math.max(260,document.querySelector("main").clientWidth-26):Math.round(Math.max(300,Math.min((window.innerWidth||390)-32,1000))),H=compacto==="lev"?R.levH||320:compacto?Math.round(Math.max(320,Math.min(440,(window.innerHeight||800)*0.46))):Math.round(Math.max(400,(window.innerHeight||800)-(S.loc?520:S.ptSel!=null?470:300))),mpp=S.zoom/100; // 1 unidade = 1 px
   const X=e=>W/2+(e-S.mapCE)/mpp, Y=n=>H/2-(n-S.mapCN)/mpp;
   const passos=[1,2,5,10,20,50,100,200,500,1000];const gstep=passos.find(s=>s/mpp>=60)||1000;
   let grid="";const e0=Math.floor((S.mapCE-W/2*mpp)/gstep)*gstep,n0=Math.floor((S.mapCN-H/2*mpp)/gstep)*gstep;
@@ -2917,8 +2880,8 @@ function vMapa(compacto){
       <g transform="translate(${W-120} ${H-16})"><rect width="${barra}" height="5" fill="#E8EEF4" stroke="#0B131B" stroke-width=".5"/><text x="0" y="-6" fill="#E8EEF4" font-size="11" font-family="Barlow, sans-serif" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">${gstep} m</text></g>
       <g transform="translate(${W-24} 64)"><polygon points="0,-14 7,6 0,2 -7,6" fill="#E8EEF4" stroke="#0B131B" stroke-width="1"/><text x="0" y="20" fill="#E8EEF4" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">N</text></g>
     </svg>
-    <div class="minfo"><span style="display:flex;align-items:center;gap:6px;font-weight:800"><span style="width:11px;height:11px;border-radius:50%;background:${corSol}"></span>${txtSol}</span>
-      ${S.conectado?`<span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span><span class="m">H ${br(G.hrms)} · V ${br(G.vrms)}</span><span class="m">${G.sats||0} sat${S.corrLigada?` · idade ${br(G.idade,1)} s`:""}</span>`:""}</div>
+    ${compacto==="lev"?"":`<div class="minfo"><span style="display:flex;align-items:center;gap:6px;font-weight:800"><span style="width:11px;height:11px;border-radius:50%;background:${corSol}"></span>${txtSol}</span>
+      ${S.conectado?`<span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span><span class="m">H ${br(G.hrms)} · V ${br(G.vrms)}</span><span class="m">${G.sats||0} sat${S.corrLigada?` · idade ${br(G.idade,1)} s`:""}</span>`:""}</div>`}
     <div class="mtools">
       ${tb("mapFundo",ICM.camada,"Fundo: "+({sat:"satélite",ruas:"ruas",grade:"grade"})[fundoAt])}
       ${tb("verTudo",ICM.tudo,"Ver tudo")}
@@ -2928,13 +2891,12 @@ function vMapa(compacto){
       ${tb("mapMedir",ICM.regua,"Medir distância",R.reguaOn)}
       ${tb("mapRapida",ICM.grade,"Ferramentas rápidas",S.mapRapida)}
     </div>
-    ${largo?"":`<button class="mfab" data-act="coletar" ${podeColetar()||S.coletando?"":"disabled"} aria-label="Coletar ponto ${esc(proxNome())}">
+    ${compacto==="lev"?"":`<button class="mfab" data-act="coletar" ${podeColetar()||S.coletando?"":"disabled"} aria-label="Coletar ponto ${esc(proxNome())}">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
       <span>${S.coletando?S.coletando+"s":esc(proxNome())}</span></button>`}
     ${S.mapRapida?mapaRapida():""}
     ${R.reguaOn?reguaPainel():""}${eqPainel()}
-    ${S.conectado?"":`<div style="position:absolute;left:60px;right:12px;top:56px;padding:10px 12px;border-radius:10px;background:rgba(15,23,32,.85);text-align:center" class="small">Conecte o receptor para ver a sua posição. <button style="min-height:34px;margin-top:6px;width:100%" data-tile="conexao">Conectar</button></div>`}
-  </section>${largo?botaoMapa():""}
+  </section>
   <div class="mbar">
     <label class="mchip" title="Altura da antena (${({vertical:"vertical",inclinada:"inclinada",fase:"centro de fase"})[S.altTipo||"vertical"]})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7l4-4 4 4"/></svg><input class="m" inputmode="decimal" data-bind="altura" value="${esc(S.altura)}" aria-label="Altura da antena"></label>
     <label class="mfld"><span>Nome</span><input class="m" data-bind="pNum" value="${esc(proxNome())}" aria-label="Número do ponto"></label>
@@ -3177,14 +3139,15 @@ const AJUDA={
  antena:["Antena","Informa a altura da antena, para o app calcular a cota do chão.",["Escolha como mediu: vertical, inclinada ou centro de fase.","Digite a altura medida.","Confira a <b>altura vertical usada</b>."],"Bastão em 2,00 m: escolha Vertical e digite 2,000.","É o erro mais comum em campo. Confira sempre que mudar a altura do bastão."],
  mock:["Localização simulada","Faz outros apps do celular usarem a posição do receptor.",["Ative as Opções do desenvolvedor do Android.","Em <b>Selecionar app de local fictício</b>, escolha o WA Survey.","Volte aqui e toque em <b>Ligar</b>."],"Abra o Google Maps ou o Avenza com a precisão do receptor.","Desligue no fim do serviço, senão o GPS do celular continua ocupado."],
  painel:["Painel RTK","Resumo da situação do receptor, para saber se já pode medir.",["Veja o tipo da solução no círculo.","Confira os satélites, o PDOP e as precisões H e V.","Estando fixo, toque em <b>Coletar ponto</b>."],"Verde é fixo e pode medir. Amarelo é flutuante: espere.",""],
- coleta:["Coletar pontos","Grava a posição do bastão como um ponto do projeto.",["Confira o número, a descrição e a <b>altura do bastão</b>.","Apoie o bastão no ponto e deixe a bolha no centro.","Espere o FIX e toque em <b>Coletar</b>. Fique parado até o aviso."],"Muitos pontos seguidos? Use o modo Tempo ou Distância e o app coleta sozinho enquanto você anda.","Com “Somente FIX” ligado, o app não deixa gravar ponto ruim."],
- mapa:["Mapa","Mostra onde você está, os pontos e as linhas do projeto.",["Arraste com um dedo e aproxime com dois.","Toque em um ponto para ver, editar ou locar.","Use os botões da esquerda para trocar o fundo, centralizar e medir.","O botão <b>Coletar ponto</b>, embaixo do mapa, coleta ali mesmo."],"Para medir rápido, toque na régua e depois em dois lugares do mapa.","A imagem de satélite pode estar deslocada alguns metros. Confie na coordenada, não na foto."],
+ sat:["Satélites","Mostra onde estão os satélites no céu e a força do sinal de cada um.",["Veja o desenho do céu: o centro é o alto e a borda é o horizonte.","Nas barras, compare o sinal de cada satélite.","Se um lado do céu estiver sem satélites, veja se há árvore ou parede daquele lado."],"Demorou para fixar debaixo de árvore? As barras vão estar baixas. Procure um lugar mais aberto.","Alguns receptores não mandam essa informação para o app."],
+ coleta:["Coletar pontos","Grava a posição do bastão como um ponto do projeto.",["Confira o número do ponto e a <b>altura do bastão</b>.","Escreva o <b>código</b>. O app lembra a descrição que você escreveu para ele.","Apoie o bastão no ponto e deixe a bolha no centro.","Espere o FIX e toque no <b>botão grande</b>. Fique parado até o aviso.","Para mudar o tipo de coleta, toque em <b>Mais opções de coleta</b> e escolha: rápido, observado, por tempo ou por distância. O app volta para esta tela e o botão grande passa a coletar desse jeito."],"Muitos pontos seguidos? Escolha Por tempo ou Por distância e o app coleta sozinho enquanto você anda.","Com “Somente FIX” ligado, o app não deixa gravar ponto ruim. Essa opção fica no fim da lista de Mais opções."],
+ mapa:["Mapa","Mostra onde você está, os pontos e as linhas do projeto.",["Arraste com um dedo e aproxime com dois.","Toque em um ponto para ver, editar ou locar.","Use os botões da esquerda para trocar o fundo, centralizar e medir.","O botão redondo coleta um ponto ali mesmo."],"Para medir rápido, toque na régua e depois em dois lugares do mapa.","A imagem de satélite pode estar deslocada alguns metros. Confie na coordenada, não na foto."],
  locacao:["Locar ponto","Leva você até um ponto do projeto para marcar no chão.",["Escolha o ponto na lista, no mapa, ou digite a coordenada.","Caminhe seguindo a seta. O som acelera quando você chega perto.","Quando aparecer <b>PONTO ACHADO</b>, bata o piquete.","Toque em <b>Estaquear</b> para gravar onde ele ficou."],"Marcar os cantos de um galpão: importe o DXF e loque canto por canto com o botão Próximo.","O app só diz PONTO ACHADO com o receptor fixo e dentro da tolerância."],
  licenca:["Licença","Mostra se o app está liberado e como ativar.",["Veja quantos dias faltam.","Escolha o plano e pague pelo Pix, com o QR Code ou o copia e cola.","Envie o comprovante pelo WhatsApp e digite a chave que receber."],"","A chave vale só para este aparelho."],
  config:["Configurações","Ajusta o jeito do app: cores, tamanho da letra, sons, casas decimais e backup.",["Role a tela até a parte que quer mudar.","A mudança já fica guardada.","Toque em <b>Fazer backup das obras</b> de vez em quando."],"No sol forte, em <b>Tela</b>, escolha as cores Claro e a letra Maior.",""]
 };
 function ajudaChave(){if(S.tela==="calc")return S.ferr||null;if(S.tela==="receptor")return S.sub==="baserover"?(S.modo==="base"?"base":"rover"):S.sub;return S.tela}
-function ajudaBotao(){const k=ajudaChave();return AJUDA[k]?`<button class="comousar" data-ajuda="${k}"><span aria-hidden="true">?</span>Como usar</button>`:""}
+function ajudaBotao(){if(S.tela==="coleta"&&!S.est.gravando)return "";const k=ajudaChave();return AJUDA[k]?`<button class="comousar" data-ajuda="${k}"><span aria-hidden="true">?</span>Como usar</button>`:""}
 function ajudaMostrar(k){const a=AJUDA[k],d=$("ajuda");R.ajuda=a?k:null;d.hidden=!a;if(!a){d.innerHTML="";return}
   d.innerHTML=`<div class="ajcx" role="dialog" aria-modal="true" aria-label="Como usar: ${esc(a[0])}"><div class="split"><span class="ttl" style="white-space:normal">${a[0]}</span><button data-act="ajudaFechar" aria-label="Fechar" style="min-height:40px;width:40px;padding:0;flex:none">✕</button></div>
     <p>${a[1]}</p><b class="ajt">Passo a passo</b><ol>${a[2].map(x=>`<li>${x}</li>`).join("")}</ol>
@@ -3203,13 +3166,13 @@ function render(full=true){
   if(!full&&S.tela==="mapa"&&S.locPick&&!S.loc) return;
   if(!full&&R.gesto) return;
   if(!full&&S.tela==="calc"&&!["medir","locLinha"].includes(S.ferr)&&!(S.ferr==="decliv"&&S.dcModo==="livre"))return;
-  if(!full&&!["home","info","painel","coleta","mapa","locacao","calc"].includes(S.tela)&&!(S.tela==="receptor"&&(["nmea","conexao","baserover","estatico","ajuste","console","drone"].includes(S.sub)||(S.sub==="correcao"&&!R.mounts.length)))) return;
+  if(!full&&!["home","sat","info","painel","coleta","mapa","locacao","calc"].includes(S.tela)&&!(S.tela==="receptor"&&(["nmea","conexao","baserover","estatico","ajuste","console","drone"].includes(S.sub)||(S.sub==="correcao"&&!R.mounts.length)))) return;
   const v=$("view");
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
   const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
   if(S.tela!=="croqui"&&R.cr){crJa();R.cr=null}
-  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
-  if(S.tela==="croqui")crMontar();
+  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,sat:vSat,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  if(S.tela==="croqui")crMontar();if(S.tela==="coleta"||S.tela==="sat")pnAjusta();if(S.tela==="coleta")levAjusta();
   if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
   // escolha guardada que não existe mais na lista (ex.: ponto apagado): a tela mostrava outro ponto e o cálculo usava o antigo → alinha com o que aparece
@@ -3953,7 +3916,7 @@ function ferrCorpo(){
 function salvarPontoUnico(){
   const p=proj();if(!p)return;let nome=String(proxNome()).trim();while(p.pontos.some(x=>x.nome===nome))nome=incNome(nome);
   const alt=alturaVertical();
-  p.pontos.push({nome,cod:(S.codigo||"").trim(),lat:G.lat,lon:G.lon,E:G.E,N:G.N,h:G.h-alt-ondCota(G.lat,G.lon,R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:p.rn.nome,rnOff:rnOff()}:{}),h_rms:G.hrms,v_rms:G.vrms||G.hrms*1.7,
+  p.pontos.push({nome,cod:(S.codigo||"").trim(),...(dscAtual()?{dsc:dscAtual()}:{}),lat:G.lat,lon:G.lon,E:G.E,N:G.N,h:G.h-alt-ondCota(G.lat,G.lon,R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:p.rn.nome,rnOff:rnOff()}:{}),h_rms:G.hrms,v_rms:G.vrms||G.hrms*1.7,
     pdop:G.pdop||0,hdop:G.hdop||0,vdop:G.vdop||0,sats:G.sats||0,idade:G.idade||0,epocas:1,sep:R.sep||0,hElip:G.h-alt,altTipo:S.altTipo||"vertical",receptor:nomeRx(),
     st:solSt(),alt,quando:new Date().toISOString(),auto:R.auto?.modo});
   proj().pNum=incNome(nome);
@@ -3971,7 +3934,7 @@ setInterval(()=>{
 },200);
 // obsSeg: ponto observado (segundos definidos). Tocar de novo em Coletar salva na hora com as épocas já medidas.
 function coletar(obsSeg){
-  const nome=String(proxNome()).trim(), cod=(S.codigo||"").trim(), alt=alturaVertical(), n=Math.max(1,obsSeg||parseInt(S.epocas)||5);
+  const nome=String(proxNome()).trim(), cod=(S.codigo||"").trim(), dsc=dscAtual(), alt=alturaVertical(), n=Math.max(1,obsSeg||parseInt(S.epocas)||5);
   if(!nome){toast("Informe o número do ponto");return}
   if((proj()?.pontos||[]).some(p=>p.nome===nome)){bip("erro");toast(`O ponto ${nome} já existe no projeto. Escolha outro número.`);return}
   S.coletando=n;S.coletaTotal=n;S.coletaObs=!!obsSeg;const amostras=[];render();
@@ -3983,7 +3946,7 @@ function coletar(obsSeg){
       const E0=m("E"),N0=m("N"),disp=Math.sqrt(amostras.reduce((a,x)=>a+(x.E-E0)**2+(x.N-N0)**2,0)/amostras.length);
       const st=S.fonte==="celular"?"CEL":["FIX","RTX"].find(k=>amostras.every(x=>x.st===k))||(amostras.some(x=>x.st==="AUT")?"AUT":"FLOAT");
       if(hr>tol&&S.fonte!=="celular"){bip("erro");toast(`Ponto rejeitado: precisão ${br(hr)} m acima da tolerância`);render();return}
-      proj().pontos.push({nome,cod,lat:m("lat"),lon:m("lon"),E:E0,N:N0,h:m("h")-alt-ondCota(m("lat"),m("lon"),R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:proj().rn.nome,rnOff:rnOff()}:{}),h_rms:hr,v_rms:Math.max(...amostras.map(x=>x.vr)),pdop:+m("pd").toFixed(2),hdop:+m("hd").toFixed(2),vdop:+m("vd").toFixed(2),sats:Math.round(m("sv")),idade:+m("id").toFixed(1),epocas:amostras.length,
+      proj().pontos.push({nome,cod,...(dsc?{dsc}:{}),lat:m("lat"),lon:m("lon"),E:E0,N:N0,h:m("h")-alt-ondCota(m("lat"),m("lon"),R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:proj().rn.nome,rnOff:rnOff()}:{}),h_rms:hr,v_rms:Math.max(...amostras.map(x=>x.vr)),pdop:+m("pd").toFixed(2),hdop:+m("hd").toFixed(2),vdop:+m("vd").toFixed(2),sats:Math.round(m("sv")),idade:+m("id").toFixed(1),epocas:amostras.length,
         disp:+disp.toFixed(4),obs:obsSeg?amostras.length:undefined,sep:R.sep||0,hElip:m("h")-alt,altTipo:S.altTipo||"vertical",receptor:nomeRx(),st,alt,quando:new Date().toISOString()});
       proj().pNum=incNome(nome);salvar();render();bip("ok");toast(`${nome} salvo · ${amostras.length} épocas · ${br(hr)} m`);falar("Ponto coletado")};
   const iv=setInterval(()=>{amostra();S.coletando--;if(S.coletando<=0)fim();else render()},1000);
@@ -4007,8 +3970,8 @@ const CAMPOS={nome:"Nome / número",N:"N (Norte)",E:"E (Leste)",Z:"Cota (Z)",cod
   hel:"Altitude elipsoidal (m)",hn:"Altitude normal-ortométrica (hgeoHNOR2020)",nhnor:"Ondulação hgeoHNOR2020 (m)",cotaTipo:"Tipo de cota",horto:"Altitude ortométrica (geoide do receptor)",ondul:"Ondulação geoidal N (m)",hgnss:"Altitude GNSS na antena",
   prec:"Sigma H (m)",sigv:"Sigma V (m)",pdop:"PDOP",hdop:"HDOP",vdop:"VDOP",sats:"Satélites",idade:"Idade da correção (s)",epocas:"Épocas",disp:"Dispersão das épocas (m)",
   st:"Solução (FIX/FLOAT)",ant:"Altura da antena (m)",antTipo:"Tipo de medida da antena",X:"X geocêntrico (m)",Y:"Y geocêntrico (m)",Zg:"Z geocêntrico (m)",
-  kesc:"Fator de escala (k)",conv:"Convergência meridiana",zona:"Fuso UTM",datum:"Datum",receptor:"Receptor",data:"Data",hora:"Hora",rn:"RN usada",estaq:"Estaqueado de / erro"};
-const CAB_CAMPO={nome:"Nome",N:"N",E:"E",Z:"Cota",cod:"Descricao",lat:"Latitude",lon:"Longitude",latd:"LatDec",lond:"LonDec",hel:"AltElips",hn:"AltHNOR2020",nhnor:"N_HNOR2020",cotaTipo:"TipoCota",horto:"AltOrto",ondul:"OndulN",hgnss:"AltGNSS",
+  kesc:"Fator de escala (k)",conv:"Convergência meridiana",zona:"Fuso UTM",datum:"Datum",receptor:"Receptor",data:"Data",hora:"Hora",rn:"RN usada",estaq:"Estaqueado de / erro",dsc:"Descrição do código"};
+const CAB_CAMPO={nome:"Nome",N:"N",E:"E",Z:"Cota",cod:"Descricao",dsc:"DescCodigo",lat:"Latitude",lon:"Longitude",latd:"LatDec",lond:"LonDec",hel:"AltElips",hn:"AltHNOR2020",nhnor:"N_HNOR2020",cotaTipo:"TipoCota",horto:"AltOrto",ondul:"OndulN",hgnss:"AltGNSS",
   prec:"SigmaH",sigv:"SigmaV",pdop:"PDOP",hdop:"HDOP",vdop:"VDOP",sats:"Sats",idade:"IdadeCorr",epocas:"Epocas",disp:"Dispersao",st:"Solucao",ant:"AltAntena",antTipo:"MedidaAntena",X:"X",Y:"Y",Zg:"Z_geoc",
   kesc:"FatorEscala",conv:"Convergencia",zona:"Fuso",datum:"Datum",receptor:"Receptor",data:"Data",hora:"Hora",rn:"RN",estaq:"Estaqueamento"};
 const PRESETS={PNEZD:["nome","N","E","Z","cod"],PENZD:["nome","E","N","Z","cod"],NEZD:["N","E","Z","cod"],ENZD:["E","N","Z","cod"],NEZ:["N","E","Z"],ENZ:["E","N","Z"],
@@ -4038,7 +4001,7 @@ function nfx(v,d,decSep){if(v==null||isNaN(v))return "";const s=(+v).toFixed(d);
 function valCampo(x,k,e){
   const d=+e.dec||3,ds=e.decSep,hel=x.hElip!=null?x.hElip:(x.h-(x.rnOff||0)),sep=x.sep||0;
   switch(k){
-    case "nome":return x.nome||"";case "cod":return x.cod||"";case "N":return nfx(x.N,d,ds);case "E":return nfx(x.E,d,ds);case "Z":return nfx(x.h,d,ds);
+    case "nome":return x.nome||"";case "cod":return x.cod||"";case "dsc":return x.dsc||"";case "N":return nfx(x.N,d,ds);case "E":return nfx(x.E,d,ds);case "Z":return nfx(x.h,d,ds);
     case "lat":return gmsTxt(x.lat,"N","S",ds);case "lon":return gmsTxt(x.lon,"E","W",ds);
     case "latd":return nfx(x.lat,9,ds);case "lond":return nfx(x.lon,9,ds);
     case "hel":return nfx(hel,d,ds);case "hn":{const n=ondHnor(x.lat,x.lon);return n==null?"":nfx(hel-n,d,ds)}case "nhnor":{const n=ondHnor(x.lat,x.lon);return n==null?"":nfx(n,3,ds)}
@@ -4173,7 +4136,7 @@ function gerarPDF(P,p,e){
   const esp=s=>String(s??"").replace(/[\\()]/g,c=>"\\"+c).replace(/[^\x20-\x7e]/g,c=>{const k=c.charCodeAt(0);return k<256?"\\"+k.toString(8).padStart(3,"0"):"?"});
   const T=(x,y,s,txt,b)=>`BT /${b?"F2":"F1"} ${s} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${esp(txt)}) Tj ET\n`;
   const larg=(t,s)=>String(t).length*s*0.58;
-  const CABP={nome:"Ponto",N:"N (m)",E:"E (m)",Z:"Cota (m)",cod:"Descrição",lat:"Latitude",lon:"Longitude",hgnss:"Alt. GNSS",prec:"Prec. H",st:"Status",ant:"Antena",data:"Data",hora:"Hora",rn:"RN"};
+  const CABP={nome:"Ponto",N:"N (m)",E:"E (m)",Z:"Cota (m)",cod:"Descrição",dsc:"Desc. do código",lat:"Latitude",lon:"Longitude",hgnss:"Alt. GNSS",prec:"Prec. H",st:"Status",ant:"Antena",data:"Data",hora:"Hora",rn:"RN"};
   // página 1: cabeçalho + croqui
   let c="";
   c+=T(M,H-M-14,16,p.nome,true);
@@ -4442,6 +4405,87 @@ function confirmarImport(){
   salvar();R.impPrev=null;S.impTxt="";render();toast(`${n} pontos importados${sub?` · ${sub} substituídos`:""}${ig?` · ${ig} repetidos ignorados`:""}`);
 }
 
+// ================= Tela Coletar pontos: painel, mapa e botão grande =================
+const dscAtual=()=>((S.codDesc||{})[(S.codigo||"").trim()]||"").trim(); // cada código lembra a própria descrição
+function painelSol(){const c=S.conectado,cor=c?solCor():"var(--muted)",cel=S.fonte==="celular",v=Object.values(G.const||{}).reduce((x,y)=>x+(+y||0),0),geo=!planar(sis());
+  return `<div class="pn"><button data-go="painel" aria-label="Solução: abrir o Painel RTK"><s>Solução</s><b style="color:${cor}">${!c?"—":cel?"CELULAR":G.rtx&&rtxOk()?"RTX fixo":solTxt()}<i style="background:${cor}"></i></b></button>
+    <button data-go="sat" aria-label="Satélites: abrir detalhes"><s>Satélites ›</s><b>${c?G.sats||0:"—"}${c&&!cel&&v>=(G.sats||0)&&v?`<small>/${v}</small>`:""}</b></button>
+    <button data-go="infopos" aria-label="Precisão: abrir detalhes"><s>Precisão</s><p>H ${c?br(G.hrms)+" m":"—"}<br>V ${c?br(G.vrms)+" m":"—"}</p></button></div>
+  <div class="pn"><div><s>${geo?"Latitude":"Norte"}</s><p>${!c?"—":geo?gms(G.lat,"N","S"):br(G.N,dc())}</p></div><div><s>${geo?"Longitude":"Este"}</s><p>${!c?"—":geo?gms(G.lon,"E","W"):br(G.E,dc())}</p></div><div><s>${rnAtiva()?"Cota RN":"Cota"}</s><p>${c?br(cotaTerreno(),dc()):"—"}</p></div></div>`}
+const COL_TIPO={ponto:["Ponto rápido","Toque uma vez e o ponto é gravado."],obs:["Ponto observado","Fica parado medindo pelo tempo escolhido e grava a média."],tempo:["Por tempo","Grava pontos sozinho, a cada tantos segundos."],dist:["Por distância","Grava pontos sozinho, a cada tantos metros andados."]};
+const colModo=()=>COL_TIPO[S.colModo]?S.colModo:"ponto",nBr=x=>String(x).trim().replace(".",",");
+function colResumo(){const m=colModo();return m==="obs"?tempoTxt(obsSegundos()):m==="tempo"?`a cada ${nBr(S.colInt||"1")} s`:m==="dist"?`a cada ${nBr(S.colDist||"1")} m`:""}
+function vColeta(){
+  const p=proj();if(!p)return `<div class="card"><h3>Nenhum projeto aberto</h3><button class="pri" data-go="projetos">Abrir ou criar projeto</button></div>`;
+  const ALVO=`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>`,pode=podeColetar(),m=colModo(),auto=m==="tempo"||m==="dist";
+  const bot=R.auto?`<button class="pri big levb" style="background:var(--bad);border-color:var(--bad)" data-act="autoParar"><span>PARAR COLETA<small>${R.auto.n} coletados${R.auto.pulos?` · ${R.auto.pulos} pulados`:""}</small></span></button>`:S.coletando?botaoColetar("ponto",pode)
+    :!S.conectado?`<button class="pri big levb" disabled>${ALVO}COLETAR PONTO</button>`
+    :!pode&&!auto?`<button class="pri big levb" disabled>${G.rtx?"Esperando o RTX fixar…":"Esperando o FIX…"}</button>`
+    :`<button class="pri big levb" data-act="${m==="obs"?"coletarObs":auto?"autoIniciar":"coletar"}">${ALVO}<span>${auto?"INICIAR COLETA":m==="obs"?"OBSERVAR PONTO":"COLETAR PONTO"}${m==="ponto"?"":`<small>${esc(colResumo())}</small>`}</span></button>`;
+  const cods=[...new Set([...(S.codigos||[]),...descRecentes()])],inc=S.altTipo==="inclinada"?" inclin.":S.altTipo==="fase"?" fase":"";
+  return `${painelSol()}${vMapa("lev")}${bot}
+  <div class="levf"><label>Ponto<input class="m" data-bind="pNum" value="${esc(proxNome())}"></label><label>Bastão${inc} (m)<input class="m" inputmode="decimal" data-bind="altura" value="${esc(S.altura)}"></label><button data-col="abrir" ${R.auto||S.coletando?"disabled":""}>Mais opções<br>de coleta</button></div>
+  <div class="levf dois"><label>Código<input data-lev="cod" value="${esc(S.codigo||"")}" list="codLista" placeholder="Ex.: MF"></label><label>Descrição<input data-lev="dsc" value="${esc(dscAtual())}" placeholder="Ex.: meio-fio"></label></div>
+  <datalist id="codLista">${cods.map(c=>`<option value="${esc(c)}">${esc((S.codDesc||{})[c]||"")}</option>`).join("")}</datalist>`;
+}
+// lista "Mais opções": fica por cima da tela; escolher um tipo fecha a lista e volta para a mesma tela
+function colLista(abre){
+  const d=$("colOpc");R.colOpc=!!abre;d.hidden=!abre;if(!abre){d.innerHTML="";return}
+  const m=colModo(),ch=(k,v,u,t,on)=>`<button data-col="${k}" data-v="${v}" ${u?`data-u="${u}"`:""} aria-pressed="${on}">${t}</button>`;
+  const val={ponto:"",
+    obs:[["2","s"],["3","s"],["5","s"],["10","s"],["30","s"],["1","min"],["2","min"],["5","min"]].map(([v,u])=>ch("obs",v,u,v+" "+u,String(S.obsVal||"3")===v&&(S.obsUn||"s")===u)).join("")+`<label>Outro (s)<input class="m" inputmode="decimal" data-colval="obs" value="${obsSegundos()}"></label>`,
+    tempo:["1","2","3","5","10"].map(v=>ch("tempo",v,"",v+" s",String(S.colInt||"1")===v)).join("")+`<label>Outro (s)<input class="m" inputmode="decimal" data-colval="tempo" value="${esc(S.colInt||"1")}"></label>`,
+    dist:["0.5","1","2","5","10"].map(v=>ch("dist",v,"",nBr(v)+" m",String(S.colDist||"1")===v)).join("")+`<label>Outro (m)<input class="m" inputmode="decimal" data-colval="dist" value="${esc(S.colDist||"1")}"></label>`};
+  d.innerHTML=`<div class="ajcx" role="dialog" aria-modal="true" aria-label="Tipo de coleta"><div class="split"><span class="ttl">Tipo de coleta</span><button data-col="fechar" aria-label="Fechar" style="min-height:40px;width:40px;padding:0;flex:none">✕</button></div>
+    ${Object.entries(COL_TIPO).map(([k,[n,t]])=>`<section class="colT${m===k?" on":""}"><button class="colN" data-col="${k}" aria-pressed="${m===k}"><i></i><span><b>${n}</b><small>${t}</small></span></button>${val[k]?`<div class="colV">${val[k]}</div>`:""}</section>`).join("")}
+    <b class="ajt">Critérios de aceite</b>
+    <div class="grid3"><label class="ck small"><input type="checkbox" id="soFix" ${S.soFix?"checked":""}> Somente FIX</label><label class="f">Tolerância H (m)<input class="m" inputmode="decimal" value="${esc(S.tolH)}" data-bind="tolH"></label><label class="f">Épocas (s)<input class="m" inputmode="numeric" value="${esc(S.epocas)}" data-bind="epocas"></label></div>
+    <button data-col="lista">Lista de pontos (${(proj()?.pontos||[]).filter(x=>!["PROJ","CALC"].includes(x.st)).length})</button></div>`;d.querySelector(".ajcx").scrollTop=0}
+function colValor(k,v){const n=num(v);if(!(n>0)){toast(k==="dist"?"Informe a distância em metros":"Informe o tempo em segundos");return false}
+  if(k==="obs"){S.obsVal=String(v).trim();S.obsUn="s"}else S[k==="tempo"?"colInt":"colDist"]=String(v).trim();S.colModo=k;return true}
+document.addEventListener("click",e=>{if(e.target.id==="colOpc"){colLista(false);return}const b=e.target.closest?.("[data-col]");if(!b||b.disabled)return;const k=b.dataset.col;
+  if(k==="abrir"){colLista(true);return}if(k==="fechar"){colLista(false);render();return}if(k==="lista"){colLista(false);go("pontos");return}
+  if(!COL_TIPO[k]||R.auto||S.coletando)return;
+  if(b.dataset.v){colValor(k,b.dataset.v);if(b.dataset.u)S.obsUn=b.dataset.u}
+  S.colModo=k;salvar();colLista(false);render()});
+// "Outro": ao confirmar o número, já escolhe o tipo e volta
+document.addEventListener("change",e=>{const k=e.target.dataset?.colval;if(k&&colValor(k,e.target.value)){salvar();colLista(false);render()}});
+// o mapa ocupa o espaço que sobra entre o painel e os campos
+function pnAjusta(){document.querySelectorAll(".pn p,.pn b").forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>9){f-=.5;e.style.fontSize=f+"px"}})} // nenhum número pode sair cortado
+function levAjusta(){const v=$("view"),u=v.querySelector(".levf.dois"),nav=document.querySelector("nav.bottom"),m=$("mapBox");if(!u||!m||!nav)return;
+  const z=parseFloat(document.querySelector(".app").style.zoom)||1,sobra=(nav.getBoundingClientRect().top-u.getBoundingClientRect().bottom)/z-12,passa=(document.documentElement.scrollHeight-innerHeight)/z;
+  const alt=Math.max(170,Math.min(900,Math.round((R.levH||320)+(passa>2?-passa+Math.max(0,sobra):sobra))));
+  if(Math.abs(alt-(R.levH||320))>5&&!R.levAj){R.levAj=true;R.levH=alt;render();R.levAj=false}}
+window.addEventListener("resize",()=>{if(S.tela==="coleta"&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))render()});
+document.addEventListener("input",e=>{const k=e.target.dataset?.lev;if(!k)return;
+  if(k==="cod"){S.codigo=e.target.value;const d=document.querySelector("[data-lev=dsc]");if(d)d.value=dscAtual()}
+  else{S.codDesc=S.codDesc||{};const c=(S.codigo||"").trim();if(e.target.value.trim())S.codDesc[c]=e.target.value;else delete S.codDesc[c]}});
+document.addEventListener("change",e=>{if(e.target.dataset?.lev)salvar()});
+
+// ================= Satélites: posição no céu e sinal (mensagem GSV do receptor) =================
+const SV_COR={GPS:"#35C776",GLONASS:"#5B9CFF",Galileo:"#F0B90B",BeiDou:"#C08BFF",QZSS:"#FF8A5B",SBAS:"#9AA7B8"},SV_L={GPS:"G",GLONASS:"R",Galileo:"E",BeiDou:"C",QZSS:"J",SBAS:"S"};
+function svLer(tal,f){let s=TALKER[tal];if(!s)return;R.sv=R.sv||{};const agora=Date.now();
+  for(let i=4;i+2<f.length;i+=4){let n=parseInt(f[i]);if(!n)continue;const el=f[i+1]===""?null:+f[i+1],az=f[i+2]===""?null:+f[i+2],snr=+f[i+3]||0;let q=s;
+    if(s==="GPS"&&n>=193){q="QZSS";n-=192}else if(s==="GPS"&&n>32){q="SBAS";n+=n<100?87:0}
+    else if(s==="GLONASS"&&n>64)n-=64;else if(s==="Galileo"&&n>300)n-=300;else if(s==="QZSS"&&n>192)n-=192;
+    else if(s==="BeiDou")n=n>400?n-400:n>200?n-200:n>140?n-140:n>100?n-100:n;
+    const k=SV_L[q]+String(n).padStart(2,"0"),a=R.sv[k],mesmo=a&&agora-a.t<1500; // vários sinais do mesmo satélite: vale o mais forte
+    R.sv[k]={s:q,el:el??(mesmo?a.el:null),az:az??(mesmo?a.az:null),snr:mesmo?Math.max(a.snr,snr):snr,t:mesmo?a.t:agora}}}
+function svLista(){const t=Date.now()-20000;return Object.entries(R.sv||{}).filter(([,x])=>x.t>t).map(([k,x])=>({k,...x})).sort((a,b)=>Object.keys(SV_COR).indexOf(a.s)-Object.keys(SV_COR).indexOf(b.s)||a.k.localeCompare(b.k))}
+function vSat(){
+  const L=S.conectado?svLista():[],com=L.filter(x=>x.snr>0),med=com.length?com.reduce((a,x)=>a+x.snr,0)/com.length:null,sist=Object.keys(SV_COR).filter(s=>L.some(x=>x.s===s));
+  const topo=`<span class="ttl">Satélites</span><div class="pn"><div><s>Usados</s><b>${S.conectado?G.sats||0:"—"}${L.length>=(G.sats||0)&&L.length?`<small>/${L.length}</small>`:""}</b></div><div><s>PDOP</s><b>${S.conectado&&G.pdop?br(G.pdop,1):"—"}</b></div><div><s>Sinal médio</s><b>${med?Math.round(med):"—"}<small> dB-Hz</small></b></div></div>`;
+  if(!S.conectado)return topo+`<section class="card"><span class="muted small">Conecte o receptor para ver os satélites.</span><button class="pri" data-tile="conexao">Conectar</button></section>`;
+  if(!L.length)return topo+`<section class="card"><b>Sem detalhe dos satélites</b><span class="muted small">${S.fonte==="celular"?"O GPS do celular não informa a posição e o sinal de cada satélite.":marcaRx()==="trimble"?"A conexão com o receptor Trimble traz só a quantidade de satélites, sem a posição e o sinal de cada um.":"O receptor ainda não mandou essa informação. Ela costuma chegar em poucos segundos. No modo simples, ou com um receptor só de leitura, pode não vir."}</span></section>`;
+  const ceu=L.filter(x=>x.el!=null&&x.az!=null&&x.el>=0).map(x=>{const r=130*(90-Math.min(90,x.el))/90,a=x.az*Math.PI/180;return `<g transform="translate(${(150+r*Math.sin(a)).toFixed(1)} ${(150-r*Math.cos(a)).toFixed(1)})"><circle r="12.5" fill="${x.snr?SV_COR[x.s]:"var(--panel)"}" stroke="${SV_COR[x.s]}" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="${x.snr?"#08121F":"var(--fg)"}">${x.k}</text></g>`}).join("");
+  const eixo=[0,30,60].map(e=>`<circle cx="150" cy="150" r="${130*(90-e)/90}"/>`).join("");
+  return `${topo}<section class="card"><svg viewBox="0 0 300 300" style="width:100%;max-width:380px;align-self:center" role="img" aria-label="Posição dos satélites no céu"><g fill="none" stroke="var(--line)" stroke-width="1.4">${eixo}<path d="M150 20V280M20 150H280"/></g>
+      ${[["N",150,14],["S",150,296],["L",292,154],["O",8,154]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${t}</text>`).join("")}${ceu}</svg>
+      <span class="muted small">O centro é o céu em cima de você e a borda é o horizonte. Bolinha vazia: satélite sem sinal.</span></section>
+  <section class="card"><h3>Sinal de cada satélite</h3><div class="svb" data-rolx>${L.map(x=>`<div><span>${x.snr||"–"}</span><i style="height:${Math.round(Math.min(55,x.snr)*2)}px;background:${SV_COR[x.s]}"></i><b>${x.k}</b></div>`).join("")}</div>
+    <div class="svl">${sist.map(s=>`<span><i style="background:${SV_COR[s]}"></i>${s} ${L.filter(x=>x.s===s).length}</span>`).join("")}</div><span class="muted small">Acima de 40 o sinal é bom. Muitos abaixo de 30: procure um lugar mais aberto.</span></section>`;
+}
+
 // ================= Croqui: folha à mão livre, com ou sem os pontos levantados =================
 // A folha mede 1000 × 1414 (A4 em pé). Com pontos, cr.ref={E,N,m} diz a coordenada do canto de cima à esquerda e quantos metros vale 1 unidade.
 const CR_W=1000,CR_H=1414,CR_CORES=[["#101820","Preto"],["#1457D9","Azul"],["#D3261B","Vermelho"],["#0B8A3C","Verde"],["#B56A00","Marrom"]],CR_ESP=[3,6,11];
@@ -4689,6 +4733,7 @@ const NP=NATIVO?window.Capacitor.Plugins:{};
 function voltarApp(hw){
   // 1) fecha o que estiver aberto por cima, um nível de cada vez
   if(R.ajuda){ajudaMostrar(null);return}
+  if(R.colOpc){colLista(false);return}
   if(R.dig){R.dig=null;render();return}
   if(S.passos){S.passos=null;render();return}
   if(S.tela==="croqui"&&R.cr){crSair();return}
@@ -4701,13 +4746,15 @@ function voltarApp(hw){
   if(S.loc){S.loc=null;chegouAviso=false;render();toast("Locação encerrada");return}
   if(S.ferr){S.ferr=null;render();return}
   // 2) de uma sub-tela/aba volta para o início
+  if(S.tela==="sat"){S.tela="coleta";render();return}
+  if(!R.saiuInicio&&S.tela==="receptor"&&S.sub==="conexao")S.aba="levantamento"; // voltar da tela de abertura cai em Levantamento, como antes
   if(S.tela!=="home"||S.sub){S.tela="home";S.sub=null;render();return}
   // 3) já no início: encolhe o app (não fecha, para não perder a conexão/gravação)
   if(hw&&NATIVO&&NP.App&&NP.App.minimizeApp)NP.App.minimizeApp();
 }
 const R={cons:[],enviados:0,erroEnvio:"",versao:"",bateria:null,btDevs:[],buf:"",ultimo:0,ultGGA:"",ggaEnv:0,temGST:false,ntripBytes:0,ntripSt:"",ntripMsg:"",srvIps:[],clientes:[],geoId:null,mounts:[]};
 if(!NATIVO&&S.conexao==="celular")S.conexao="wifi";
-if(["ble","demo"].includes(S.conexao))S.conexao="bt"; // opções que saíram da tela de conexão
+S.conexao="bt"; // o app abre sempre na conexão Bluetooth; o Wi-Fi fica a um toque, com o IP guardado
 
 function vib(ms,forcar){
   if(!S.cfg.vibrar&&!forcar)return;
@@ -4944,7 +4991,7 @@ function nmea(l){
   if((t==="RMC"||t==="GNS")&&Date.now()-(R.ggaT||0)>2500){const m=t==="RMC"?(f[12]||""):(f[6]||"");const q=m.includes("R")?4:m.includes("F")?5:/[ADP]/.test(m)?1:null;if(q!=null){G.fix=q;R.solT=Date.now()}}
   if(t==="VTG"){const cr=+f[1],kmh=+f[7];if(!isNaN(kmh))G.vel=kmh/3.6;if(!isNaN(cr)&&f[1]!==""&&G.vel>0.2)G.course=cr}
   if(t==="GSA"){const p=+f[15],hd=+f[16],vd=parseFloat(f[17]);if(!isNaN(p)&&p>0){G.pdop=p;R.temGSA=true}if(hd>0)G.hdop=hd;if(vd>0){G.vdop=vd;R.temVDOP=true}}
-  if(t==="GSV"&&TALKER[tal]){G.const[TALKER[tal]]=+f[3]||0}
+  if(t==="GSV"&&TALKER[tal]){G.const[TALKER[tal]]=+f[3]||0;svLer(tal,f)}
 }
 
 // ---------- conexão ----------
@@ -4956,7 +5003,7 @@ async function conectarReal(silencioso){
   if(S.conexao==="bt"&&!S.btAddr){toast("Toque em Buscar aparelhos pareados e escolha o receptor");return}
   S.conectando=true;render();
   try{
-    R.buf="";R.bbuf="";R.ultGGA="";R.serie="";R.bateria=null;R.versao="";R.temGST=false;R.temGSA=false;R.ggaT=0;R.solT=0;G.rtx=false;G.nmea=[];G.const={GPS:0,GLONASS:0,Galileo:0,BeiDou:0};
+    R.sv={};R.buf="";R.bbuf="";R.ultGGA="";R.serie="";R.bateria=null;R.versao="";R.temGST=false;R.temGSA=false;R.ggaT=0;R.solT=0;G.rtx=false;G.nmea=[];G.const={GPS:0,GLONASS:0,Galileo:0,BeiDou:0};
     if(S.conexao==="bt"){S.btCanais=S.btCanais||{};const ch=R.canalTeste??(S.btCanais[S.btAddr]||0);R.canalAtual=ch;await NP.GnssTcp.btConnect({address:S.btAddr,channel:ch})}
     else await NP.GnssTcp.connect({host:S.ip.trim(),port:parseInt(S.porta)||9902,wifi:S.conexao==="wifi"});
     S.conectando=false;S.conectado=true;S.fonte="tcp";S.desde=Date.now();R.ultimo=Date.now();R.reconRx=0;render();
@@ -5175,7 +5222,7 @@ async function verificarAtualizacao(manual){
     if(pu&&pu[1]!==S.painelUrl){S.painelUrl=pu[1];S.pingT=0;salvar();painelPing(true)}
     R.atualiz={versao:nova,url:ap&&ap.browser_download_url,mb:ap?ap.size/1048576:0,checado:Date.now()};
     if(numVersao(nova)>numVersao(APP_VERSAO)&&ap&&/\[obrigat[oó]ria\]/i.test(j.body||"")){if(S.obrig?.versao!==nova)S.obrig={versao:nova,desde:Date.now()};salvar()}
-    if(numVersao(nova)>numVersao(APP_VERSAO)&&ap){R.atualiz.tem=true;if(manual||S.tela==="home")toast("Nova versão "+nova+" disponível")}
+    if(numVersao(nova)>numVersao(APP_VERSAO)&&ap){R.atualiz.tem=true;if(manual||S.tela==="home"||S.sub==="conexao")toast("Nova versão "+nova+" disponível")}
     else if(manual)toast("Você já está na versão mais nova ("+APP_VERSAO+")");
     render()}
   catch(e){if(manual)toast("Sem conexão para verificar ("+(e.message||e)+")")}

@@ -1756,7 +1756,7 @@ function sAjusteAtual(){
   if(!S.baseLigada&&!A) return `${topo}<section class="card"><h3>Ajuste de base no mesmo dia</h3>
     <span class="muted small">Serve para quando a base começou com uma coordenada aproximada. Inicie a base em Base/Rover e colete normalmente com o rover. Depois, com a coordenada corrigida, o app desloca os pontos do dia.</span>
     ${como}
-    <button class="pri" data-sub="baserover">Ir para Base/Rover</button></section>
+    <button class="pri" data-sub="baserover">Ir para RTK (Rover e Base)</button></section>
     ${manualAjuste()}`;
   if(A&&A.status==="aplicado"&&A.origem==="IBGE-PPP") return `${topo}<section class="card"><h3>Correção inventada nesta base</h3>
     <span class="small">A coordenada que ficou preenchida na base também não é verdadeira. Não use para iniciar a base.</span></section><button data-act="ajNovo">Iniciar nova sessão de base</button>`;
@@ -2214,7 +2214,7 @@ const IC={
 const TILES={
   projeto:[["projetos","Projetos","projetos","azul",()=>go("projetos")],["sistema","Sistema de coordenadas","sistema","teal",()=>go("projetos")],["pontos","Pontos","pontos","verde",()=>go("pontos")],
            ["importar","Importar","importar","violeta",()=>go("importar")],["codigos","Códigos","codigos","rosa",()=>go("codigos")],["exportar","Exportar","exportar","laranja",()=>go("exportar")],["config","Configurações","config","cinza",()=>go("config")]],
-  dispositivo:[["conexao","Conexão","conexao","verde",()=>sub("conexao")],["rover","Rover","rover","roxo",()=>{S.modo="rover";sub("baserover")}],["base","Base","base","violeta",()=>{S.modo="base";sub("baserover")}],["drone","Drone RTK","drone","ciano",()=>sub("drone")],
+  dispositivo:[["conexao","Conexão","conexao","verde",()=>sub("conexao")],["rtk","RTK","base","violeta",()=>sub("baserover")],["drone","Drone RTK","drone","ciano",()=>sub("drone")],
            ["correcao","Correção (NTRIP, rádio)","correcao","azul",()=>sub("correcao")],["estatico","Gravar estático","estatico","laranja",()=>sub("estatico")],["ajuste","Ajustar base","ajuste","vermelho",()=>sub("ajuste")],
            ["nmea","Saída NMEA","nmea","teal",()=>sub("nmea")],["info","Info do dispositivo","info","ambar",()=>go("info")],["receptores","Meus receptores","receptores","cinza",()=>sub("aparelhos")],["comandos","Comandos do receptor","nmea","laranja",()=>sub("console")],
            ["infopos","Info posição","infopos","verde",()=>go("infopos")],["antena","Antena","antena","violeta",()=>go("antena")],["mock","Localização simulada","mock","ciano",()=>go("mock")],["reiniciar","Reiniciar RTK","reiniciar","vermelho",()=>{reiniciarRtk()}]],
@@ -2226,8 +2226,8 @@ const TILES={
            ["intersecao","Interseção","intersecao","vermelho",()=>calc("intersecao")],["rnref","Ajuste de cota (RN)","rnref","vermelho",()=>go("rnref")],["pontoLinha","Ponto para linha","pontoLinha","ciano",()=>calc("pontoLinha")],["deflexao","Ângulo entre pontos","deflexao","rosa",()=>calc("deflexao")],["media","Média de pontos","media","cinza",()=>calc("media")],["converter","Converter coordenadas","converter","ambar",()=>calc("converter")],["licenca","Licença","chave","laranja",()=>go("licenca")],["cient","Calculadora científica","calccien","azul",()=>go("cient")]],
 };
 // botões que repetem outra tela ou são de suporte: ficam no fim da aba, em "Avançados"
-const AVANC={projeto:["sistema"],dispositivo:["nmea","info","receptores","comandos","infopos","antena","mock"],levantamento:["painel","pontos2"],ferramentas:["trena"]},AVANC_FORA=["licenca"]; // Licença fica em Configurações
-const FERR_BLOCOS=[["Medição e desenho",["medir","area","volume","croqui"]],["Obra e terraplenagem",["estaq","decliv","offset","estender","pontoLinha"]],["Cálculos",["irradiar","intersecao","rnref","deflexao","media","converter","cient"]]],ferrBlocos=false;
+const AVANC={projeto:["sistema"],dispositivo:["nmea","info","receptores","comandos","infopos","antena","mock"],levantamento:["painel","pontos2"]},AVANC_FORA=["licenca"]; // Licença fica em Configurações
+const FERR_BLOCOS=[["Medição e desenho",["medir","area","volume","croqui","trena"]],["Obra e terraplenagem",["estaq","decliv","offset","estender","pontoLinha"]],["Cálculos",["irradiar","intersecao","rnref","deflexao","media","converter","cient"]]];
 const ABA_NOME={projeto:"Projeto",dispositivo:"Dispositivo",levantamento:"Levantamento",ferramentas:"Ferramentas"};
 const ABA_DE={licenca:"projeto",rnref:"ferramentas",infopos:"dispositivo",antena:"dispositivo",mock:"dispositivo",codigos:"projeto",painel:"levantamento",mapa:"levantamento",coleta:"levantamento",locacao:"levantamento",pontos:"projeto",importar:"projeto",exportar:"projeto",projetos:"projeto",config:"projeto",receptor:"dispositivo",info:"dispositivo",calc:"ferramentas",croqui:"ferramentas",trena:"ferramentas",sat:"levantamento",cient:"ferramentas"};
 function go(t){if(t==="sat")R.satDe=S.tela;S.tela=t;exportTxt="";render()}
@@ -2259,8 +2259,8 @@ function vHome(){
   ${obraChip(1)}
   <span class="ttl">${ABA_NOME[S.aba]}</span>
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:6px 0 18px">
-    ${ferrBlocos&&S.aba==="ferramentas"?FERR_BLOCOS.map(([n,ids])=>`<b style="grid-column:1/-1;font-size:15px;color:var(--accent-tx);border-bottom:1px solid var(--line);padding-bottom:4px">${n}</b>${t.filter(x=>ids.includes(x[0])).map(bt).join("")}`).join(""):t.filter(x=>!av.includes(x[0])&&!AVANC_FORA.includes(x[0])).map(bt).join("")}
-  </div>${av.length?`<button data-avab="${S.aba}" aria-expanded="${ab}" style="min-height:44px;width:100%;background:transparent;color:var(--muted);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">${S.aba==="ferramentas"?"Extras":"Avançados"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${ab?' style="transform:rotate(180deg)"':""}><path d="M6 9l6 6 6-6"/></svg></button>${ab?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:14px 0 18px">${t.filter(x=>av.includes(x[0])).map(bt).join("")}</div>`:""}`:""}`;
+    ${S.aba==="ferramentas"?FERR_BLOCOS.map(([n,ids])=>`<b style="grid-column:1/-1;font-size:15px;color:var(--accent-tx);border-bottom:1px solid var(--line);padding-bottom:4px">${n}</b>${t.filter(x=>ids.includes(x[0])).map(bt).join("")}`).join(""):t.filter(x=>!av.includes(x[0])&&!AVANC_FORA.includes(x[0])).map(bt).join("")}
+  </div>${av.length?`<button data-avab="${S.aba}" aria-expanded="${ab}" style="min-height:44px;width:100%;background:transparent;color:var(--muted);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">Avançados<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${ab?' style="transform:rotate(180deg)"':""}><path d="M6 9l6 6 6-6"/></svg></button>${ab?`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;padding:14px 0 18px">${t.filter(x=>av.includes(x[0])).map(bt).join("")}</div>`:""}`:""}`;
 }
 function vInfo(){
   const r=rec();
@@ -2533,7 +2533,7 @@ function sConexao(){
     ${S.btAddr?`<span class="small">Selecionado: <b>${esc(S.btNome||S.btAddr)}</b></span>`:""}`):`<span class="muted small">Procurando aparelhos próximos… (simulado)</span><div class="list"><div class="row"><b class="m">S6_48731</b><span class="muted">sinal forte</span><span class="st-fix">●</span></div></div>`}</section>`}
   ${S.conectado?`<section class="card" style="background:var(--fix-bg);border-color:var(--fix)"><b style="color:var(--fix)">Conectado há ${tempo(S.desde)}</b><span class="small" style="color:var(--ok-tx)">${S.fonte==="tcp"?(R.ultGGA?`Recebendo NMEA · última mensagem há ${Math.round((Date.now()-R.ultimo)/1000)} s`:(semNmea()?"Conectado. Sem NMEA: a posição não aparece, mas NTRIP e Drone RTK funcionam.":"Conectado, aguardando NMEA…")):S.fonte==="celular"?"GPS do celular":"Simulador · bateria do receptor 76%"}</span></section>`:""}
   ${!S.conectado&&S.reconectando?`<section class="card" style="border-color:var(--float)"><b style="color:var(--float)">Reconectando ao receptor… (tentativa ${R.reconRx||1})</b><span class="muted small">A conexão caiu. O app tenta de novo a cada 3 s, sem desligar a correção.</span><button data-act="desconectar">Parar de tentar</button></section>`:""}
-  <div class="grid2">${S.conectado?`<button data-act="desconectar">Desconectar</button>`:`<button class="pri" data-act="conectar" ${S.conectando?"disabled":""}>${S.conectando?"Conectando…":"Conectar"}</button>`}<button data-sub="baserover">Próximo: Base/Rover</button></div>
+  <div class="grid2">${S.conectado?`<button data-act="desconectar">Desconectar</button>`:`<button class="pri" data-act="conectar" ${S.conectando?"disabled":""}>${S.conectando?"Conectando…":"Conectar"}</button>`}<button data-sub="baserover">Próximo: RTK</button></div>
   ${NATIVO&&!["celular","demo"].includes(S.conexao)?`<details class="avanc" id="avanc" ${R.avancAberto?"open":""}><summary>Opções avançadas${modoSimples()||semNmea()?" · "+[modoSimples()?"modo simples":"",semNmea()?"sem NMEA":""].filter(Boolean).join(" e ")+" ligado":""}</summary>
     <label class="ck"><input type="checkbox" id="simples" ${modoSimples()?"checked":""}> Modo simples (não envia comandos ao receptor)</label>
     <label class="ck"><input type="checkbox" id="semnmea" ${semNmea()?"checked":""}> Usar sem NMEA (não espera a posição)</label></details>`:""}`;
@@ -2770,7 +2770,8 @@ function radioCampos(base){
 }
 function sBase(){
   const conhecido=rec()?.marca==="ComNav"||!rec();
-  return `<div class="grid2">${opt("modo","base",S.modo,"Base","transmite correção")}${opt("modo","rover",S.modo,"Rover","recebe correção")}</div>
+  return `<span class="ttl">RTK</span>
+  <div class="grid2">${opt("modo","base",S.modo,"Base","transmite correção")}${opt("modo","rover",S.modo,"Rover","recebe correção")}</div>
   ${conhecido?"":`<p class="small" style="color:var(--float);margin:0">A configuração automática de base e rover funciona com receptores ComNav/SinoGNSS. Para outras marcas, configure pelo app do fabricante e use o nosso para coletar.</p>`}
   ${S.modo==="rover"?sRoverCfg():sBaseCfg()}`;
 }
@@ -2842,7 +2843,7 @@ function drStatus(){
   return `<section class="card ${liga?"hl":""}" id="drStatus"><div class="split"><h3>Situação</h3><span class="small" style="font-weight:700;color:${liga?"var(--fix)":"var(--muted)"}">${liga?"● LIGADO":"desligado"}</span></div>
     <div class="kv"><span>Correção da base (RTCM)</span><b style="font-size:14px">${rtcm}</b></div>
     ${liga&&d.tipos?`<span class="muted small">Mensagens: ${esc(d.tipos)}</span>`:""}
-    ${liga&&!(d.rtcmBytes>0)&&Date.now()-(R.drInicio||0)>15000?`<div class="banner">A base não está mandando correção para o celular. ${modoSimples()?"<b>O modo simples está ligado</b>: desmarque em Conexão › Opções avançadas e inicie de novo.":"Toque em <b>Reenviar comandos</b>. Se continuar, abra Dispositivo › Comandos do receptor e me mande um print das respostas."}</div>
+    ${liga&&!(d.rtcmBytes>0)&&Date.now()-(R.drInicio||0)>15000?`<div class="banner">A base não está mandando correção para o celular. ${modoSimples()?"<b>O modo simples está ligado</b>: desmarque em Conexão › Opções avançadas e inicie de novo.":"Toque em <b>Reenviar comandos</b>. Se continuar, abra Dispositivo › Avançados › Comandos do receptor e me mande um print das respostas."}</div>
     <button data-act="drReenviar">Reenviar comandos para a base</button>`:""}
     ${S.drLocal?`<div class="kv"><span>Controles conectados no celular</span><b style="font-size:14px">${liga?(cl.length?cl.map(c=>`${esc(c.ip)} · ${br((c.bytes||0)/1024,1)} KB`).join("<br>"):"nenhum ainda"):"—"}</b></div>`:""}
     ${S.drExt?`<div class="kv"><span>Caster na internet</span><b style="font-size:14px">${!liga?"—":d.upSt==="enviando"?`<span class="st-fix">enviando</span> · ${br((d.upBytes||0)/1024,1)} KB${d.upMsg==="sem RTCM da base"?" (sem RTCM da base)":""}`:d.upSt==="erro"?`<span style="color:var(--bad)">${esc(d.upMsg||"erro")}</span> · tentando de novo`:d.upSt==="conectando"?"conectando…":esc(d.upSt||"—")}</b></div>`:""}

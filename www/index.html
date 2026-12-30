@@ -1778,7 +1778,7 @@ function sAjuste(){
         <tr><td>h</td><td class="m" style="text-align:right">${br(prov.h)}</td><td class="m" style="text-align:right">${br(c.h)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dh>=0?"+":""}${br(dh)}</td></tr>
       </table></div>
       ${c.sig?`<span class="muted small">Precisão informada (1σ): E ${br(c.sig[0])} · N ${br(c.sig[1])} · h ${br(c.sig[2])} m</span>`:""}
-      ${A.status==="aplicado"?`<span class="small" style="color:var(--ok-tx)">${A.nAplic} pontos e a base foram deslocados às ${hm(A.aplicado)}.</span><div class="banner"><b>O receptor da base ainda está com a coordenada antiga.</b> Antes de locar ou coletar mais pontos, conecte na base, vá em Base/Rover e toque em <b>Iniciar base</b>: a coordenada nova já está preenchida.</div>`
+      ${A.status==="aplicado"?`<span class="small" style="color:var(--ok-tx)">${A.nAplic} pontos foram deslocados no app às ${hm(A.aplicado)}.</span><div class="banner"><b>O receptor da base ainda está com a coordenada antiga.</b> Antes de locar ou coletar mais pontos, conecte na base, vá em Base/Rover e toque em <b>Iniciar base</b>: a coordenada nova já está preenchida.</div>`
         :`<span class="small">Deslocamento horizontal: <b>${br(Math.hypot(dE,dN))} m</b>. Ao aplicar, os <b>${nPts} pontos</b> desde ${hm(S.baseInicio)} são deslocados no app. O receptor da base não muda: depois é preciso iniciar a base de novo com a coordenada nova.</span>
          <button class="pri" data-act="ajAplicar">Aplicar ajuste em ${nPts} pontos</button>`}
     </section>`}

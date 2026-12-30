@@ -24,4 +24,6 @@ img{max-width:100%}
 import shutil
 # modelo geoidal do IBGE (hgeoHNOR2020) usado para a cota normal-ortométrica
 shutil.copy(raiz / "src" / "hgeoHNOR2020.gtx", raiz / "www" / "hgeoHNOR2020.gtx")
+# leitor de DWG (dwgdxf/acadrust, licença MIT em src/dwg/LICENSE.txt)
+shutil.copytree(raiz / "src" / "dwg", raiz / "www" / "dwg", dirs_exist_ok=True)
 print("www/index.html montado")

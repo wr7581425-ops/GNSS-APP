@@ -98,6 +98,8 @@ nav.bottom button{min-height:62px!important;font-size:12px!important}
 .fxd{display:none}.lev .fxd{display:flex}.lev .fxb{width:40px}.rgb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rgb button{padding:0 2px;font-size:14px}.app.rap main>.big{position:static;z-index:auto}.lev .fxb{flex:none}.lev #fxVolta{font-size:28px;line-height:1}
 #hNome{display:flex;flex-direction:column;min-width:0;flex:1}#hNome[hidden]{display:none}.hdir{display:flex;gap:8px;align-items:center}#hNome[hidden]+.hdir{flex:1}#hNome[hidden]+.hdir .chip{margin-right:auto}.hbt[hidden]{display:none!important}.hbt{min-height:40px;width:40px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}.lev .faixa .marca{height:auto;flex:0 1 200px;min-width:0}
 #colOpc{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#colOpc[hidden]{display:none}
+.camF{background:var(--panel);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:14px 16px 18px;display:grid;gap:10px}.camL{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}.camL label b{overflow-wrap:anywhere}.camB{display:flex;gap:6px}.camB button{min-height:40px;flex:1;font-size:14px;padding:0 6px}.camY{display:grid;gap:4px;max-height:240px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+#camProg{position:fixed;left:16px;right:16px;bottom:96px;z-index:40;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:14px 16px;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .colT{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:4px 10px}.colT.on{border:2px solid var(--accent)}.colN{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;padding:8px 2px;min-height:56px}.colN b{display:block;font-size:17px}.colN small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}.colN i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}.on .colN i{border:6px solid var(--accent)}
 .colV{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px;align-items:flex-end}.colV button{min-height:42px;padding:0 10px;font-size:15px}.on .colV button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.colV label{font-size:12px;color:var(--muted);display:flex;flex-direction:column}.colV input{width:64px;min-height:42px;height:42px}
 .row{display:grid;grid-template-columns:76px 1fr auto;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;align-items:center}
@@ -152,6 +154,7 @@ try{abertura.tocar()}catch(e){abertura.fechar()}
 </div>
 <div id="ajuda" hidden></div>
 <div id="colOpc" hidden></div>
+<div id="camProg" role="status" hidden></div><input type="file" id="camArq" multiple hidden>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -2938,14 +2941,14 @@ function vMapa(compacto){
   const out=`${!compacto&&S.loc?locPainel(true):""}${ptSelCard()}
   <section id="mapBox" style="position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0B131B;height:${H}px">
     <svg id="mapSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa com a posição atual e os pontos coletados" style="display:block;width:100%;height:100%;touch-action:none;user-select:none">
-      <rect width="${W}" height="${H}" fill="#0B131B"/><g id="mapG">${tiles}${grid}${pSvg}${base}${alvo}${seta}</g>
+      <rect width="${W}" height="${H}" fill="#0B131B"/><g id="mapG">${tiles}${camTemMapa()?`<foreignObject id="camFO" x="0" y="0" width="${W}" height="${H}" pointer-events="none"></foreignObject>`:""}${grid}${pSvg}${base}${alvo}${seta}</g>
       <g transform="translate(${W-120} ${H-16})"><rect width="${barra}" height="5" fill="#E8EEF4" stroke="#0B131B" stroke-width=".5"/><text x="0" y="-6" fill="#E8EEF4" font-size="11" font-family="Barlow, sans-serif" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">${gstep} m</text></g>
       <g transform="translate(${W-24} 64)"><polygon points="0,-14 7,6 0,2 -7,6" fill="#E8EEF4" stroke="#0B131B" stroke-width="1"/><text x="0" y="20" fill="#E8EEF4" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">N</text></g>
     </svg>
     ${compacto==="lev"?"":`<div class="minfo"><span style="display:flex;align-items:center;gap:6px;font-weight:800"><span style="width:11px;height:11px;border-radius:50%;background:${corSol}"></span>${txtSol}</span>
       ${S.conectado?`<span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span><span class="m">H ${br(G.hrms)} · V ${br(G.vrms)}</span><span class="m">${G.sats||0} sat${S.corrLigada?` · idade ${br(G.idade,1)} s`:""}</span>`:""}</div>`}
     <div class="mtools">
-      ${tb("mapFundo",ICM.camada,"Fundo: "+({sat:"satélite",ruas:"ruas",grade:"grade"})[fundoAt])}
+      ${tb("mapFundo",ICM.camada,"Fundo do mapa, ortofoto e planta")}
       ${tb("verTudo",ICM.tudo,"Ver tudo")}
       ${tb("seguir",ICM.centro,S.seguir?"Seguindo a posição":"Centralizar na posição",S.seguir)}
       ${tb("zoomIn",ICM.mais,"Aproximar")}
@@ -2971,7 +2974,7 @@ function vMapa(compacto){
   return compacto?out.slice(0,out.indexOf('<div class="mbar">')):out;
 }
 function mapaRapida(){
-  const it=[["Pontos","go:pontos"],["Coleta detalhada","go:coleta"],["Ver tudo","act:verTudo"],["Fundo","act:mapFundo"],["Medir","ferr:medir"],["Área","ferr:area"],["Locar ponto","act:abrirLoc"],["Locar linha","ferr:locLinha"],["Criar linha","ferr:linha"],["Offset","ferr:offset"],["Irradiação","ferr:irradiar"],["Cálculos","go:calc"],["Info posição","go:infopos"],["Antena","go:antena"],["Correção","sub:correcao"],["Fechar","act:mapRapida"]];
+  const it=[["Pontos","go:pontos"],["Coleta detalhada","go:coleta"],["Ver tudo","act:verTudo"],["Fundo e ortofoto","act:mapFundo"],["Medir","ferr:medir"],["Área","ferr:area"],["Locar ponto","act:abrirLoc"],["Locar linha","ferr:locLinha"],["Criar linha","ferr:linha"],["Offset","ferr:offset"],["Irradiação","ferr:irradiar"],["Cálculos","go:calc"],["Info posição","go:infopos"],["Antena","go:antena"],["Correção","sub:correcao"],["Fechar","act:mapRapida"]];
   return `<div class="mrapida"><div class="split" style="margin-bottom:8px"><b>Ferramenta rápida</b><button class="mtb" data-act="mapRapida" aria-label="Fechar">✕</button></div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${it.map(([n,a])=>{const [k,v]=a.split(":");return `<button style="min-height:52px;font-size:12.5px;padding:4px;line-height:1.15" data-${k==="act"?"act":k==="go"?"go":k==="ferr"?"ferr":"sub"}="${v}">${n}</button>`}).join("")}</div></div>`;
 }
@@ -3236,7 +3239,7 @@ function render(full=true){
   const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
   if(S.tela!=="croqui"&&R.cr){crJa();R.cr=null}
   v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,sat:vSat,cient:vCient,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if((["home","pontos","exportar","locacao"].includes(S.tela)||S.tela==="receptor"&&S.sub==="ajuste")&&ajInventados(proj()).length)v.innerHTML=ajAviso()+v.innerHTML;if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
-  if(S.tela==="croqui")crMontar();if(telaColeta()||S.tela==="sat")pnAjusta();if(telaColeta())levAjusta();
+  camPoe();if(S.tela==="croqui")crMontar();if(telaColeta()||S.tela==="sat")pnAjusta();if(telaColeta())levAjusta();
   if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
   // escolha guardada que não existe mais na lista (ex.: ponto apagado): a tela mostrava outro ponto e o cálculo usava o antigo → alinha com o que aparece
@@ -3364,7 +3367,7 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="zoomIn"){S.zoom=Math.max(1,S.zoom/2);S.seguir=S.seguir;render()}
   if(a==="zoomOut"){S.zoom=Math.min(2000,S.zoom*2);render()}
   if(a==="seguir"){S.seguir=!S.seguir;render()}
-  if(a==="mapFundo"){const o=["sat","ruas","grade"],i=o.indexOf(S.cfg.fundoMapa||"sat");S.cfg.fundoMapa=o[(i+1)%3];salvar();render();toast("Fundo: "+({sat:"satélite",ruas:"ruas",grade:"grade"})[S.cfg.fundoMapa]);return}
+  if(a==="mapFundo"){R.camMsg="";camLista(true);return}
   if(a==="mapRapida"){S.mapRapida=!S.mapRapida;render();return}
   if(a==="mapMedir"){R.reguaOn=!R.reguaOn;R.regua=[];if(R.reguaOn)toast("Régua: toque nos pontos ou no mapa");render();return}
   if(a==="reguaDesf"){(R.regua||[]).pop();render();return}
@@ -4346,13 +4349,14 @@ function vImportar(){
   const c=cfgImp(),pv=R.impPrev;
   return `<span class="ttl">Importar pontos</span>
   <section class="card"><h3>Arquivo</h3>
-    <span class="muted small">CSV, TXT, DXF, Shapefile (.zip ou .shp + .dbf juntos), KML/KMZ e GeoJSON. Sistema do projeto: ${sisTxt()}.</span>
+    <span class="muted small">CSV, TXT, DWG, DXF, Shapefile (.zip ou .shp + .dbf juntos), KML/KMZ e GeoJSON. Sistema do projeto: ${sisTxt()}.</span>
     <input type="file" id="impArq" multiple hidden>
     <button class="pri" data-act="impEscolher">Escolher arquivo(s)</button>
     <label class="f">Ordem dos campos no CSV/TXT<select data-impsel="ordem"><option value="auto" ${c.ordem==="auto"?"selected":""}>Automático (detectar)</option>${Object.keys(ORD_IMP).map(k=>`<option value="${k}" ${c.ordem===k?"selected":""}>${ORD_NOME[k]}</option>`).join("")}</select></label>
     <div class="grid2"><label class="f">Nome repetido<select data-impsel="dup"><option value="renomear" ${c.dup==="renomear"?"selected":""}>Renomear (P1_2)</option><option value="ignorar" ${c.dup==="ignorar"?"selected":""}>Ignorar o novo</option><option value="substituir" ${c.dup==="substituir"?"selected":""}>Substituir o antigo</option></select></label>
     <label class="f">Entrar como<select data-impsel="tipo"><option value="PROJ" ${c.tipo==="PROJ"?"selected":""}>Pontos de projeto (para locar)</option><option value="CALC" ${c.tipo==="CALC"?"selected":""}>Pontos de apoio</option></select></label></div>
-    <label class="ck"><input type="checkbox" data-impck="vertices" ${c.vertices?"checked":""}> Vértices de linhas e polígonos também viram pontos (DXF, Shapefile, KML)</label></section>
+    <label class="ck"><input type="checkbox" data-impck="vertices" ${c.vertices?"checked":""}> Vértices de linhas e polígonos também viram pontos (DWG, DXF, Shapefile, KML)</label></section>
+  <section class="card"><h3>Ortofoto ou planta no mapa</h3><span class="muted small">Coloca a imagem do drone (GeoTIFF) ou o desenho (DWG, DXF) como fundo do mapa, sem criar pontos.</span><button data-cam="importar">Escolher ortofoto ou planta</button></section>
   <section class="card"><h3>Ou cole a lista</h3>
     <textarea data-bind="impTxt" placeholder="E-01;830650,12;9656660,45;43,20;eixo&#10;E-02;830670,12;9656660,45;43,10;eixo">${esc(S.impTxt||"")}</textarea>
     <button data-act="impColado">Ler lista colada</button></section>
@@ -4388,14 +4392,14 @@ function lerTexto(txt,ordemSel){
   return {pts,aviso};
 }
 function lerDXF(txt,vert){
-  const L=txt.split(/\r?\n/);const ents=[];let cur=null,emEnt=false;
-  for(let i=0;i+1<L.length;i+=2){const g=L[i].trim(),v=L[i+1].trim();
-    if(g==="0"){if(v==="SECTION"){cur=null;continue}if(v==="ENDSEC"){emEnt=false;cur=null;continue}cur={t:v,cod:{},vx:[]};if(emEnt)ents.push(cur);continue}
-    if(g==="2"&&v==="ENTITIES"){emEnt=true;continue}
-    if(!cur)continue;
-    if(g==="10"){if(cur.t==="LWPOLYLINE")cur.vx.push({x:+v});else cur.cod[10]=+v}
-    else if(g==="20"){if(cur.t==="LWPOLYLINE"&&cur.vx.length)cur.vx[cur.vx.length-1].y=+v;else cur.cod[20]=+v}
-    else if(g==="30")cur.cod[30]=+v;else if(g==="38")cur.cod[38]=+v;else if(g==="8")cur.layer=v;else if(g==="1")cur.txt=v;}
+  const ents=[];let cur=null,emEnt=false;
+  dxfPares(txt,(g,v)=>{v=v.trim();
+    if(g===0){if(v==="SECTION"){cur=null;return}if(v==="ENDSEC"){emEnt=false;cur=null;return}cur={t:v,cod:{},vx:[]};if(emEnt)ents.push(cur);return}
+    if(g===2&&v==="ENTITIES"){emEnt=true;return}
+    if(!cur||!emEnt)return;
+    if(g===10){if(cur.t==="LWPOLYLINE")cur.vx.push({x:+v});else cur.cod[10]=+v}
+    else if(g===20){if(cur.t==="LWPOLYLINE"&&cur.vx.length)cur.vx[cur.vx.length-1].y=+v;else cur.cod[20]=+v}
+    else if(g===30)cur.cod[30]=+v;else if(g===38)cur.cod[38]=+v;else if(g===8)cur.layer=v;else if(g===1)cur.txt=v});
   const textos=ents.filter(e=>(e.t==="TEXT"||e.t==="MTEXT")&&e.txt&&!isNaN(e.cod[10])).map(e=>({x:e.cod[10],y:e.cod[20],t:e.txt.replace(/\\[A-Za-z][^;]*;|[{}]/g,""),layer:e.layer||""}));
   let pts=[],k=0;
   const nomeProx=(x,y)=>{let m=null,dm=4;for(const t of textos){if(/^-?\d+[.,]\d+$/.test(t.t))continue;const d=Math.hypot(t.x-x,t.y-y);if(d<dm){dm=d;m=t}}return m?m.t:null};
@@ -4460,7 +4464,7 @@ async function unzip(buf){ // lê ZIP (guardado ou deflate) usando o descompacta
 }
 function decTexto(buf){let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\ufffd"))t=new TextDecoder("latin1").decode(buf);return t.replace(/^\ufeff/,"")}
 async function lerArquivosImport(files){
-  const c=cfgImp();if(!files||!files.length)return;
+  const c=cfgImp();if(!files||!files.length)return;if(files.some(f=>/\.tiff?$/i.test(f.name))){camImportar(files);return}
   const mapa={};for(const f of files)mapa[f.name]=await f.arrayBuffer();
   // abre .zip/.kmz
   for(const nm of Object.keys(mapa))if(/\.(zip|kmz)$/i.test(nm)){try{const z=await unzip(mapa[nm]);delete mapa[nm];for(const k in z)if(!k.endsWith("/"))mapa[k.split("/").pop()]=z[k]}catch(er){toast("Não consegui abrir "+nm+": "+(er.message||er));return}}
@@ -4470,13 +4474,14 @@ async function lerArquivosImport(files){
     for(const nm of Object.keys(mapa)){const x=ext(nm);let r=null;
       if(x==="shp"){const dbf=Object.keys(mapa).find(k=>ext(k)==="dbf"&&base(k)===base(nm));r=lerSHP(mapa[nm],dbf?mapa[dbf]:null,c.vertices)}
       else if(x==="dxf")r=lerDXF(decTexto(mapa[nm]),c.vertices);
+      else if(x==="dwg"){toast("Lendo o DWG…");await camPausa();r=lerDXF(await dwgParaDxf(mapa[nm]),c.vertices);if(r.aviso)r.aviso=r.aviso.replace("DXF","DWG")}
       else if(x==="kml")r=lerKML(decTexto(mapa[nm]),c.vertices);
       else if(x==="geojson"||x==="json")r=lerGeoJSON(decTexto(mapa[nm]),c.vertices);
       else if(["csv","txt","xyz","pnt","dat","prn",""].includes(x))r=lerTexto(decTexto(mapa[nm]),c.ordem);
       else continue;
       pts=pts.concat(r.pts);origem.push(nm);if(r.aviso)avisos.push(r.aviso)}
   }catch(er){toast("Erro ao ler o arquivo: "+(er.message||er));return}
-  if(!origem.length){toast("Formato não reconhecido. Use CSV, TXT, DXF, SHP (com .dbf), KML/KMZ ou GeoJSON.");return}
+  if(!origem.length){toast("Formato não reconhecido. Use CSV, TXT, DWG, DXF, SHP (com .dbf), KML/KMZ ou GeoJSON.");return}
   R.impPrev={pts,origem:origem.join(", "),aviso:[...new Set(avisos)].join(" · ")};render();
   if(!pts.length)toast("Não achei pontos no arquivo");
 }
@@ -4942,11 +4947,348 @@ function trAcao(b){const a=b.dataset.tr,p=proj(),m=(p?.trena||[]).find(x=>x.id==
 const APP_VERSAO="__VERSAO__".startsWith("__")?"teste":"__VERSAO__",APP_DATA="__DATA__".startsWith("__")?"—":"__DATA__";
 const NATIVO=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const NP=NATIVO?window.Capacitor.Plugins:{};
+// ===================== Camadas do mapa: ortofoto (GeoTIFF, JPG/PNG com arquivo de posição) e planta (DWG/DXF) =====================
+// A ortofoto é lida em pedaços direto do arquivo (não cabe inteira na memória) e guardada em quadros de 512 px, em vários tamanhos, no IndexedDB.
+// No projeto (p.camadas) fica só a ficha. Imagens e desenhos não vão no backup.
+const CAM_T=512,CAM_MAXPX=250e6;
+let camDbP=null;
+function camDb(){return camDbP||(camDbP=new Promise((ok,er)=>{const q=indexedDB.open("wa_camadas",1);q.onupgradeneeded=()=>{q.result.createObjectStore("t")};q.onsuccess=()=>ok(q.result);q.onerror=()=>{camDbP=null;er(q.error||new Error("sem espaço"))}}))}
+async function camPor(itens){const db=await camDb();return new Promise((ok,er)=>{const t=db.transaction("t","readwrite"),s=t.objectStore("t");itens.forEach(([k,v])=>s.put(v,k));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>er(t.error&&t.error.name==="QuotaExceededError"?new Error("o celular está sem espaço livre"):t.error||new Error("não consegui gravar"))})}
+async function camLer(k){const db=await camDb();return new Promise((ok,er)=>{const q=db.transaction("t").objectStore("t").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)})}
+async function camLimpar(id){const db=await camDb();return new Promise(ok=>{const t=db.transaction("t","readwrite");t.objectStore("t").delete(IDBKeyRange.bound(id+"/",id+"/\uffff"));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>ok()})}
+const camPausa=()=>new Promise(r=>setTimeout(r));
+function camAviso(t){const d=$("camProg");if(!d)return;d.hidden=!t;d.textContent=t||""}
+
+// ---------- GeoTIFF ----------
+async function tifAbrir(file){
+  const rd=async(o,n)=>file.slice(o,o+n).arrayBuffer();
+  const h=new DataView(await rd(0,16)),bo=h.getUint16(0);if(bo!==0x4949&&bo!==0x4D4D)throw new Error("o arquivo não é um TIFF");
+  const le=bo===0x4949,big=h.getUint16(2,le)===43;if(!big&&h.getUint16(2,le)!==42)throw new Error("o arquivo não é um TIFF");
+  const u64=(d,p)=>Number(d.getBigUint64(p,le)),TAM={1:1,2:1,3:2,4:4,5:8,6:1,7:1,8:2,9:4,10:8,11:4,12:8,13:4,16:8,17:8,18:8};
+  const pos=big?u64(h,8):h.getUint32(4,le);
+  const ifd=async pos=>{
+    const nb=big?8:2,te=big?20:12,c=new DataView(await rd(pos,nb)),n=big?u64(c,0):c.getUint16(0,le);if(!n||n>4096)throw new Error("TIFF danificado");
+    const d=new DataView(await rd(pos+nb,n*te+(big?8:4))),T={};
+    for(let i=0;i<n;i++){const p=i*te,tag=d.getUint16(p,le),ty=d.getUint16(p+2,le),ct=big?u64(d,p+4):d.getUint32(p+4,le),vp=p+(big?12:8),sz=(TAM[ty]||1)*ct;
+      if(sz>64e6)continue;
+      const dv=sz<=(big?8:4)?new DataView(d.buffer,vp,big?8:4):new DataView(await rd(big?u64(d,vp):d.getUint32(vp,le),sz));
+      if(ty===2||ty===7||ty===1||ty===6){const b=new Uint8Array(dv.buffer,dv.byteOffset,ct);T[tag]=ty===2?String.fromCharCode(...b.subarray(0,20000)).replace(/\0+$/,""):b;continue}
+      const g={3:o=>dv.getUint16(o,le),8:o=>dv.getInt16(o,le),4:o=>dv.getUint32(o,le),13:o=>dv.getUint32(o,le),9:o=>dv.getInt32(o,le),11:o=>dv.getFloat32(o,le),12:o=>dv.getFloat64(o,le),16:o=>u64(dv,o),18:o=>u64(dv,o),5:o=>dv.getUint32(o,le)/dv.getUint32(o+4,le)}[ty];
+      if(g){const a=new Array(ct);for(let k=0;k<ct;k++)a[k]=g(k*TAM[ty]);T[tag]=a}}
+    return {T,prox:big?u64(d,n*te):d.getUint32(n*te,le)}};
+  return {T:(await ifd(pos)).T,le,rd};
+}
+// sistema de coordenadas do GeoTIFF: {tipo:"utm",z,hemi} · {tipo:"geo"} · {tipo:"proj"} (usa o do projeto)
+function camEpsg(c){
+  if(c>=31965&&c<=31976)return {tipo:"utm",z:c-31954,hemi:"N"};if(c>=31977&&c<=31985)return {tipo:"utm",z:c-31960,hemi:"S"};
+  if(c>=32601&&c<=32660)return {tipo:"utm",z:c-32600,hemi:"N"};if(c>=32701&&c<=32760)return {tipo:"utm",z:c-32700,hemi:"S"};
+  if(c===4326||c===4674||c===4979||c===4989)return {tipo:"geo"};return null}
+function tifGeo(T){
+  const k=T[34735]||[],m={};for(let i=4;i+3<k.length;i+=4)if(k[i+1]===0)m[k[i]]=k[i+3];
+  let gt=null;const px=m[1025]===2?0.5:0; // PixelIsPoint: a coordenada é do meio do pixel
+  if(T[34264]?.length===16){const a=T[34264];gt=[a[3],a[0],a[1],a[7],a[4],a[5]]}
+  else if(T[33550]&&T[33922]){const s=T[33550],t=T[33922];gt=[t[3]-t[0]*s[0],s[0],0,t[4]+t[1]*s[1],0,-s[1]]}
+  if(gt&&px){gt[0]-=px*(gt[1]+gt[2]);gt[3]-=px*(gt[4]+gt[5])}
+  const cod=m[3072]&&m[3072]!==32767?m[3072]:m[1024]===2?m[2048]:0;let src=cod?camEpsg(cod):null,aviso="";
+  if(cod&&!src)throw new Error("o sistema de coordenadas da ortofoto (EPSG "+cod+") não é aceito. Exporte em SIRGAS 2000 / UTM");
+  if(!src){src={tipo:"proj"};aviso="o arquivo não diz o sistema de coordenadas: usei o do projeto"}
+  return {gt,src,aviso};
+}
+function lzw(b,tam){
+  const out=new Uint8Array(tam),pre=new Uint16Array(4097),suf=new Uint8Array(4097),len=new Uint16Array(4097);for(let i=0;i<256;i++){suf[i]=i;len[i]=1}
+  let o=0,bits=0,nb=0,w=9,nx=258,ant=-1,p=0;
+  const esc=c=>{let l=len[c],q=o+l-1;const f=o+l;while(l-->0){if(q<tam)out[q]=suf[c];q--;c=pre[c]}o=f};
+  const prim=c=>{while(len[c]>1)c=pre[c];return suf[c]};
+  while(o<tam){while(nb<w){if(p>=b.length)return out;bits=((bits<<8)|b[p++])&0xFFFFFF;nb+=8}
+    const c=(bits>>(nb-w))&((1<<w)-1);nb-=w;
+    if(c===257)break;if(c===256){w=9;nx=258;ant=-1;continue}
+    if(ant<0){esc(c);ant=c;continue}
+    if(nx<4097){pre[nx]=ant;len[nx]=len[ant]+1;suf[nx]=prim(c<nx?c:ant);nx++}
+    esc(c);ant=c;if(nx>=(1<<w)-1&&w<12)w++}
+  return out;
+}
+function packbits(b,tam){const o=new Uint8Array(tam);let p=0,q=0;while(p<b.length&&q<tam){const n=(b[p++]<<24)>>24;if(n>=0){o.set(b.subarray(p,p+Math.min(n+1,tam-q)),q);p+=n+1;q+=n+1}else if(n!==-128){o.fill(b[p++],q,Math.min(tam,q+1-n));q+=1-n}}return o}
+async function inflar(b,tam){
+  if(typeof DecompressionStream==="undefined")throw new Error("atualize o Android System WebView na Play Store para abrir este arquivo");
+  const rs=new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(),o=new Uint8Array(tam);let q=0;
+  try{for(;;){const {done,value}=await rs.read();if(done)break;const v=value.subarray(0,tam-q);o.set(v,q);q+=v.length}}catch(e){if(q<tam)throw e}return o}
+const camTela=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+async function tifParaQuadros(file,id,prog){
+  const {T,le,rd}=await tifAbrir(file),W=T[256][0],H=T[257][0],cp=T[259]?.[0]||1,ph=T[262]?.[0]??1,spp=T[277]?.[0]||1,bps=T[258]?.[0]||1,pred=T[317]?.[0]||1,plan=T[284]?.[0]||1,sf=T[339]?.[0]||1;
+  const g=tifGeo(T);if(!g.gt)g.gt=null;
+  if((bps!==8&&bps!==16)||sf===3)throw new Error("este TIFF não é uma imagem colorida (parece um modelo de altura, MDT ou MDS)");
+  if(![1,5,7,8,32946,32773,50001].includes(cp))throw new Error("o tipo de compressão deste TIFF não é aceito. Exporte com compressão JPEG, LZW ou Deflate");
+  if(cp===7&&(spp===4||bps===16))throw new Error("exporte o TIFF em JPEG sem canal de transparência, ou em LZW");
+  const tl=!!T[322],bw=tl?T[322][0]:W,bh=tl?T[323][0]:Math.min(H,T[278]?.[0]||H),off=T[tl?324:273],cnt=T[tl?325:279],nx=Math.ceil(W/bw),ny=Math.ceil(H/bh);
+  if(!off||!cnt)throw new Error("TIFF danificado");
+  let d=1;while(W/d*(H/d)>CAM_MAXPX)d*=2;
+  const nodata=T[42113]!==undefined?parseFloat(T[42113]):null,ale=spp>=4&&(T[338]?.[0]===1||T[338]?.[0]===2||spp===4),pal=ph===3?T[320]:null;
+  const alfa=ale||nodata!=null&&!isNaN(nodata),tab=T[347],bsz=bps/8;
+  const Wd=Math.ceil(W/d),Hd=Math.ceil(H/d),Q=new Map();
+  const quadro=(x,y)=>{const k=x+"/"+y;let c=Q.get(k);if(!c){c=camTela(CAM_T,CAM_T);Q.set(k,c)}return c};
+  const pinta=(im,x,y,w,h)=>{ // im cobre o retângulo x,y,w,h do original
+    for(let ty=Math.floor(y/d/CAM_T);ty*CAM_T*d<y+h;ty++)for(let tx=Math.floor(x/d/CAM_T);tx*CAM_T*d<x+w;tx++){const c=quadro(tx,ty).getContext("2d");c.imageSmoothingQuality="medium";c.drawImage(im,0,0,w,h,x/d-tx*CAM_T,y/d-ty*CAM_T,w/d,h/d)}};
+  const jpg=b=>{const p=[];let ini=2;if(ph===2)p.push(new Uint8Array([0xFF,0xD8,0xFF,0xEE,0,14,65,100,111,98,101,0,100,0,0,0,0,0]));else p.push(new Uint8Array([0xFF,0xD8]));if(tab)p.push(tab.subarray(2,tab.length-2));p.push(b.subarray(ini));return new Blob(p,{type:"image/jpeg"})};
+  const semFundo=(px)=>{const nd=nodata;for(let i=0;i<px.length;i+=4)if(px[i]===nd&&px[i+1]===nd&&px[i+2]===nd)px[i+3]=0};
+  const cru=async(b,tam)=>cp===1?b:cp===5?lzw(b,tam):cp===32773?packbits(b,tam):inflar(b,tam);
+  const desPred=(a,w,h,n)=>{if(pred!==2)return;if(bsz===1){for(let y=0;y<h;y++){let p=y*w*n+n;const f=(y+1)*w*n;for(;p<f;p++)a[p]=(a[p]+a[p-n])&255}}
+    else{const v=new DataView(a.buffer,a.byteOffset,a.length);for(let y=0;y<h;y++)for(let x=n;x<w*n;x++){const p=(y*w*n+x)*2;v.setUint16(p,(v.getUint16(p,le)+v.getUint16(p-2*n,le))&65535,le)}}};
+  // faixas de poucas linhas são juntadas para não perder qualidade ao reduzir
+  const junta=tl?1:cp===7||cp===50001?1:Math.max(1,Math.ceil(64/bh))*(bh%d?d:1);
+  const nq=(plan===2?spp:1);let feitos=0;
+  for(let by=0;by<ny;by+=junta){
+    const by2=Math.min(ny,by+junta);let min=Infinity,max=0,soma=0;
+    for(let s=0;s<nq;s++)for(let y=by;y<by2;y++)for(let x=0;x<nx;x++){const i=s*nx*ny+y*nx+x;if(!cnt[i])continue;min=Math.min(min,off[i]);max=Math.max(max,off[i]+cnt[i]);soma+=cnt[i]}
+    const buf=soma&&max-min<soma*1.5+65536&&max-min<96e6?new Uint8Array(await rd(min,max-min)):null;
+    const bloco=async i=>{if(!cnt[i])return null;return buf?buf.subarray(off[i]-min,off[i]-min+cnt[i]):new Uint8Array(await rd(off[i],cnt[i]))};
+    for(let bx=0;bx<nx;bx++){
+      const x0=bx*bw,y0=by*bh,w=Math.min(bw,W-x0),h=Math.min((by2-by)*bh,H-y0);
+      if(cp===7||cp===50001){const b=await bloco(by*nx+bx);if(!b)continue;let im=await createImageBitmap(cp===7?jpg(b):new Blob([b],{type:"image/webp"}));
+        if(alfa&&cp===7){const c=camTela(w,h),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const dt=x.getImageData(0,0,w,h);semFundo(dt.data);x.putImageData(dt,0,0);im.close();im=c}
+        pinta(im,x0,y0,w,h);im.close&&im.close();continue}
+      // blocos crus: monta RGBA
+      const n=plan===2?1:spp,px=new Uint8ClampedArray(w*h*4);let vazio=true;const alto=bsz===2&&!le?0:bsz-1;
+      for(let y=by;y<by2;y++){const hb=tl?bh:Math.min(bh,H-y*bh),tam=bw*hb*n*bsz,hv=Math.min(hb,H-y*bh);
+        for(let s=0;s<(plan===2?Math.min(spp,4):1);s++){const b=await bloco(s*nx*ny+y*nx+bx);if(!b)continue;vazio=false;let a=await cru(b,tam);if(pred===2&&cp===1)a=a.slice();desPred(a,bw,hb,n);
+          for(let r=0;r<hv;r++){let p=r*bw*n*bsz+alto,q=((y-by)*bh+r)*w*4;
+            if(plan===2){for(let c=0;c<w;c++,p+=bsz,q+=4){px[q+s]=a[p];if(s===0&&!(ale))px[q+3]=255}continue}
+            if(spp<3){for(let c=0;c<w;c++,p+=n*bsz,q+=4){const v=a[p];if(pal){px[q]=pal[v]>>8;px[q+1]=pal[256+v]>>8;px[q+2]=pal[512+v]>>8}else px[q]=px[q+1]=px[q+2]=ph===0?255-v:v;px[q+3]=spp===2?a[p+bsz]:255}continue}
+            for(let c=0;c<w;c++,p+=n*bsz,q+=4){px[q]=a[p];px[q+1]=a[p+bsz];px[q+2]=a[p+2*bsz];px[q+3]=ale?a[p+3*bsz]:255}}}}
+      if(vazio)continue;if(alfa&&!ale)semFundo(px);
+      for(let cx=0;cx<w;cx+=4096){const lw=Math.min(4096,w-cx),c=camTela(lw,h);c.getContext("2d").putImageData(new ImageData(px,w,h),-cx,0);pinta(c,x0+cx,y0,lw,h)}
+    }
+    feitos=by2;const yf=Math.min(H,by2*bh)/d,lote=[];
+    for(const [k,c] of [...Q]){const [tx,ty]=k.split("/").map(Number);if((ty+1)*CAM_T<=yf||by2>=ny){lote.push([`${id}/0/${tx}/${ty}`,await camComprime(c,alfa)]);Q.delete(k)}}
+    if(lote.length)await camPor(lote);prog(0.8*feitos/ny);await camPausa();
+  }
+  return {W,H,d,Wd,Hd,alfa,...g,aviso:[g.aviso,d>1?`imagem muito grande: guardada com 1/${d} da resolução`:""].filter(Boolean).join(" · ")};
+}
+function camComprime(c,alfa){return new Promise((ok,er)=>c.toBlob(b=>b?ok(b):er(new Error("memória insuficiente no celular")),alfa?"image/webp":"image/jpeg",0.82))}
+// Borda sem imagem (branca ou preta, comum nas ortofotos em JPEG) fica transparente: pinta a partir das beiradas da imagem, sem furar telhado branco no meio.
+async function camSemBorda(id,m){
+  const nx=Math.ceil(m.Wd/CAM_T),ny=Math.ceil(m.Hd/CAM_T),T=CAM_T,cv=camTela(T,T),g=cv.getContext("2d",{willReadFrequently:true});
+  const abre=async(x,y)=>{const b=await camLer(`${id}/0/${x}/${y}`);if(!b)return null;const im=await createImageBitmap(b);g.globalCompositeOperation="copy";g.drawImage(im,0,0);im.close();return g.getImageData(0,0,T,T)};
+  const tipo=(d,i)=>d[i+3]===0?0:d[i]>=250&&d[i+1]>=250&&d[i+2]>=250?1:d[i]<=5&&d[i+1]<=5&&d[i+2]<=5?2:3;
+  // só age se pelo menos um canto da imagem é branco ou preto liso
+  let cor=0;for(const [x,y] of [[0,0],[m.Wd-1,0],[0,m.Hd-1],[m.Wd-1,m.Hd-1]]){const im=await abre(Math.floor(x/T),Math.floor(y/T));if(!im)continue;const t=tipo(im.data,((y%T)*T+x%T)*4);if(t===1||t===2)cor|=t}
+  if(!cor)return false;
+  const fila=[],sem=new Map(),poe=(x,y,l)=>{if(x<0||y<0||x>=nx||y>=ny||!l.length)return;const k=x+"/"+y;if(sem.has(k))sem.get(k).push(...l);else{sem.set(k,l);fila.push([x,y])}};
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const l=[],w=Math.min(T,m.Wd-x*T),h=Math.min(T,m.Hd-y*T);if(y===0)for(let i=0;i<w;i++)l.push(i);if(y===ny-1)for(let i=0;i<w;i++)l.push((h-1)*T+i);if(x===0)for(let i=0;i<h;i++)l.push(i*T);if(x===nx-1)for(let i=0;i<h;i++)l.push(i*T+w-1);poe(x,y,l)}
+  let mudou=false,n=0;const feito=new Map();
+  while(fila.length&&n++<nx*ny*6){const [x,y]=fila.shift(),k=x+"/"+y,ini=sem.get(k);sem.delete(k);const im=await abre(x,y);if(!im)continue;const d=im.data,w=Math.min(T,m.Wd-x*T),h=Math.min(T,m.Hd-y*T),vis=new Uint8Array(T*T),pil=[];
+    const ok=p=>{const t=tipo(d,p*4);return t===0||(t&cor&&t<3)};
+    for(const p of ini)if(!vis[p]&&p%T<w&&p<h*T&&ok(p)){vis[p]=1;pil.push(p)}
+    let q=0;while(pil.length){const p=pil.pop(),px=p%T,py=(p/T)|0;if(d[p*4+3]){d[p*4+3]=0;q++}
+      if(px>0&&!vis[p-1]&&ok(p-1)){vis[p-1]=1;pil.push(p-1)}if(px<w-1&&!vis[p+1]&&ok(p+1)){vis[p+1]=1;pil.push(p+1)}if(py>0&&!vis[p-T]&&ok(p-T)){vis[p-T]=1;pil.push(p-T)}if(py<h-1&&!vis[p+T]&&ok(p+T)){vis[p+T]=1;pil.push(p+T)}}
+    const F=feito.get(k)||new Set();feito.set(k,F);
+    if(q){mudou=true;g.putImageData(im,0,0);await camPor([[`${id}/0/${x}/${y}`,await camComprime(cv,true)]])}
+    const viz=(nm,dx,dy,f)=>{const l=[];for(let i=0;i<T;i++){const [de,pa]=f(i);if(vis[de]&&!F.has(nm+i)){F.add(nm+i);l.push(pa)}}poe(x+dx,y+dy,l)};
+    viz("e",-1,0,i=>[i*T,i*T+T-1]);viz("d",1,0,i=>[i*T+T-1,i*T]);viz("c",0,-1,i=>[i,(T-1)*T+i]);viz("b",0,1,i=>[(T-1)*T+i,i]);
+    if(n%8===0)await camPausa()}
+  return mudou;
+}
+async function camNiveis(id,m,prog){ // níveis menores: cada um com metade do tamanho do anterior
+  let w=m.Wd,h=m.Hd,k=0;const tot=Math.ceil(Math.log2(Math.max(w,h)/CAM_T))||1;
+  while(Math.max(w,h)>CAM_T){k++;w=Math.ceil(w/2);h=Math.ceil(h/2);
+    for(let y=0;y*CAM_T<h;y++){const lote=[];for(let x=0;x*CAM_T<w;x++){const c=camTela(CAM_T,CAM_T),g=c.getContext("2d");g.imageSmoothingQuality="medium";let tem=false;
+        for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]]){const b=await camLer(`${id}/${k-1}/${2*x+i}/${2*y+j}`);if(!b)continue;tem=true;const im=await createImageBitmap(b);g.drawImage(im,i*CAM_T/2,j*CAM_T/2,CAM_T/2,CAM_T/2);im.close()}
+        if(tem)lote.push([`${id}/${k}/${x}/${y}`,await camComprime(c,m.alfa)])}
+      await camPor(lote);await camPausa()}
+    prog(0.8+0.2*k/tot)}
+  return k;
+}
+function camMundo(txt){const v=txt.trim().split(/\s+/).map(x=>parseFloat(x.replace(",",".")));if(v.length<6||v.some(isNaN))return null; // A D B E C F: centro do primeiro pixel
+  const [A,D,B,E,C,F]=v;return [C-A/2-B/2,A,B,F-D/2-E/2,D,E]}
+async function camImagem(file,id,gt,prog){ // JPG/PNG com arquivo de posição
+  let im;try{im=await createImageBitmap(file)}catch(e){throw new Error("a imagem é grande demais para o celular. Exporte em GeoTIFF")}
+  const W=im.width,H=im.height,alfa=/png$/i.test(file.name);let d=1;while(W/d*(H/d)>CAM_MAXPX)d*=2;const Wd=Math.ceil(W/d),Hd=Math.ceil(H/d);
+  for(let y=0;y*CAM_T<Hd;y++){const l=[];for(let x=0;x*CAM_T<Wd;x++){const c=camTela(CAM_T,CAM_T);c.getContext("2d").drawImage(im,-x*CAM_T,-y*CAM_T,W/d,H/d);l.push([`${id}/0/${x}/${y}`,await camComprime(c,alfa)])}await camPor(l);prog(.8*(y+1)*CAM_T/Hd);await camPausa()}
+  im.close();const geo=[[0,0],[W,H]].every(([c,l])=>ehGeo(gt[0]+c*gt[1]+l*gt[2],gt[3]+c*gt[4]+l*gt[5]));
+  return {W,H,d,Wd,Hd,alfa,gt,src:{tipo:geo?"geo":"proj"},aviso:geo?"":"usei o sistema de coordenadas do projeto"};
+}
+
+// ---------- Planta DWG / DXF ----------
+function dxfPares(txt,cb){let p=0;const n=txt.length;const lin=()=>{let q=txt.indexOf("\n",p);if(q<0)q=n;let f=q;if(f>p&&txt.charCodeAt(f-1)===13)f--;const s=txt.slice(p,f);p=q+1;return s};while(p<n){const g=+lin();if(p>n)break;cb(g,lin())}}
+function aciCor(i){i=Math.abs(i);if(i===7||i===0||i>=256)return "#FFFFFF";if(i<10)return ["","#FF3B3B","#FFFF00","#00FF00","#00FFFF","#5B7BFF","#FF00FF","","#9AA3AE","#C8CDD3"][i];if(i>=250){const v=[70,100,130,160,200,255][i-250];return `rgb(${v},${v},${v})`}
+  const h=Math.floor(i/10)-1,k=i%10,V=[1,.8,.65,.55,.45][k>>1],s=k&1?.5:1,a=h*15,f=n=>{const q=(n+a/60)%6;return Math.round(255*V*(1-s*Math.max(0,Math.min(q,4-q,1))))};return `rgb(${f(5)},${f(3)},${f(1)})`}
+function cadLer(txt){
+  const lay={},blk={},raiz=[];let sec="",cur=null,bl=null,vt=null,poli=null,L=null;
+  const novo=t=>{cur={t,x:[],y:[],b:[],l:"0"};vt=null;
+    if(sec==="BLOCKS"){if(t==="BLOCK"){bl={bx:0,by:0,e:[]};cur.blk=bl;return}if(t==="ENDBLK"){bl=null;return}}
+    if(t==="VERTEX"&&poli){cur.pai=poli;return}if(t==="SEQEND"){poli=null;return}if(t==="POLYLINE")poli=cur;
+    if(sec==="ENTITIES"||bl)if(["LINE","LWPOLYLINE","POLYLINE","ARC","CIRCLE","ELLIPSE","SPLINE","TEXT","MTEXT","ATTRIB","INSERT","DIMENSION","3DFACE"].includes(t))(bl?bl.e:raiz).push(cur)};
+  dxfPares(txt,(g,v)=>{
+    if(g===0){if(cur?.pai&&!(cur.f70&16)&&cur.x.length){const q=cur.pai;q.x.push(cur.x[0]);q.y.push(cur.y[0]);q.b.push(cur.b0||0)}cur=null;L=null;v=v.trim();
+      if(v==="SECTION"){sec="?";return}if(v==="ENDSEC"){sec="";return}if(sec==="TABLES"){if(v==="LAYER")L={c:7,off:false};return}if(sec==="BLOCKS"||sec==="ENTITIES")novo(v);return}
+    if(sec==="?"&&g===2){sec=v.trim();return}
+    if(L){if(g===2)lay[v]=L;else if(g===62){L.c=Math.abs(+v);L.off=L.off||+v<0}else if(g===70)L.off=L.off||!!(+v&1);else if(g===420)L.rgb=+v;return}
+    if(!cur)return;const n=+v;
+    if(cur.blk){if(g===2)blk[v]=cur.blk;else if(g===10)cur.blk.bx=n;else if(g===20)cur.blk.by=n;return}
+    switch(g){case 10:if(cur.t==="POLYLINE")break;cur.x.push(n);break;case 20:if(cur.t==="POLYLINE")break;cur.y.push(n);break;case 11:cur.x1=n;break;case 21:cur.y1=n;break;case 12:cur.x2=n;break;case 22:cur.y2=n;break;case 13:cur.x3=n;break;case 23:cur.y3=n;break;
+      case 40:if(cur.t==="SPLINE")(cur.kn=cur.kn||[]).push(n);else cur.r=n;break;case 41:cur.g41=n;break;case 42:if(cur.t==="LWPOLYLINE")cur.b[cur.x.length-1]=n;else if(cur.t==="VERTEX")cur.b0=n;else cur.g42=n;break;case 50:cur.a0=n;break;case 51:cur.a1=n;break;
+      case 1:cur.s=v;break;case 2:cur.nb=v;break;case 8:cur.l=v;break;case 62:cur.c=n;break;case 420:cur.rgb=n;break;case 67:cur.papel=n===1;break;case 60:cur.inv=n===1;break;case 70:cur.f70=n;break;case 71:if(cur.t==="SPLINE")cur.gr=n;else cur.f71=n;break;case 230:cur.nz=n;break;case 66:cur.f66=n}});
+  const cores=[],corI={},nomes=[],layI={},pos=[],ini=[],lc=[],txs=[];let vt_=0;
+  const ci=c=>corI[c]??(corI[c]=cores.push(c)-1),li=l=>layI[l]??(layI[l]=nomes.push({n:l,on:!lay[l]?.off})-1);
+  const hex=n=>"#"+(n&0xFFFFFF).toString(16).padStart(6,"0");
+  const usa=(ents,M,lp,cp,nv)=>{for(const e of ents){if(e.papel||e.inv||vt_>3e6)continue;
+      const l=e.l==="0"&&lp?lp:e.l,La=lay[l]||{c:7},corL=La.rgb!=null?hex(La.rgb):aciCor(La.c),cor=e.rgb!=null?hex(e.rgb):e.c==null||e.c===256?corL:e.c===0?cp||corL:aciCor(e.c),esp=e.nz<0?-1:1;
+      const P=(x,y)=>[M[0]*x*esp+M[2]*y+M[4],M[1]*x*esp+M[3]*y+M[5]],linha=(ps)=>{if(ps.length<2)return;ini.push(pos.length);lc.push(li(l),ci(cor));for(const q of ps){if(!isFinite(q[0])||!isFinite(q[1]))continue;pos.push(q[0],q[1])}vt_+=ps.length};
+      const arco=(cx,cy,r,a,b)=>{const n=Math.max(4,Math.ceil(Math.abs(b-a)/0.17)),o=[];for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;o.push(P(cx+r*Math.cos(t),cy+r*Math.sin(t)))}return o},R=Math.PI/180;
+      if(e.t==="LINE"&&e.x1!=null){linha([[M[0]*e.x[0]+M[2]*e.y[0]+M[4],M[1]*e.x[0]+M[3]*e.y[0]+M[5]],[M[0]*e.x1+M[2]*e.y1+M[4],M[1]*e.x1+M[3]*e.y1+M[5]]])}
+      else if(e.t==="LWPOLYLINE"||e.t==="POLYLINE"){if(e.t==="POLYLINE"&&e.f70&(16|64))continue;const n=e.x.length,f=e.f70&1,o=[];for(let i=0;i<n;i++){o.push(P(e.x[i],e.y[i]));const b=e.b[i],j=(i+1)%n;
+          if(b&&(i<n-1||f)){const x0=e.x[i],y0=e.y[i],dx=e.x[j]-x0,dy=e.y[j]-y0,c=Math.hypot(dx,dy);if(c>0){const an=4*Math.atan(b),r=c/2/Math.sin(an/2),h=r*Math.cos(an/2),mx=x0+dx/2-dy/c*h,my=y0+dy/2+dx/c*h,a0=Math.atan2(y0-my,x0-mx);o.push(...arco(mx,my,Math.abs(r),a0,a0+an).slice(1,-1))}}}
+        if(f&&n)o.push(P(e.x[0],e.y[0]));linha(o)}
+      else if(e.t==="CIRCLE")linha(arco(e.x[0],e.y[0],e.r,0,2*Math.PI));
+      else if(e.t==="ARC"){let a=e.a0*R,b=e.a1*R;if(b<=a)b+=2*Math.PI;linha(arco(e.x[0],e.y[0],e.r,a,b))}
+      else if(e.t==="ELLIPSE"&&e.x1!=null){let a=e.g41||0,b=e.g42??2*Math.PI;if(b<=a)b+=2*Math.PI;const o=[];for(let i=0;i<=48;i++){const t=a+(b-a)*i/48,c=Math.cos(t),s=Math.sin(t)*(e.r||1);o.push(P(e.x[0]+e.x1*c-e.y1*s,e.y[0]+e.y1*c+e.x1*s))}linha(o)}
+      else if(e.t==="SPLINE"&&e.x.length){const n=e.x.length,g=e.gr||3,K=e.kn;if(!K||K.length<n+g+1){linha(e.x.map((x,i)=>P(x,e.y[i])));continue}const o=[],a=K[g],b=K[n],N=Math.min(400,n*8);
+        for(let i=0;i<=N;i++){const t=i===N?b:a+(b-a)*i/N;let k=g;while(k<n-1&&t>=K[k+1])k++;const dx=[],dy=[];for(let j=0;j<=g;j++){dx[j]=e.x[j+k-g];dy[j]=e.y[j+k-g]}
+          for(let r=1;r<=g;r++)for(let j=g;j>=r;j--){const q=K[j+1+k-r]-K[j+k-g],u=q?(t-K[j+k-g])/q:0;dx[j]=(1-u)*dx[j-1]+u*dx[j];dy[j]=(1-u)*dy[j-1]+u*dy[j]}o.push(P(dx[g],dy[g]))}linha(o)}
+      else if(e.t==="3DFACE")linha([[e.x[0],e.y[0]],[e.x1,e.y1],[e.x2,e.y2],[e.x3,e.y3],[e.x[0],e.y[0]]].filter(q=>q[0]!=null).map(q=>P(...q)));
+      else if(["TEXT","MTEXT","ATTRIB"].includes(e.t)&&e.s&&e.x.length){const mt=e.t==="MTEXT",[x,y]=P(e.x[0],e.y[0]),k=Math.hypot(M[1],M[3])||1,rot=Math.atan2(M[1],M[0])+(mt&&e.x1!=null?Math.atan2(e.y1,e.x1):(e.a0||0)*R),
+          s=e.s.replace(/\\P/g," ").replace(/\\[ACcfFHhQTWp][^;\\]*;|\\[LlOoKk]|[{}]/g,"").replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/%%[dD]/g,"°").replace(/%%[cC]/g,"Ø").replace(/%%[pP]/g,"±").replace(/%%[uUoO]/g,"").trim();
+          if(s&&txs.length<60000)txs.push([x,y,(e.r||1)*k,rot,s.slice(0,80),li(l),ci(cor),mt&&(e.f71||0)<=3?1:0])}
+      else if((e.t==="INSERT"||e.t==="DIMENSION")&&nv<6){const B=blk[e.nb];if(!B)continue;const ins=e.t==="INSERT",sx=ins?e.g41||1:1,sy=ins?e.g42||1:1,a=ins?(e.a0||0)*R:0,c=Math.cos(a),s=Math.sin(a),ix=ins?e.x[0]||0:0,iy=ins?e.y[0]||0:0,ex=ins?esp:1;
+        // bloco → pai: desloca a base, escala, gira, move
+        const A=[c*sx*ex,s*sx,-s*sy*ex,c*sy,0,0];A[4]=ix*ex-(A[0]*B.bx+A[2]*B.by);A[5]=iy-(A[1]*B.bx+A[3]*B.by);
+        const N=[M[0]*A[0]+M[2]*A[1],M[1]*A[0]+M[3]*A[1],M[0]*A[2]+M[2]*A[3],M[1]*A[2]+M[3]*A[3],M[0]*A[4]+M[2]*A[5]+M[4],M[1]*A[4]+M[3]*A[5]+M[5]];usa(B.e,N,l,cor,nv+1)}
+    }};
+  usa(raiz,[1,0,0,1,0,0],null,null,0);ini.push(pos.length);
+  const n=ini.length-1,bb=new Float64Array(n*4),pf=new Float64Array(pos);
+  for(let i=0;i<n;i++){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(let k=ini[i];k<ini[i+1];k+=2){a=Math.min(a,pf[k]);c=Math.max(c,pf[k]);b=Math.min(b,pf[k+1]);d=Math.max(d,pf[k+1])}bb.set([a,b,c,d],i*4)}
+  return {pos:pf,ini:new Uint32Array(ini),lc:new Uint16Array(lc),bb,txs,cores,nomes};
+}
+// moldura do desenho sem deixar um traço perdido longe (origem 0,0, por exemplo) esticar tudo
+function cadCaixa(D){const n=D.ini.length-1,xs=[],ys=[];for(let i=0;i<n;i++)if(D.nomes[D.lc[2*i]].on){const b=D.bb;xs.push((b[4*i]+b[4*i+2])/2);ys.push((b[4*i+1]+b[4*i+3])/2)}
+  D.txs.forEach(t=>{if(D.nomes[t[5]].on){xs.push(t[0]);ys.push(t[1])}});if(!xs.length)return null;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))];
+  return [q(xs,.01),q(ys,.01),q(xs,.99),q(ys,.99)]}
+let dwgP=null;
+async function dwgParaDxf(buf){
+  dwgP=dwgP||(async()=>{const m=await import(new URL("dwg/dwgdxf.js",document.baseURI).href),w=await(await fetch("dwg/dwgdxf_bg.wasm")).arrayBuffer();await m.default({module_or_path:w});return m})();
+  let m;try{m=await dwgP}catch(e){dwgP=null;throw new Error("não consegui abrir o leitor de DWG neste celular")}
+  let r;try{r=m.convertDwgToDxf(new Uint8Array(buf))}catch(e){try{r=m.convertDwgToDxfFailsafe(new Uint8Array(buf)).dxf}catch(e2){dwgP=null;throw new Error("este DWG não abriu. Salve no CAD como DXF ou DWG 2013 e tente de novo")}}
+  return decTexto(r.buffer.slice(r.byteOffset,r.byteOffset+r.byteLength));
+}
+
+// ---------- importar ----------
+function camEhImagem(n){return /\.(tiff?|jpe?g|png)$/i.test(n)}
+async function camImportar(files){
+  const p=proj();if(!p){toast("Abra um projeto primeiro");return}if(R.camOcup)return;
+  files=[...files];const ext=n=>(n.split(".").pop()||"").toLowerCase(),bn=n=>n.replace(/\.[^.]+$/,"").toLowerCase();
+  let alvos=files.filter(f=>camEhImagem(f.name)||/\.(dwg|dxf)$/i.test(f.name));
+  if(!alvos.length){toast(files.some(f=>/\.(ecw|sid)$/i.test(f.name))?"ECW não abre no celular. Exporte a ortofoto em GeoTIFF.":"Escolha uma ortofoto (.tif, ou .jpg com o .jgw) ou uma planta (.dwg ou .dxf)");return}
+  R.camOcup=true;let ok=0,erro="",avisos=[];try{navigator.storage?.persist?.()}catch(e){}
+  for(const f of alvos){const id="c"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),nome=f.name.replace(/\.[^.]+$/,"");
+    const prog=x=>camAviso(`Preparando ${f.name}: ${Math.min(99,Math.round(x*100))}%`);prog(0);await camPausa();
+    try{let c;
+      if(camEhImagem(f.name)){
+        const w=files.find(q=>bn(q.name)===bn(f.name)&&/^(tfw|tifw|jgw|jpgw|jpegw|pgw|pngw|wld)$/.test(ext(q.name))),mw=w?camMundo(await w.text()):null;let m;
+        if(/^tiff?$/i.test(ext(f.name))){m=await tifParaQuadros(f,id,prog);if(!m.gt){if(!mw)throw new Error("esta imagem não tem posição. Exporte como GeoTIFF, ou escolha junto o arquivo .tfw");m.gt=mw}}
+        else{if(!mw)throw new Error("esta imagem não tem posição. Escolha junto o arquivo "+(ext(f.name)==="png"?".pgw":".jgw")+", ou use GeoTIFF");m=await camImagem(f,id,mw,prog)}
+        if(m.src.tipo==="proj")m.src={tipo:"utm",z:zonaAtual(),hemi:hemiAtual(),proj:1};
+        if(!m.alfa&&await camSemBorda(id,m))m.alfa=true;
+        const nv=await camNiveis(id,m,prog);c={id,tipo:"orto",nome,on:true,W:m.W,H:m.H,d:m.d,nv,gt:m.gt,src:m.src};if(m.aviso)avisos.push(m.aviso);
+      }else{
+        const buf=await f.arrayBuffer();const txt=/dwg$/i.test(f.name)?await dwgParaDxf(buf):decTexto(buf);prog(.5);await camPausa();
+        const D=cadLer(txt);if(D.ini.length<2&&!D.txs.length)throw new Error("não achei desenho neste arquivo");prog(.9);await camPausa();
+        const cx=cadCaixa(D);if(!cx)throw new Error("todas as camadas do desenho estão desligadas");await camPor([[id+"/cad",D]]);
+        c={id,tipo:"cad",nome,on:true,cx,src:ehGeo(cx[0],cx[1])&&ehGeo(cx[2],cx[3])?{tipo:"geo"}:{tipo:"utm",z:zonaAtual(),hemi:hemiAtual(),proj:1},off:D.nomes.filter(x=>!x.on).map(x=>x.n)};
+      }
+      const ref=S.conectado?[G.E,G.N]:(p.pontos.length?ptEN(p.pontos[p.pontos.length-1]):null);
+      const longe=()=>{const [a,b,cc,d]=camLimites(c);return ref?Math.hypot((a+cc)/2-ref[0],(b+d)/2-ref[1]):0};
+      if(c.src.proj&&typeof c.src.z==="number"&&longe()>50000){const z=c.src.z;for(const y of [z-1,z+1]){c.src.z=y;if(longe()<50000){avisos.push("o arquivo está no fuso "+y+" e o projeto no "+z+": o app já converteu");break}c.src.z=z}} // obra perto da divisa de fusos
+      if(longe()>50000)avisos.push("atenção: ficou a mais de 50 km daqui; confira o sistema de coordenadas do projeto");
+      p.camadas=(p.camadas||[]).concat([c]);R.camUlt=c.id;ok++;
+    }catch(e){await camLimpar(id);erro=(e&&e.message||String(e));if(/allocation|memory|Invalid string length/i.test(erro))erro="faltou memória no celular para este arquivo"}
+  }
+  R.camOcup=false;camAviso("");salvar();
+  R.camMsg=(erro?"Não abriu: "+erro+". ":"")+(avisos.length?avisos.join(" · "):"");
+  if(ok){camIr(R.camUlt);toast(ok===1?"Camada pronta no mapa":ok+" camadas prontas no mapa")}
+  camLista(true);
+}
+// coordenada da camada → coordenada do projeto
+function camEN(c,E,N){const s=c.src,z=zonaAtual(),h=hemiAtual();if(s.tipo==="geo")return toUTM(N,E,z,h);if(String(s.z)===String(z)&&s.hemi===h)return [E,N];const [la,lo]=fromUTM(E,N,s.z,s.hemi);return toUTM(la,lo,z,h)}
+function camPx(c,x,y){const g=c.gt;return camEN(c,g[0]+x*g[1]+y*g[2],g[3]+x*g[4]+y*g[5])}
+function camLimites(c){const q=c.tipo==="orto"?[[0,0],[c.W,0],[0,c.H],[c.W,c.H]].map(([x,y])=>camPx(c,x,y)):[[c.cx[0],c.cx[1]],[c.cx[2],c.cx[1]],[c.cx[0],c.cx[3]],[c.cx[2],c.cx[3]]].map(([x,y])=>camEN(c,x,y));
+  const xs=q.map(a=>a[0]),ys=q.map(a=>a[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+function camIr(id){const c=(proj()?.camadas||[]).find(x=>x.id===id);if(!c)return;const [a,b,d,e]=camLimites(c);S.seguir=false;S.mapCE=(a+d)/2;S.mapCN=(b+e)/2;S.zoom=Math.max(1,Math.min(2000,Math.max((d-a)/3.4,(e-b)/3.4)));if(S.tela!=="mapa"&&S.tela!=="coleta")go("mapa");else render()}
+
+// ---------- desenho ----------
+// Um canvas só, reaproveitado a cada atualização da tela: não pisca e só redesenha quando o mapa muda.
+const CAM={tiles:new Map(),pend:new Set(),cad:new Map(),cv:null,chave:"",ver:0};
+function camTemMapa(){return (proj()?.camadas||[]).some(c=>c.on)}
+function camPoe(){const f=$("camFO");if(!f)return;if(!CAM.cv){CAM.cv=document.createElement("canvas");CAM.cv.style.cssText="display:block;width:100%;height:100%"}f.appendChild(CAM.cv);camDesenha()}
+let camT=0;function camDepois(){CAM.ver++;if(!camT)camT=requestAnimationFrame(()=>{camT=0;camDesenha()})}
+function camTile(k){const t=CAM.tiles.get(k);if(t){CAM.tiles.delete(k);CAM.tiles.set(k,t);return t}
+  if(t===undefined&&!CAM.pend.has(k)){CAM.pend.add(k);camLer(k).then(b=>b?createImageBitmap(b):null).then(im=>{CAM.tiles.set(k,im);for(const q of CAM.tiles.keys()){if(CAM.tiles.size<=90)break;const v=CAM.tiles.get(q);v&&v.close();CAM.tiles.delete(q)}}).catch(()=>CAM.tiles.set(k,null)).finally(()=>{CAM.pend.delete(k);camDepois()})}
+  return null}
+function camDesenha(){
+  const f=$("camFO"),cv=CAM.cv;if(!f||!cv||!cv.isConnected)return;const W=+f.getAttribute("width"),H=+f.getAttribute("height"),mpp=S.zoom/100,dpr=Math.min(2,window.devicePixelRatio||1);
+  const ls=(proj()?.camadas||[]).filter(c=>c.on).sort((a,b)=>(a.tipo==="cad")-(b.tipo==="cad"));
+  const ch=[S.projAtivo,W,H,mpp,S.mapCE,S.mapCN,zonaAtual(),CAM.ver,ls.map(c=>c.id+(c.off||[]).length)].join("|");if(ch===CAM.chave)return;CAM.chave=ch;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const X=e=>(W/2+(e-S.mapCE)/mpp)*dpr,Y=n=>(H/2-(n-S.mapCN)/mpp)*dpr;
+  const vis=[S.mapCE-W/2*mpp,S.mapCN-H/2*mpp,S.mapCE+W/2*mpp,S.mapCN+H/2*mpp];
+  for(const c of ls){const b=camLimites(c);if(c.tipo==="orto"&&(b[2]<vis[0]||b[0]>vis[2]||b[3]<vis[1]||b[1]>vis[3]))continue;
+    if(c.tipo==="orto"){
+      const o=camPx(c,0,0),q=camPx(c,1000,0),gsd=Math.hypot(q[0]-o[0],q[1]-o[1])/1000*c.d;
+      let k=Math.max(0,Math.min(c.nv,Math.floor(Math.log2(mpp/dpr/gsd)+.4)));
+      const nivel=k=>{const s=CAM_T*c.d*2**k,nx=Math.ceil(c.W/s),ny=Math.ceil(c.H/s);if(nx*ny>4e5)return;
+        // janela visível em pixels do original (aproximação afim, com folga de 1 quadro)
+        const ux=camPx(c,c.W,0),uy=camPx(c,0,c.H),a=(ux[0]-o[0])/c.W,bb=(uy[0]-o[0])/c.H,cc=(ux[1]-o[1])/c.W,d=(uy[1]-o[1])/c.H,D=a*d-bb*cc,ps=[[vis[0],vis[1]],[vis[2],vis[1]],[vis[0],vis[3]],[vis[2],vis[3]]].map(([e,n])=>[(d*(e-o[0])-bb*(n-o[1]))/D,(a*(n-o[1])-cc*(e-o[0]))/D]);
+        const x0=Math.max(0,Math.floor(Math.min(...ps.map(p=>p[0]))/s-.05)),x1=Math.min(nx-1,Math.floor(Math.max(...ps.map(p=>p[0]))/s+.05)),y0=Math.max(0,Math.floor(Math.min(...ps.map(p=>p[1]))/s-.05)),y1=Math.min(ny-1,Math.floor(Math.max(...ps.map(p=>p[1]))/s+.05));
+        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const im=camTile(`${c.id}/${k}/${x}/${y}`);if(!im)continue;const p0=camPx(c,x*s,y*s),p1=camPx(c,(x+1)*s,y*s),p2=camPx(c,x*s,(y+1)*s),ax=X(p0[0]),ay=Y(p0[1]);
+          const f=1+.6/Math.max(8,Math.hypot(X(p1[0])-ax,Y(p1[1])-ay)); // sobrepõe meio pixel para não aparecer emenda
+          g.setTransform((X(p1[0])-ax)/CAM_T*f,(Y(p1[1])-ay)/CAM_T,(X(p2[0])-ax)/CAM_T,(Y(p2[1])-ay)/CAM_T*f,ax,ay);const lw=Math.min(CAM_T,Math.ceil(c.W/c.d/2**k)-x*CAM_T),lh=Math.min(CAM_T,Math.ceil(c.H/c.d/2**k)-y*CAM_T);g.drawImage(im,0,0,lw,lh,0,0,lw,lh)}};
+      if(k<c.nv)nivel(Math.min(c.nv,k+3));nivel(k);g.setTransform(1,0,0,1,0,0);
+    }else{
+      const D=CAM.cad.get(c.id);if(D===undefined){CAM.cad.set(c.id,null);camLer(c.id+"/cad").then(d=>{if(d)CAM.cad.set(c.id,d);camDepois()}).catch(()=>{});continue}if(!D)continue;
+      const off=new Set(c.off||[]),des=D.nomes.map(x=>off.has(x.n)),geo=c.src.tipo==="geo"||String(c.src.z)!==String(zonaAtual())||c.src.hemi!==hemiAtual(),P=geo?(x,y)=>{const q=camEN(c,x,y);return [X(q[0]),Y(q[1])]}:(x,y)=>[X(x),Y(y)];
+      const n=D.ini.length-1,bb=D.bb,porCor=D.cores.map(()=>[]);for(let i=0;i<n;i++){if(des[D.lc[2*i]])continue;if(!geo&&(bb[4*i+2]<vis[0]||bb[4*i]>vis[2]||bb[4*i+3]<vis[1]||bb[4*i+1]>vis[3]||Math.max(bb[4*i+2]-bb[4*i],bb[4*i+3]-bb[4*i+1])<mpp*.4))continue;porCor[D.lc[2*i+1]].push(i)}
+      g.lineWidth=1.2*dpr;g.lineJoin="round";porCor.forEach((l,ci)=>{if(!l.length)return;g.strokeStyle=D.cores[ci];g.beginPath();for(const i of l){for(let k=D.ini[i];k<D.ini[i+1];k+=2){const q=P(D.pos[k],D.pos[k+1]);k===D.ini[i]?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1])}}g.stroke()});
+      let nt=0;for(const t of D.txs){const h=t[2]/mpp;if(h<6||des[t[5]]||!geo&&(t[0]<vis[0]-50*t[2]||t[0]>vis[2]||t[1]<vis[1]-t[2]||t[1]>vis[3]+t[2]))continue;if(++nt>600)break;const q=P(t[0],t[1]);g.save();g.translate(q[0],q[1]);g.rotate(-t[3]);g.font=`${Math.min(h,60)*1.25*dpr}px Barlow, sans-serif`;g.fillStyle=D.cores[t[6]];g.textBaseline=t[7]?"top":"alphabetic";g.fillText(t[4],0,0);g.restore()}
+    }}
+}
+
+// ---------- lista de camadas (botão de fundo do mapa) ----------
+function camLista(abre){
+  const d=$("colOpc");R.camAb=!!abre;d.hidden=!abre;if(!abre){d.innerHTML="";return}
+  const f=S.cfg.fundoMapa||"sat",ls=proj()?.camadas||[];
+  d.innerHTML=`<div class="camF" role="dialog" aria-label="Fundo do mapa e camadas"><div class="split"><h3 style="margin:0">Fundo do mapa</h3><button data-cam="fechar" aria-label="Fechar">✕</button></div>
+    <div class="grid3">${[["sat","Satélite"],["ruas","Ruas"],["grade","Sem fundo"]].map(([v,n])=>`<button class="opt" data-cam="fundo" data-v="${v}" aria-pressed="${f===v}">${n}</button>`).join("")}</div>
+    <h3 style="margin:6px 0 0">Ortofotos e plantas</h3>
+    ${ls.length?ls.map(c=>`<div class="camL"><label class="ck"><input type="checkbox" data-camon="${c.id}" ${c.on?"checked":""}><span><b>${esc(c.nome)}</b><br><span class="muted small">${c.tipo==="orto"?"Ortofoto · "+br(camGsd(c)*100,1)+" cm por pixel":"Planta"}</span></span></label>
+      <div class="camB"><button data-cam="ir" data-id="${c.id}">Ver</button>${c.tipo==="cad"?`<button data-cam="lay" data-id="${c.id}">Camadas</button>`:""}<button data-cam="apagar" data-id="${c.id}">${R.camDel===c.id?"Confirmar":"Apagar"}</button></div>${R.camLay===c.id?camLay(c):""}</div>`).join(""):`<span class="muted small">Coloque a ortofoto do drone ou a planta do projeto no mapa. Funciona sem internet depois de importada.</span>`}
+    ${R.camMsg?`<div class="banner">${esc(R.camMsg)}</div>`:""}
+    <button class="pri" data-cam="importar" ${R.camOcup?"disabled":""}>Importar ortofoto ou planta</button>
+    <span class="muted small">Ortofoto em GeoTIFF (.tif), ou .jpg/.png junto com .jgw/.pgw. Planta em .dwg ou .dxf. Ficam só neste celular, fora do backup.</span></div>`;
+}
+function camGsd(c){const o=camPx(c,0,0),q=camPx(c,1000,0);return Math.hypot(q[0]-o[0],q[1]-o[1])/1000*c.d}
+function camLay(c){const D=CAM.cad.get(c.id);if(!D)return `<span class="muted small">Ligue a planta no mapa para ver as camadas.</span>`;const off=new Set(c.off||[]);
+  return `<div class="camY"><div class="grid2"><button data-cam="laytudo" data-id="${c.id}" data-v="1">Ligar todas</button><button data-cam="laytudo" data-id="${c.id}" data-v="0">Desligar todas</button></div>${D.nomes.map((x,i)=>[x.n,i]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,i])=>`<label class="ck small"><input type="checkbox" data-camlay="${i}" data-id="${c.id}" ${off.has(n)?"":"checked"}> ${esc(n)}</label>`).join("")}</div>`}
+function camEscolher(){const i=$("camArq");i.value="";i.click()}
+document.addEventListener("click",e=>{if(e.target.id==="colOpc"&&R.camAb){camLista(false);return}const b=e.target.closest?.("[data-cam]");if(!b||b.disabled)return;const k=b.dataset.cam,id=b.dataset.id,c=(proj()?.camadas||[]).find(x=>x.id===id);
+  if(k!=="apagar")R.camDel=null;
+  if(k==="fechar"){R.camMsg="";camLista(false);return}
+  if(k==="fundo"){S.cfg.fundoMapa=b.dataset.v;salvar();render();camLista(true);return}
+  if(k==="importar"){R.camMsg="";if(!proj()){toast("Abra um projeto primeiro");return}camEscolher();return}
+  if(!c)return;
+  if(k==="ir"){c.on=true;salvar();camLista(false);camIr(id);return}
+  if(k==="lay"){R.camLay=R.camLay===id?null:id;camLista(true);return}
+  if(k==="laytudo"){const D=CAM.cad.get(id);c.off=b.dataset.v==="1"?[]:D.nomes.map(x=>x.n);salvar();CAM.ver++;camDepois();camLista(true);return}
+  if(k==="apagar"){if(R.camDel!==id){R.camDel=id;camLista(true);return}R.camDel=null;proj().camadas=proj().camadas.filter(x=>x!==c);CAM.cad.delete(id);for(const q of [...CAM.tiles.keys()])if(q.startsWith(id+"/"))CAM.tiles.delete(q);salvar();camLimpar(id);render();camLista(true);toast("Camada apagada")}});
+document.addEventListener("change",e=>{const el=e.target;
+  if(el.id==="camArq"){const fs=[...el.files];if(fs.length)camImportar(fs);return}
+  if(el.dataset?.camon){const c=proj().camadas.find(x=>x.id===el.dataset.camon);if(c){c.on=el.checked;salvar();render()}return}
+  if(el.dataset?.camlay!==undefined){const c=proj().camadas.find(x=>x.id===el.dataset.id),n=CAM.cad.get(c.id).nomes[+el.dataset.camlay].n,o=new Set(c.off||[]);el.checked?o.delete(n):o.add(n);c.off=[...o];salvar();camDepois()}});
+
 // Botão físico de voltar do Android (e o "<" do topo): navega dentro do app em vez de fechar.
 function voltarApp(hw){
   // 1) fecha o que estiver aberto por cima, um nível de cada vez
   if(R.ajuda){ajudaMostrar(null);return}
   if(R.colOpc){colLista(false);return}
+  if(R.camAb){camLista(false);return}
   if(R.dscAb){dscMostra(null);return}
   if(R.dig){R.dig=null;render();return}
   if(S.passos){S.passos=null;render();return}

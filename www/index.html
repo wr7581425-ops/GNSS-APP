@@ -3304,6 +3304,8 @@ document.addEventListener("click",e=>{
   if(S.tela==="projetos"&&(b.dataset.go||b.dataset.aba||b.dataset.tile||b.dataset.sub||b.id==="hBack")&&b.dataset.go!=="projetos"&&obraSuja())toast("Atenção: o projeto tem alterações NÃO salvas");
   if(b.dataset.go){if(b.dataset.go==="sat")R.satDe=S.tela;S.tela=b.dataset.go;exportTxt="";render();return}
   if(b.dataset.aba){S.aba=b.dataset.aba;S.tela="home";S.ferr=null;render();window.scrollTo(0,0);return}
+  if(b.dataset.avab){R.avAb=R.avAb===b.dataset.avab?null:b.dataset.avab;render();
+    if(R.avAb){const n=document.querySelector("[data-avab]");if(n)window.scrollBy({top:n.getBoundingClientRect().top-(document.querySelector("header.top")?.getBoundingClientRect().bottom||0)-12,behavior:"smooth"})}return} // mostra o que abriu, sem ficar atrás do menu de baixo
   if(b.dataset.tile){const t=Object.values(TILES).flat().find(x=>x[0]===b.dataset.tile);if(t)t[4]();return}
   if(b.dataset.ptdel!==undefined){S.ptAberto=null;S.ptApagar=null;const p=proj();const x=p.pontos[+b.dataset.ptdel];ptsTirar((_,i)=>i===+b.dataset.ptdel);salvar();render();toast(x.nome+" apagado");return}
   if(b.dataset.sub){S.tela="receptor";S.sub=b.dataset.sub;render();return}

@@ -26,4 +26,6 @@ import shutil
 shutil.copy(raiz / "src" / "hgeoHNOR2020.gtx", raiz / "www" / "hgeoHNOR2020.gtx")
 # leitor de DWG (dwgdxf/acadrust, licença MIT em src/dwg/LICENSE.txt)
 shutil.copytree(raiz / "src" / "dwg", raiz / "www" / "dwg", dirs_exist_ok=True)
+# leitor de PDF (pdf.js 4.10.38, licença Apache 2.0 em src/pdf/LICENSE.txt)
+shutil.copytree(raiz / "src" / "pdf", raiz / "www" / "pdf", dirs_exist_ok=True)
 print("www/index.html montado")

@@ -5129,6 +5129,80 @@ async function camImagem(file,id,gt,prog){ // JPG/PNG com arquivo de posição
   return {W,H,d,Wd,Hd,alfa,gt,src:{tipo:geo?"geo":"proj"},aviso:geo?"":"usei o sistema de coordenadas do projeto"};
 }
 
+// ---------- PDF georreferenciado (como no Avenza): página inteira vira imagem no lugar certo ----------
+// Lê a posição escrita no próprio arquivo: padrão ISO 32000 (VP/Measure/GEO) e o antigo TerraGo (LGIDict). Sem posição, não abre.
+function pdfValor(s,p=0){ // um valor do PDF a partir da posição p → [valor, próxima posição]; nomes viram "/X" e referências {ref:n}
+  const br_=/[\x00\t\n\f\r ]/,del=/[\x00\t\n\f\r ()<>[\]{}/%]/;
+  const pula=()=>{for(;;){while(p<s.length&&br_.test(s[p]))p++;if(s[p]==="%"){while(p<s.length&&s[p]!=="\n"&&s[p]!=="\r")p++}else return}};
+  const val=()=>{pula();const c=s[p];
+    if(c==="<"&&s[p+1]==="<"){p+=2;const o={};for(;;){pula();if(p>=s.length)return o;if(s[p]===">"){p+=2;return o}const k=val();if(typeof k!=="string"||k[0]!=="/")return o;o[k.slice(1)]=val()}}
+    if(c==="["){p++;const a=[];for(;;){pula();if(p>=s.length)return a;if(s[p]==="]"){p++;return a}a.push(val())}}
+    if(c==="("){let n=1,t="";p++;while(p<s.length&&n){const d=s[p++];if(d==="\\"){t+=s[p++]||""}else{if(d==="(")n++;if(d===")"&&!--n)break;t+=d}}return {txt:t}}
+    if(c==="<"){const q=s.indexOf(">",p),h=s.slice(p+1,q).replace(/\s/g,"");p=q+1;let t="";for(let i=0;i<h.length;i+=2)t+=String.fromCharCode(parseInt(h.substr(i,2).padEnd(2,"0"),16));return {txt:t}}
+    if(c==="/"){const i=p++;while(p<s.length&&!del.test(s[p]))p++;return s.slice(i,p)}
+    const i=p;while(p<s.length&&!del.test(s[p]))p++;if(p===i){p++;return null}const t=s.slice(i,p);
+    if(/^\d+$/.test(t)){const m=/^[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+R(?![A-Za-z])/.exec(s.slice(p,p+30));if(m){p+=m[0].length;return {ref:+t}}}
+    return t==="true"?true:t==="false"?false:t==="null"?null:isNaN(+t)?t:+t};
+  return [val(),p]}
+async function pdfPosicao(buf){ // → {pag, un, vps:[{caixa, pares:[[x,y,lat,lon]], sis}], lgi}
+  const s=new TextDecoder("latin1").decode(buf),end={},emb={},memo={};let m;
+  const re=/(?:^|[^\d])(\d+)[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+obj\b/g;while((m=re.exec(s)))end[m[1]]=m.index+m[0].length;
+  if(/\/Encrypt[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+R/.test(s))throw new Error("este PDF está protegido por senha. Exporte sem proteção");
+  const u8=new Uint8Array(buf);
+  for(const n in end){const cab=s.slice(end[n],end[n]+600);if(!/\/Type[\x00\t\n\f\r ]*\/ObjStm/.test(cab))continue;
+    const [d,p]=pdfValor(s,end[n]);let i=s.indexOf("stream",p-1);if(i<0)continue;i+=6;if(s[i]==="\r")i++;if(s[i]==="\n")i++;
+    let L=typeof d.Length==="number"?d.Length:d.Length?.ref&&end[d.Length.ref]?pdfValor(s,end[d.Length.ref])[0]:NaN;if(!(L>0))L=s.indexOf("endstream",i)-i;
+    let t;const f=Array.isArray(d.Filter)?d.Filter[0]:d.Filter;if(f&&f!=="/FlateDecode")continue;
+    try{t=f?await pdfInflar(u8.subarray(i,i+L)):s.slice(i,i+L)}catch(e){continue}
+    const cb=t.slice(0,d.First).trim().split(/\s+/).map(Number);for(let k=0;k+1<cb.length;k+=2)if(!(cb[k] in end)||end[cb[k]]<end[n])emb[cb[k]]=[t,d.First+cb[k+1]]}
+  const obj=n=>{if(n in memo)return memo[n];memo[n]=null;const e=emb[n];return memo[n]=e?pdfValor(e[0],e[1])[0]:end[n]!=null?pdfValor(s,end[n])[0]:null},r=v=>{let k=0;while(v&&typeof v==="object"&&"ref" in v&&k++<20)v=obj(v.ref);return v},nums=v=>(r(v)||[]).map(x=>+(r(x)?.txt??r(x)));
+  let raizes=[];const rr=/\/Root[\x00\t\n\f\r ]+(\d+)[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+R/g;while((m=rr.exec(s)))raizes.push(+m[1]);
+  const pags=[],vis=new Set(),anda=(v,her)=>{const o=r(v);if(!o||vis.has(o)||pags.length>5000)return;vis.add(o);const h={...her,...(o.VP?{VP:o.VP}:{})};if(o.Kids)(r(o.Kids)||[]).forEach(k=>anda(k,h));else pags.push({...h,...o})};
+  for(const n of raizes.reverse()){const c=r({ref:n});if(c?.Pages){anda(c.Pages,{});if(pags.length)break}}
+  let com=0,achou=null;
+  for(let i=0;i<pags.length;i++){const P=pags[i],vps=[];
+    for(const v0 of [].concat(r(P.VP)||[])){const v=r(v0),me=r(v?.Measure);if(!me||me.Subtype!=="/GEO"||!me.GPTS)continue;const bb=nums(v.BBox||P.MediaBox),g=nums(me.GPTS),l=me.LPTS?nums(me.LPTS):[0,0,0,1,1,1,1,0],gc=r(me.GCS)||{},pares=[];
+      for(let k=0;k+1<Math.min(g.length,l.length);k+=2)pares.push([bb[0]+l[k]*(bb[2]-bb[0]),bb[1]+l[k+1]*(bb[3]-bb[1]),g[k],g[k+1]]);
+      const wkt=String(r(gc.WKT)?.txt||""),sis={epsg:+r(gc.EPSG)||0,wkt};if(pares.length>=3&&!pares.flat().some(isNaN))vps.push({area:Math.abs((bb[2]-bb[0])*(bb[3]-bb[1])),pares,sis})}
+    let lg=null;for(const x0 of [].concat(r(P.LGIDict)||[])){const x=r(x0);if(!x||!(x.CTM||x.Registration))continue;const pj=r(x.Projection)||{},tx=v=>{const q=r(v);return q==null?"":String(q.txt??q)},nl=nums(x.Neatline||[]),ar=nl.length>=6?(Math.max(...nl.filter((_,k)=>k%2<1))-Math.min(...nl.filter((_,k)=>k%2<1))):1;
+      const q={ctm:x.CTM?nums(x.CTM):null,reg:x.Registration?(r(x.Registration)||[]).map(nums):null,tipo:tx(pj.ProjectionType).toUpperCase(),zona:+tx(pj.Zone),hemi:tx(pj.Hemisphere).toUpperCase(),dat:typeof r(pj.Datum)==="object"&&!r(pj.Datum)?.txt?tx((r(pj.Datum)||{}).Description):tx(pj.Datum),area:ar};if(!lg||ar>lg.area)lg=q}
+    if(vps.length||lg){com++;if(!achou)achou={pag:i+1,vps:vps.sort((a,b)=>b.area-a.area),lgi:lg}}}
+  return achou&&{...achou,com,total:pags.length}}
+async function pdfInflar(b){if(typeof DecompressionStream==="undefined")throw new Error("atualize o Android System WebView na Play Store para abrir este arquivo");
+  const rd=new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(),d=new TextDecoder("latin1");let t="";try{for(;;){const {done,value}=await rd.read();if(done)break;t+=d.decode(value)}}catch(e){if(!t)throw e}return t}
+// melhor plano (mínimos quadrados) que leva x,y da página para E,N
+function afim(ps){const n=ps.length,mx=ps.reduce((a,p)=>a+p[0],0)/n,my=ps.reduce((a,p)=>a+p[1],0)/n,mE=ps.reduce((a,p)=>a+p[2],0)/n,mN=ps.reduce((a,p)=>a+p[3],0)/n;let xx=0,xy=0,yy=0,xE=0,yE=0,xN=0,yN=0;
+  for(const [x0,y0,E0,N0] of ps){const x=x0-mx,y=y0-my,E=E0-mE,N=N0-mN;xx+=x*x;xy+=x*y;yy+=y*y;xE+=x*E;yE+=y*E;xN+=x*N;yN+=y*N}
+  const D=xx*yy-xy*xy;if(!(Math.abs(D)>1e-9*xx*yy))return null;const a=(xE*yy-yE*xy)/D,b=(yE*xx-xE*xy)/D,c=(xN*yy-yN*xy)/D,d=(yN*xx-xN*xy)/D,g=[mE-a*mx-b*my,a,b,mN-c*mx-d*my,c,d];
+  g.erro=Math.max(...ps.map(p=>Math.hypot(g[0]+a*p[0]+b*p[1]-p[2],g[3]+c*p[0]+d*p[1]-p[3])));return g}
+function pdfAfim(pos){ // página (pontos do PDF) → UTM do lugar
+  const velho=t=>/SAD[\s_-]*(19)?69|SOUTH[\s_]AMERICAN|^SAN$|C[ÓO]RREGO|ALEGRE|ARATU|NAD[\s_-]*27|NORTH_AMERICAN_(DATUM_)?1927/i.test(t),erroDat=()=>new Error("este PDF está em outro datum (SAD 69 ou parecido), e abriria no lugar errado. Exporte de novo em SIRGAS 2000");
+  const v=pos.vps[0];
+  if(v){if(velho(v.sis.wkt)||[4618,4225,4208,4267].includes(v.sis.epsg)||v.sis.epsg>=29168&&v.sis.epsg<=29195||v.sis.epsg>=22521&&v.sis.epsg<=22525)throw erroDat();
+    const la=v.pares.reduce((a,p)=>a+p[2],0)/v.pares.length,lo=v.pares.reduce((a,p)=>a+p[3],0)/v.pares.length;if(Math.abs(la)>84||Math.abs(lo)>180)throw new Error("a posição escrita neste PDF não é válida");
+    const e=v.sis.epsg,zw=/zone[ _]?(\d+)/i.exec(v.sis.wkt),z=e>=31977&&e<=31985?e-31960:e>=32701&&e<=32760?e-32700:e>=32601&&e<=32660?e-32600:zw?+zw[1]:zonaDe(lo),h=la<0?"S":"N",g=afim(v.pares.map(p=>[p[0],p[1],...toUTM(p[2],p[3],z,h)]));
+    if(!g)throw new Error("a posição escrita neste PDF não é válida");return {g,src:{tipo:"utm",z,hemi:h}}}
+  const l=pos.lgi;if(velho(l.dat))throw erroDat();const geo=l.tipo==="GEOGRAPHIC",utm=l.tipo==="UT"&&l.zona>=1&&l.zona<=60;if(!geo&&!utm)throw new Error("este PDF usa uma projeção que o app não lê. Exporte em UTM, SIRGAS 2000");
+  let ps=null;if(l.ctm?.length===6&&!l.ctm.some(isNaN)){const c=l.ctm;ps=[[0,0],[600,0],[0,600],[600,600]].map(([x,y])=>[x,y,c[0]*x+c[2]*y+c[4],c[1]*x+c[3]*y+c[5]])}else ps=l.reg;
+  if(geo){const la=ps[0][3],lo=ps[0][2],z=zonaDe(lo),h=la<0?"S":"N";return {g:afim(ps.map(p=>[p[0],p[1],...toUTM(p[3],p[2],z,h)])),src:{tipo:"utm",z,hemi:h}}}
+  const g=afim(ps);if(!g)throw new Error("a posição escrita neste PDF não é válida");return {g,src:{tipo:"utm",z:l.zona,hemi:l.hemi==="N"?"N":"S"}}}
+let pdfP=null;
+async function pdfParaQuadros(file,id,prog){
+  const buf=await file.arrayBuffer(),pos=await pdfPosicao(buf);if(!pos)throw new Error("este PDF não tem coordenadas, então o app não sabe onde ele fica. Exporte do CAD ou do QGIS como PDF georreferenciado (GeoPDF)");
+  const {g,src}=pdfAfim(pos),base=u=>new URL("pdf/"+u,document.baseURI).href;prog(.05);await camPausa();
+  pdfP=pdfP||import(base("pdf.js")).then(m=>{m.GlobalWorkerOptions.workerSrc=base("pdf.worker.js");return m});let L;try{L=await pdfP}catch(e){pdfP=null;throw new Error("não consegui abrir o leitor de PDF. Atualize o Android System WebView na Play Store")}
+  const tar=L.getDocument({data:new Uint8Array(buf),standardFontDataUrl:base("fontes/"),isEvalSupported:false,verbosity:0});let doc;try{doc=await tar.promise}catch(e){throw new Error(/password/i.test(e.name+e.message)?"este PDF está protegido por senha. Exporte sem proteção":"este PDF não abriu. Exporte de novo e tente outra vez")}
+  try{const pg=await doc.getPage(pos.pag),v1=pg.getViewport({scale:1}),k=Math.min(200/72,Math.sqrt(48e6/(v1.width*v1.height)),16000/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:k}),W=Math.ceil(vp.width),H=Math.ceil(vp.height),F=CAM_T*Math.max(1,Math.min(4,Math.floor(8e6/W/CAM_T)));
+    for(let y0=0;y0<H;y0+=F){const h=Math.min(F,H-y0),cv=camTela(W,h),c=cv.getContext("2d",{alpha:false});c.fillStyle="#fff";c.fillRect(0,0,W,h);
+      await pg.render({canvasContext:c,viewport:vp,transform:[1,0,0,1,0,-y0],background:"#fff"}).promise;
+      for(let y=0;y*CAM_T<h;y++){const l=[];for(let x=0;x*CAM_T<W;x++){const q=camTela(CAM_T,CAM_T),qc=q.getContext("2d");qc.fillStyle="#fff";qc.fillRect(0,0,CAM_T,CAM_T);qc.drawImage(cv,-x*CAM_T,-y*CAM_T);l.push([`${id}/0/${x}/${y0/CAM_T+y}`,await camComprime(q,false)])}await camPor(l)}
+      cv.width=cv.height=0;prog(.05+.8*Math.min(1,(y0+F)/H));await camPausa()}
+    // pixel da imagem → ponto do PDF → UTM
+    const t=vp.transform,D=t[0]*t[3]-t[1]*t[2],i=[t[3]/D,-t[1]/D,-t[2]/D,t[0]/D],x0=-(i[0]*t[4]+i[2]*t[5]),y0=-(i[1]*t[4]+i[3]*t[5]);
+    const gt=[g[0]+g[1]*x0+g[2]*y0,g[1]*i[0]+g[2]*i[1],g[1]*i[2]+g[2]*i[3],g[3]+g[4]*x0+g[5]*y0,g[4]*i[0]+g[5]*i[1],g[4]*i[2]+g[5]*i[3]],gsd=Math.hypot(gt[1],gt[4]);
+    return {W,H,d:1,Wd:W,Hd:H,alfa:false,gt,src,pdf:1,aviso:[g.erro>Math.max(2,5*gsd)?`a posição escrita neste PDF tem erro de até ${br(g.erro,1)} m`:"",pos.com>1?`o PDF tem ${pos.com} páginas com posição; abri a ${pos.pag}`:""].filter(Boolean).join("; ")}}
+  finally{tar.destroy()}}
+
 // ---------- Planta DWG / DXF ----------
 function dxfPares(txt,cb){let p=0;const n=txt.length;const lin=()=>{let q=txt.indexOf("\n",p);if(q<0)q=n;let f=q;if(f>p&&txt.charCodeAt(f-1)===13)f--;const s=txt.slice(p,f);p=q+1;return s};while(p<n){const g=+lin();if(p>n)break;cb(g,lin())}}
 function aciCor(i){i=Math.abs(i);if(i===7||i===0||i>=256)return "#FFFFFF";if(i<10)return ["","#FF3B3B","#FFFF00","#00FF00","#00FFFF","#5B7BFF","#FF00FF","","#9AA3AE","#C8CDD3"][i];if(i>=250){const v=[70,100,130,160,200,255][i-250];return `rgb(${v},${v},${v})`}
@@ -5193,23 +5267,24 @@ async function dwgParaDxf(buf){
 }
 
 // ---------- importar ----------
-function camEhImagem(n){return /\.(tiff?|jpe?g|png)$/i.test(n)}
+function camEhImagem(n){return /\.(tiff?|jpe?g|png|pdf)$/i.test(n)}
 async function camImportar(files){
   const p=proj();if(!p){toast("Abra um projeto primeiro");return}if(R.camOcup)return;
   files=[...files];const ext=n=>(n.split(".").pop()||"").toLowerCase(),bn=n=>n.replace(/\.[^.]+$/,"").toLowerCase();
   let alvos=files.filter(f=>camEhImagem(f.name)||/\.(dwg|dxf)$/i.test(f.name));
-  if(!alvos.length){toast(files.some(f=>/\.(ecw|sid)$/i.test(f.name))?"ECW não abre no celular. Exporte a ortofoto em GeoTIFF.":"Escolha uma ortofoto (.tif, ou .jpg com o .jgw) ou uma planta (.dwg ou .dxf)");return}
+  if(!alvos.length){toast(files.some(f=>/\.(ecw|sid)$/i.test(f.name))?"ECW não abre no celular. Exporte a ortofoto em GeoTIFF.":"Escolha uma ortofoto (.tif, ou .jpg com o .jgw) ou uma planta (.pdf com coordenadas, .dwg ou .dxf)");return}
   R.camOcup=true;let ok=0,erro="",avisos=[];try{navigator.storage?.persist?.()}catch(e){}
   for(const f of alvos){const id="c"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),nome=f.name.replace(/\.[^.]+$/,"");
     const prog=x=>camAviso(`Preparando ${f.name}: ${Math.min(99,Math.round(x*100))}%`);prog(0);await camPausa();
     try{let c;
       if(camEhImagem(f.name)){
         const w=files.find(q=>bn(q.name)===bn(f.name)&&/^(tfw|tifw|jgw|jpgw|jpegw|pgw|pngw|wld)$/.test(ext(q.name))),mw=w?camMundo(await w.text()):null;let m;
-        if(/^tiff?$/i.test(ext(f.name))){m=await tifParaQuadros(f,id,prog);if(!m.gt){if(!mw)throw new Error("esta imagem não tem posição. Exporte como GeoTIFF, ou escolha junto o arquivo .tfw");m.gt=mw}}
+        if(ext(f.name)==="pdf")m=await pdfParaQuadros(f,id,prog);
+        else if(/^tiff?$/i.test(ext(f.name))){m=await tifParaQuadros(f,id,prog);if(!m.gt){if(!mw)throw new Error("esta imagem não tem posição. Exporte como GeoTIFF, ou escolha junto o arquivo .tfw");m.gt=mw}}
         else{if(!mw)throw new Error("esta imagem não tem posição. Escolha junto o arquivo "+(ext(f.name)==="png"?".pgw":".jgw")+", ou use GeoTIFF");m=await camImagem(f,id,mw,prog)}
         if(m.src.tipo==="proj")m.src={tipo:"utm",z:zonaFixa(),hemi:hemiAtual(),proj:1};
-        if(!m.alfa&&await camSemBorda(id,m))m.alfa=true;
-        const nv=await camNiveis(id,m,prog);c={id,tipo:"orto",nome,on:true,W:m.W,H:m.H,d:m.d,nv,gt:m.gt,src:m.src};if(m.aviso)avisos.push(m.aviso);
+        if(!m.pdf&&!m.alfa&&await camSemBorda(id,m))m.alfa=true;
+        const nv=await camNiveis(id,m,prog);c={id,tipo:"orto",...(m.pdf?{pdf:1}:{}),nome,on:true,W:m.W,H:m.H,d:m.d,nv,gt:m.gt,src:m.src};if(m.aviso)avisos.push(m.aviso);
       }else{
         const buf=await f.arrayBuffer();const txt=/dwg$/i.test(f.name)?await dwgParaDxf(buf):decTexto(buf);prog(.5);await camPausa();
         const D=cadLer(txt);if(D.ini.length<2&&!D.txs.length)throw new Error("não achei desenho neste arquivo");prog(.9);await camPausa();
@@ -5284,11 +5359,11 @@ function camLista(abre){
   d.innerHTML=`<div class="camF" role="dialog" aria-label="Fundo do mapa e camadas"><div class="split"><h3 style="margin:0">Fundo do mapa</h3><button data-cam="fechar" aria-label="Fechar">✕</button></div>
     <div class="grid3">${[["sat","Satélite"],["ruas","Ruas"],["grade","Sem fundo"]].map(([v,n])=>`<button class="opt" data-cam="fundo" data-v="${v}" aria-pressed="${f===v}">${n}</button>`).join("")}</div>
     <h3 style="margin:6px 0 0">Ortofotos e plantas</h3>
-    ${ls.length?ls.map(c=>`<div class="camL"><label class="ck"><input type="checkbox" data-camon="${c.id}" ${c.on?"checked":""}><span><b>${esc(c.nome)}</b><br><span class="muted small">${c.tipo==="orto"?"Ortofoto · "+br(camGsd(c)*100,1)+" cm por pixel":"Planta"}</span></span></label>
+    ${ls.length?ls.map(c=>`<div class="camL"><label class="ck"><input type="checkbox" data-camon="${c.id}" ${c.on?"checked":""}><span><b>${esc(c.nome)}</b><br><span class="muted small">${c.tipo==="orto"?(c.pdf?"PDF":"Ortofoto")+" · "+br(camGsd(c)*100,1)+" cm por pixel":"Planta"}</span></span></label>
       <div class="camB"><button data-cam="ir" data-id="${c.id}">Ver</button>${c.tipo==="cad"?`<button data-cam="lay" data-id="${c.id}">Camadas</button>`:""}<button data-cam="apagar" data-id="${c.id}">${R.camDel===c.id?"Confirmar":"Apagar"}</button></div>${R.camLay===c.id?camLay(c):""}</div>`).join(""):`<span class="muted small">Coloque a ortofoto do drone ou a planta do projeto no mapa. Funciona sem internet depois de importada.</span>`}
     ${R.camMsg?`<div class="banner">${esc(R.camMsg)}</div>`:""}
     <button class="pri" data-cam="importar" ${R.camOcup?"disabled":""}>Importar ortofoto ou planta</button>
-    <span class="muted small">Ortofoto em GeoTIFF (.tif), ou .jpg/.png junto com .jgw/.pgw. Planta em .dwg ou .dxf. Ficam só neste celular, fora do backup.</span></div>`;
+    <span class="muted small">Ortofoto em GeoTIFF (.tif), ou .jpg/.png junto com .jgw/.pgw. Planta em .pdf com coordenadas (como no Avenza), .dwg ou .dxf. Ficam só neste celular, fora do backup.</span></div>`;
 }
 function camGsd(c){const o=camPx(c,0,0),q=camPx(c,1000,0);return Math.hypot(q[0]-o[0],q[1]-o[1])/1000*c.d}
 function camLay(c){const D=CAM.cad.get(c.id);if(!D)return `<span class="muted small">Ligue a planta no mapa para ver as camadas.</span>`;const off=new Set(c.off||[]);

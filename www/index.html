@@ -1718,6 +1718,49 @@ function alturaVertical(){
 function rnAtiva(){const r=proj()?.rn;return !!(r&&r.ativo)}
 function rnOff(){const r=proj()?.rn;return r&&r.ativo?(+r.off||0):0}
 function cotaTerreno(){return hBase()+rnOff()}
+// ---- RN nos pontos já levantados: a conta parte sempre da cota sem RN, então repetir, trocar ou desligar nunca soma duas vezes ----
+const rnMedido=x=>!["PROJ","CALC"].includes(x.st)&&(x.hElip!=null||!!x.estaq||x.h_rms>0)&&isFinite(x.h); // só o que foi medido em campo; importado e calculado ficam de fora
+function rnFalta(p,nome,off){ // pontos medidos que ainda não estão nesta RN (nome null = cota do GNSS) e quanto cada um muda
+  const tp=tipoCota(),L=[];
+  for(const x of p?.pontos||[]){if(!rnMedido(x))continue;const a=+x.rnOff||0;
+    if(nome===null&&!x.rn)continue;
+    const tr=x.cotaTipo&&x.cotaTipo!==tp&&x.lat!=null?ondCota(x.lat,x.lon,x.sep,x.cotaTipo)-ondCota(x.lat,x.lon,x.sep,tp):0;
+    const d=off-a+tr;if(Math.abs(d)<.0005&&(x.rn||null)===nome)continue;L.push({x,d,tp:x.cotaTipo?tp:undefined})}
+  return L}
+function rnPassar(p,nome,off){const L=rnFalta(p,nome,off);if(!L.length)return 0;
+  for(const x of p.pontos)delete x.rnAnt;
+  for(const {x,d,tp} of L){x.rnAnt={d,rn:x.rn,off:x.rnOff,tp:x.cotaTipo};x.h+=d;if(x.estaq&&isFinite(x.estaq.dH))x.estaq.dH=+(x.estaq.dH+d).toFixed(4);
+    if(nome===null){delete x.rn;delete x.rnOff}else{x.rn=nome;x.rnOff=off}if(tp)x.cotaTipo=tp}
+  exportTxt="";R_EXP=null;salvar();return L.length}
+function rnDesfazer(p){let n=0;for(const x of p?.pontos||[]){const a=x.rnAnt;if(!a)continue;x.h-=a.d;if(x.estaq&&isFinite(x.estaq.dH))x.estaq.dH=+(x.estaq.dH-a.d).toFixed(4);
+    if(a.rn){x.rn=a.rn;x.rnOff=a.off}else{delete x.rn;delete x.rnOff}if(a.tp)x.cotaTipo=a.tp;delete x.rnAnt;n++}
+  exportTxt="";R_EXP=null;salvar();return n}
+const rnSin=d=>(d>0?"+":d<0?"−":"")+br(Math.abs(d),3)+" m",rnPl=(n,a="ponto",b="pontos")=>n+" "+(n===1?a:b);
+function rnPergunta(desl){ // desl: a RN acabou de ser desligada
+  const p=proj(),r=p?.rn;if(!p||!r)return;const L=rnFalta(p,desl?null:r.nome,desl?0:+r.off||0);if(!L.length)return;
+  const G_=new Map();for(const {x,d} of L){const k=d.toFixed(2);const g=G_.get(k)||{n:0,d,rn:x.rn};g.n++;G_.set(k,g)}
+  const gs=[...G_.values()].sort((a,b)=>b.n-a.n),v=viaPonto(),ini=+S.baseInicio||0,fora=desl?0:L.filter(({x})=>x.st==="CEL"||(x.via||null)!==v||!x.via&&ini&&new Date(x.quando).getTime()<ini).length,parados=p.pontos.filter(x=>!rnMedido(x)).length,ex=L[0];
+  R.rnDesl=!!desl;
+  folha(`<b style="font-size:18px;line-height:1.35">${desl?`${L.length===1?"1 ponto está":L.length+" pontos estão"} com a cota da RN. Voltar ${L.length===1?"esse ponto":"todos"} para a cota do GNSS?`:`Você já levantou ${rnPl(L.length)} com outra cota. Passar ${L.length===1?"esse ponto":"todos"} para a elevação da ${esc(r.nome)}?`}</b>
+    <div class="card" style="gap:6px">${gs.slice(0,4).map(g=>`<div class="kv"><span>${gs.length>1?rnPl(g.n):"Mudança na cota"}</span><b class="m">${rnSin(g.d)}</b></div>`).join("")}${gs.length>4?`<span class="muted small">e outras ${gs.length-4} diferenças</span>`:""}
+      <div class="kv"><span>Exemplo: ponto ${esc(ex.x.nome)}</span><b class="m">${br(ex.x.h,3)} › ${br(ex.x.h+ex.d,3)}</b></div></div>
+    ${fora?`<span class="small" style="color:var(--float)">Atenção: ${rnPl(fora,"ponto foi medido","pontos foram medidos")} com outra base, outra correção ou pelo GPS do celular. Para ${fora===1?"ele":"eles"} a diferença pode não ser a mesma. Confira a cota em um ponto conhecido.</span>`:""}
+    ${!desl&&r.st&&!["FIX","RTX"].includes(r.st)?`<span class="small" style="color:var(--float)">Atenção: a RN foi medida sem FIX (${esc(r.st)}). O melhor é medir de novo antes de ajustar.</span>`:""}
+    <button class="pri" style="min-height:54px" data-rnp="sim">${desl?`Sim, voltar ${rnPl(L.length)} ao GNSS`:`Sim, ajustar ${rnPl(L.length)}`}</button>
+    <button style="min-height:54px" data-rnp="nao">${desl?"Não, deixar como estão":"Não, só daqui para frente"}</button>
+    <span class="muted small">E e N não mudam. Dá para desfazer em Ajuste de cota (RN).${parados?` ${parados===1?"1 ponto de projeto, importado ou calculado não muda.":parados+" pontos de projeto, importados ou calculados não mudam."}`:""}</span>`,desl?"RN desligada":"Pontos já levantados")}
+document.addEventListener("click",e=>{const k=e.target.closest?.("[data-rnp]")?.dataset.rnp;if(!k)return;const p=proj(),r=p?.rn;
+  if(k==="abrir"){rnPergunta(!r?.ativo);return}
+  if(k==="desfazer"){const n=rnDesfazer(p);bip("ok");render();toast(`${rnPl(n,"ponto voltou","pontos voltaram")} à cota de antes`);return}
+  folha(null);if(k==="sim"&&r){const n=rnPassar(p,R.rnDesl?null:r.nome,R.rnDesl?0:+r.off||0);bip("ok");render();toast(`Cota ajustada em ${rnPl(n)}`)}else render()});
+function rnPontosCard(){const p=proj(),r=p?.rn;if(!r)return "";const at=!!r.ativo,L=rnFalta(p,at?r.nome:null,at?+r.off||0:0),m=p.pontos.filter(rnMedido).length,u=p.pontos.filter(x=>x.rnAnt).length;if(!m||!L.length&&!u&&!at)return "";
+  return `<section class="card"><h3>Pontos já levantados</h3><div class="kv"><span>${at?"Na cota desta RN":"Na cota do GNSS"}</span><b>${m-L.length} de ${m}</b></div>
+    ${L.length?`<span class="small" style="color:var(--float)">${L.length===1?"1 ponto está":L.length+" pontos estão"} em outro nível. Volume e declividade com os dois níveis misturados saem errados.</span><button class="pri" data-rnp="abrir">${at?"Ajustar para esta RN":"Voltar à cota do GNSS"}</button>`:""}
+    ${u?`<button data-rnp="desfazer">Desfazer o último ajuste (${rnPl(u)})</button>`:""}</section>`}
+// texto do relatório: diz a verdade ponto a ponto, não pelo botão da RN
+function rnResumo(P){const M=P.filter(rnMedido),g=new Map();for(const x of M){const k=x.rn?x.rn+"|"+(+x.rnOff||0).toFixed(3):"";g.set(k,(g.get(k)||0)+1)}
+  if(!M.length||g.size===1&&g.has(""))return "";const nm=k=>k?`${/^RN/i.test(k)?"":"RN "}${k.split("|")[0]} (${+k.split("|")[1]>=0?"+":""}${k.split("|")[1]} m)`:"sem RN (cota GNSS)";
+  return g.size===1?`Cotas medidas referidas à ${nm([...g.keys()][0])}`:"ATENÇÃO, níveis diferentes: "+[...g].map(([k,n])=>`${n} ${n===1?"ponto":"pontos"} ${k?"na ":""}${nm(k)}`).join("; ")}
 function rnBanner(){const r=proj()?.rn;if(!r||!r.ativo)return "";
   return `<div role="alert" style="position:sticky;top:0;z-index:20;margin:-6px 0 4px;padding:10px 12px;border-radius:10px;background:repeating-linear-gradient(45deg,#7A1F1F,#7A1F1F 10px,#962626 10px,#962626 20px);border:2px solid #FF6B5E;color:#fff;font-weight:800;font-size:14px;line-height:1.35">⚠ RN-REF ATIVA · cotas relativas à RN <span class="m">${esc(r.nome||"")}</span> (${r.off>=0?"+":""}${br(r.off,3)} m). As coordenadas E/N não mudam. <button style="min-height:30px;font-size:12px;padding:0 10px;margin-left:6px;background:#fff;color:#7A1F1F;border:0" data-go="rnref">Ver</button></div>`}
 function vRnRef(){
@@ -1728,6 +1771,7 @@ function vRnRef(){
     <div class="grid2"><div class="kv"><span>RN</span><b class="m">${esc(r.nome||"—")}</b></div><div class="kv"><span>Cota da RN</span><b class="m">${br(r.cota,3)} m</b></div>
     <div class="kv"><span>Diferença aplicada</span><b class="m">${r.off>=0?"+":""}${br(r.off,3)} m</b></div><div class="kv"><span>Definida em</span><b style="font-size:14px">${r.quando?new Date(r.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"}</b></div></div>
     <button data-act="rnDesligar" style="border-color:var(--bad);color:var(--bad-tx)">Desligar RN-REF (voltar às cotas do GNSS)</button></section>`:""}
+  ${rnPontosCard()}
   <section class="card"><h3>${r.ativo?"Redefinir a RN":"Definir a RN"}</h3>
     <div class="grid2"><label class="f">Nome da RN<input data-bind="rnNome" value="${esc(S.rnNome||r.nome||"RN-01")}"></label>
     <label class="f">Cota da RN na obra (m)<input class="m" inputmode="decimal" data-bind="rnCota" value="${esc(S.rnCota||"")}" placeholder="ex.: 100,000"></label></div>
@@ -1815,7 +1859,7 @@ function viaPonto(){return G.rtx?"rtx":S.corrLigada?S.correcaoAtiva||null:null}
 function pontosBase(){
   const t=S.baseInicio,fim=Math.min(...(S.basesAnt||[]).map(b=>b.inicio).filter(x=>x>t));
   const l=(proj()?.pontos||[]).filter(p=>{const q=new Date(p.quando).getTime();return q>=t&&q<fim}),sel=l.filter(p=>!["ntrip","rtx"].includes(p.via)&&p.st!=="PROJ");
-  return {sel,fora:l.length-sel.length};
+  return {sel,fora:l.length-sel.length,fim};
 }
 function baseGuardar(){ // guarda a base atual na lista, se ainda espera a coordenada
   if(!S.ajuste||!S.ajuste.prov||S.ajuste.status==="aplicado"||!S.baseProv)return;
@@ -3222,7 +3266,7 @@ const AJUDA={
  converter:["Converter coordenadas","Transforma coordenada UTM em latitude e longitude, e o contrário.",["Escolha <b>De UTM</b> ou <b>De geográficas</b>.","Digite a coordenada. Em UTM, confira o fuso e o hemisfério.","O resultado aparece embaixo, também nos fusos vizinhos."],"Latitude 3 06 07,45 S e longitude 60 01 31,90 W: digite com espaço entre graus, minutos e segundos.","Esta tela não troca o datum: SAD 69 e SIRGAS 2000 não são a mesma coisa."],
  linha:["Criar linha","Liga os pontos do projeto e salva a linha, que aparece no mapa.",["Dê um nome à linha.","Escolha o ponto A e toque em <b>Adicionar</b>. Continue com os próximos.","Toque em <b>Salvar linha</b>."],"Eixo da rua: ligue os pontos do eixo na ordem e salve como “Eixo rua 1”.","Se apagar um ponto do projeto, ele também sai da linha."],
  locLinha:["Locar linha","Mostra ao vivo em que estaca da linha você está, o afastamento e o corte ou aterro.",["Crie a linha antes, em <b>Criar linha</b>.","Escolha a linha e caminhe com o bastão: os números mudam sozinhos.","Para marcar um lugar certo, digite a distância do início e o afastamento e toque em <b>Locar este ponto</b>."],"Bordo da rua na estaca 40 m, a 3,50 m à direita: distância 40, afastamento 3,50, direita.","Trabalhe com o receptor em FIX."],
- rnref:["Ajuste de cota (RN)","Ajusta as cotas do app para a cota de um RN (referência de nível) da obra.",["Coloque o bastão em cima da RN, na vertical e com o receptor em FIX.","Digite o nome e a <b>cota da RN na obra</b>.","Toque no botão de medir e espere 10 segundos sem mexer."],"A RN da obra vale 100,000: depois do ajuste, todas as cotas seguem essa referência.","Leste e Norte não mudam. Enquanto a RN estiver ligada aparece uma faixa vermelha. Desligue ao trocar de obra."],
+ rnref:["Ajuste de cota (RN)","Ajusta as cotas do app para a cota de um RN (referência de nível) da obra.",["Coloque o bastão em cima da RN, na vertical e com o receptor em FIX.","Digite o nome e a <b>cota da RN na obra</b>.","Toque no botão de medir e espere 10 segundos sem mexer.","Se já houver pontos levantados, o app pergunta se eles também passam para essa cota."],"A RN da obra vale 100,000: depois do ajuste, todas as cotas seguem essa referência.","Leste e Norte não mudam. Enquanto a RN estiver ligada aparece uma faixa vermelha. Ela vale só para a obra aberta."],
  projetos:["Projetos","Cada obra é um projeto, com os pontos e o sistema de coordenadas dela.",["Toque em <b>Novo projeto</b>, dê um nome e coloque o cliente.","Confira o datum, a projeção e o fuso.","Toque em <b>Salvar</b>. Para trocar de obra, toque no nome dela na lista."],"Em Manaus, o normal é SIRGAS 2000, UTM fuso 20 Sul.","Confira o sistema de coordenadas antes de começar a coletar."],
  pontos:["Pontos","Mostra todos os pontos do projeto para conferir, corrigir ou apagar.",["Use os filtros ou a busca para achar o ponto.","Toque no ponto para ver os detalhes e editar.","Use <b>Ver no mapa</b> ou <b>Exportar lista</b> quando precisar."],"Digitou o bastão errado? Corrija a altura no ponto e a cota é recalculada.","Ponto apagado não volta. Faça backup em Configurações."],
  importar:["Importar","Traz para o app os pontos de um arquivo, para locar ou usar de apoio.",["Toque em <b>Escolher arquivo(s)</b> e selecione o arquivo.","Se for CSV ou TXT, confira a ordem dos campos.","Veja a prévia dos pontos e confirme."],"Projeto do AutoCAD: salve em DXF, importe aqui e vá em Locar ponto.","O arquivo precisa estar no mesmo sistema de coordenadas do projeto. No Shapefile, escolha o .shp e o .dbf juntos."],
@@ -3445,7 +3489,11 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
     if(!S.baseProv){toast("Inicie a base antes de ajustar");return}
     S.ajuste=Object.assign(S.ajuste||{},{corr:{E,N,h},origem:"Digitada",status:"processado"});salvar();render();toast("Coordenada informada. Confira a diferença e aplique.")}
   if(a==="ajAplicar"){const c=S.ajuste.corr,p=S.baseProv,dE=c.E-p.E,dN=c.N-p.N,dh=c.h-p.h,z=zonaAtual(),hz=hemiAtual();let n=0;
-    for(const pt of pontosBase().sel){const [E,N]=ptEN(pt);const [la,lo]=fromUTM(E+dE,N+dN,z,hz);pt.lat=la;pt.lon=lo;pt.E=E+dE;pt.N=N+dN;pt.h+=dh;pt.ajustado=true;n++}
+    // RN medida com esta mesma base: a cota da RN na obra continua valendo; o que muda é só a diferença para o GNSS
+    const rj=proj()?.rn,PB=pontosBase(),rnB=!!rj&&"via" in rj&&!["ntrip","rtx"].includes(rj.via)&&rj.quando>=S.baseInicio&&rj.quando<PB.fim,naRn=pt=>rnB&&pt.rn===rj.nome&&Math.abs((+pt.rnOff||0)-rj.off)<.0005;
+    for(const pt of proj()?.pontos||[])delete pt.rnAnt;
+    for(const pt of PB.sel){const [E,N]=ptEN(pt);const [la,lo]=fromUTM(E+dE,N+dN,z,hz);pt.lat=la;pt.lon=lo;pt.E=E+dE;pt.N=N+dN;if(naRn(pt))pt.rnOff-=dh;else pt.h+=dh;pt.ajustado=true;n++}
+    if(rnB){rj.off-=dh;rj.gnss+=dh}
     if(!S.ajuste.antiga){const [la,lo]=fromUTM(G.E+dE,G.N+dN,z,hz);G.lat=la;G.lon=lo;G.h+=dh;atualizaEN();
     S.baseE=fmtBR(c.E);S.baseN=fmtBR(c.N);S.baseH=fmtBR(c.h);S.baseFonte="Coordenada corrigida (digitada)";if(S.baseModo==="auto")S.baseModo="atual"}
     const pj=proj();if(pj)pj.ajustes=(pj.ajustes||[]).concat([{quando:Date.now(),dE,dN,dh,n,origem:S.ajuste.origem}]);
@@ -3454,11 +3502,13 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="testarSom"){const t=b.dataset.som||"ok";const sv=S.cfg.somColeta,sf=S.cfg.somFix;S.cfg.somColeta=true;S.cfg.somFix=true;bip(t);S.cfg.somColeta=sv;S.cfg.somFix=sf}
   if(a==="buscarMounts")buscarMounts();
   if(a==="fecharMounts"){R.mounts=[];render()}
-  if(a==="rnDesligar"){if(proj()?.rn){proj().rn.ativo=false;salvar();bip("ok");toast("RN-REF desligada: cotas voltam ao GNSS");falar("R N desligada")}render();return}
+  if(a==="rnDesligar"){if(proj()?.rn){proj().rn.ativo=false;salvar();bip("ok");toast("RN-REF desligada: cotas voltam ao GNSS");falar("R N desligada");render();rnPergunta(true);return}render();return}
   if(a==="rnMedir"){const cota=num(S.rnCota);if(isNaN(cota)){toast("Digite a cota da RN");return}if(!proj()){toast("Abra um projeto");return}
-    const am=[];S.rnMedindo=10;render();const iv=setInterval(()=>{am.push(hBase());S.rnMedindo--;
+    const am=[],ob=proj(),st0=solSt();S.rnMedindo=10;render();const iv=setInterval(()=>{
+      if(proj()!==ob||!S.conectado){clearInterval(iv);S.rnMedindo=0;render();toast(S.conectado?"A obra mudou: a RN não foi aplicada":"Receptor desconectado: a RN não foi aplicada");return}
+      am.push(hBase());S.rnMedindo--;
       if(S.rnMedindo<=0){clearInterval(iv);const med=am.reduce((x,y)=>x+y,0)/am.length;
-        proj().rn={ativo:true,nome:(S.rnNome||"RN-01").trim(),cota,gnss:med,off:cota-med,quando:Date.now()};salvar();bip("ok");falar("R N ativada");toast(`RN-REF ativa: diferença ${br(cota-med,3)} m`)}
+        ob.rn={ativo:true,nome:(S.rnNome||"").trim()||"RN-01",cota,gnss:med,off:cota-med,quando:Date.now(),via:viaPonto(),st:solSt()===st0?st0:"sem FIX o tempo todo"};salvar();bip("ok");falar("R N ativada");toast(`RN-REF ativa: diferença ${br(cota-med,3)} m`);rnPergunta()}
       render()},1000);return}
   if(a==="wifiDetectar"){detectarWifi(true);return}
   if(a==="fazMedia"){const ps=(S.mediaList||[]).map(getPt).filter(Boolean);if(ps.length<2)return;const m=k=>ps.reduce((x,p)=>x+p[k],0)/ps.length;const nm=(S.mediaNome||proxNome()).trim();
@@ -4289,7 +4339,7 @@ function gerarPDF(P,p,e){
     `E: ${x0.toFixed(3)} a ${x1.toFixed(3)}   N: ${y0.toFixed(3)} a ${y1.toFixed(3)}`,
     `Cota: ${Math.min(...P.map(x=>x.h)).toFixed(3)} a ${Math.max(...P.map(x=>x.h)).toFixed(3)} m`,
     hr.length?`Precisão horizontal média: ${(hr.reduce((a,b)=>a+b,0)/hr.length).toFixed(3)} m (pior ${Math.max(...hr).toFixed(3)} m)`:"",
-    proj().rn?.ativo?`Cotas referidas à ${proj().rn.nome} (cota ${proj().rn.cota})`:""].filter(Boolean);
+    rnResumo(P)].filter(Boolean);
   for(const l of linhas){c+=T(M,yy,9,l);yy-=12}
   pgs.push(c);
   // tabela

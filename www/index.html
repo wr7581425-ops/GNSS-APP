@@ -1437,7 +1437,7 @@ const S={
   codigo:"MF", altura:"2.000", soFix:true, tolH:"0.020", epocas:"1", coletando:0,
   baseModo:"auto", baseE:"", baseN:"", baseH:"", baseAnt:"2.000", baseFmt:"RTCM 3.2 MSM4", baseId:"0001", baseSaida:"radio", cnPortaRadio:"com2", cnPortaApp:"", altTipo:"vertical", antRaio:"0.075", antFase:"0.000", codigos:["MF","Cerca","Poste","Eixo","Bordo","Árvore","Marco"], mock:false, baseLigada:false, baseMedindo:0, baseFonte:"",
   zoom:20, seguir:true, anda:false, mapCE:null, mapCN:null, loc:null, locPick:false, locTol:"0.030",
-  baseInicio:0, baseProv:null, ajuste:null, semInternet:false,
+  baseInicio:0, baseProv:null, ajuste:null, basesAnt:[],
   drLocal:true, drExt:false, drPorta:"2101", drMount:"WASURVEY", drUser:"drone", drSenha:"wasurvey", drMsg:"MSM4",
   rxBase:false, drHost:"", drHPorta:"2101", drHMount:"", drHUser:"", drHSenha:"", drHVer:"auto", drLigado:false,
   est:{gravando:false,inicio:0,nome:"BASE01",taxa:"1",destino:"receptor",formato:"CNB",altAnt:"2.000",medida:"Base da rosca",duracao:"60",mascara:"10"},
@@ -1445,7 +1445,7 @@ const S={
   cfg:{dec:"3",sepDec:"ponto",ang:"gms",prefixo:"",digitos:"2",cfgVer:4,somColeta:true,vibrar:true,somFix:true,voz:true,locVibrar:true,locSom:true,tema:"azul",abertura:true,locRaio:"5",rotuloMapa:"num",idadeMax:"5",estacaInt:"20",csvSep:",",cabecalho:true,
        nomesMapa:true,tamPonto:"5",seguirPadrao:true,fonte:"normal",telaLigada:true,tolV:"0.040",pdopAlerta:"4.0",formatoPadrao:"csv",fundoMapa:"sat",unidadeArea:"m2"},
 };
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){for(const k of ["receptores","ativo","projetos","projAtivo","ip","porta","caster","cport","mount","user","casters","codigo","codDesc","cient","dscUso","dscFora","altura","soFix","tolH","epocas","sport","hz","sent","conexao","correcao","arquivos","btAddr","btNome","ultPos","senha","enviaGGA","modo","mascara","taxa","pdopMax","freq","canal","proto","locTol","baseAnt","baseFmt","baseId","baseSaida","servidorAuto","cnPortaRadio","cnPortaApp","altTipo","antRaio","antFase","codigos","mock","radio","diff","roverLink","baseModo","antFaseManual","cnEnv","senhas","envRx","envFix2","simples","canalTentado","btCanais","bgPedido","exp","impCfg","rnxInt","rnxAlt","rnxSis","colModo","colInt","colDist","obsVal","obsUn","pontosNoArquivo","correcaoAtiva","nmeaSessoes","drLocal","drExt","drPorta","drMount","drUser","drSenha","drMsg","drHost","drHPorta","drHMount","drHUser","drHSenha","drHVer","rxBase","licChave","licInicio","licMaxT","obrig"])if(s[k]!==undefined)S[k]=s[k];
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){for(const k of ["receptores","ativo","projetos","projAtivo","ip","porta","caster","cport","mount","user","casters","codigo","codDesc","cient","dscUso","dscFora","altura","soFix","tolH","epocas","sport","hz","sent","conexao","correcao","arquivos","btAddr","btNome","ultPos","senha","enviaGGA","modo","mascara","taxa","pdopMax","freq","canal","proto","locTol","baseAnt","baseFmt","baseId","baseSaida","servidorAuto","cnPortaRadio","cnPortaApp","altTipo","antRaio","antFase","codigos","mock","radio","diff","roverLink","baseModo","antFaseManual","cnEnv","senhas","envRx","envFix2","simples","canalTentado","btCanais","bgPedido","exp","impCfg","rnxInt","rnxAlt","rnxSis","colModo","colInt","colDist","obsVal","obsUn","pontosNoArquivo","correcaoAtiva","nmeaSessoes","drLocal","drExt","drPorta","drMount","drUser","drSenha","drMsg","drHost","drHPorta","drHMount","drHUser","drHSenha","drHVer","rxBase","licChave","licInicio","licMaxT","obrig","baseInicio","baseProv","ajuste","basesAnt"])if(s[k]!==undefined)S[k]=s[k];
   if(s.cfg){S.cfg=Object.assign(S.cfg,s.cfg);if(!s.cfg.cfgVer){if(S.cfg.prefixo==="P-")S.cfg.prefixo="";if(S.cfg.digitos==="4")S.cfg.digitos="2";if(S.cfg.fundoMapa==="grade")S.cfg.fundoMapa="sat";S.cfg.cfgVer=2}
     // v3: pontos começam em 01, coleta rápida com 1 época, antena 2,000 m
     if(S.cfg.cfgVer<3){if(S.epocas==="5")S.epocas="1";if(/^1[.,]800$/.test(S.altura))S.altura="2.000";S.cfg.cfgVer=3;delete S.pNum}}if(s.est)S.est=Object.assign(S.est,s.est,{gravando:!!(s.est.gravando&&s.est.destino==="receptor")})}}catch(e){}
@@ -1732,37 +1732,46 @@ function vProjetos(){
     <span class="eyebrow">Arquivos de ${esc(proj().nome)}</span>
     <div class="grid2"><button class="pri" data-go="exportar">Exportar (CSV, TXT, DXF, SHP, PDF…)</button><button data-go="importar">Importar pontos</button></div></section>`:""}`;
 }
-// ---------- Ajustar base (PPP do IBGE + translação) ----------
-const ESPERA_PPP=150; // minutos após o fim do rastreio (processamento GPS com órbitas ultrarrápidas)
-function sAjuste(){
+// ---------- Ajustar base (coordenada corrigida digitada + translação) ----------
+// Até a 1.0.88 o app dizia que enviava o rastreio ao IBGE-PPP (não enviava) e tinha um botão que inventava a resposta.
+// Só esse botão gravava a origem "IBGE-PPP" no projeto: é assim que se acha a obra que foi deslocada por engano.
+const IBGE_PPP="https://www.ibge.gov.br/geociencias/informacoes-sobre-posicionamento-geodesico/servicos-para-posicionamento-geodesico/16334-servico-online-para-pos-processamento-de-dados-gnss-ibge-ppp.html";
+function ajInventados(p){return (p?.ajustes||[]).filter(a=>a.origem==="IBGE-PPP"&&!a.visto)}
+function ajAviso(){const p=proj(),l=ajInventados(p);if(!l.length)return "";
+  return `<div role="alert" class="card" style="border:2px solid var(--bad);background:var(--bad-bg)"><b style="color:var(--bad-tx)">Confira os pontos desta obra</b>
+    <span class="small">Uma versão antiga do app aplicou nesta obra uma correção de base <b>inventada</b>, que aparecia como resposta do IBGE. Ela não veio do IBGE.</span>
+    ${l.map(a=>`<span class="small m">${new Date(a.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}: ${a.n} pontos deslocados · E ${a.dE>=0?"+":""}${br(a.dE)} · N ${a.dN>=0?"+":""}${br(a.dN)} · h ${a.dh>=0?"+":""}${br(a.dh)} m</span>`).join("")}
+    <span class="small">Não use esses pontos antes de conferir em um marco conhecido.</span>
+    <button data-act="ajVisto">Já conferi esta obra</button></div>`}
+function sAjuste(){return sAjusteAtual()+basesAntHTML()}
+function sAjusteAtual(){
   const A=S.ajuste, now=Date.now();
-  const net=`<label class="ck small"><input type="checkbox" id="semNet" ${S.semInternet?"checked":""}> Simular sem internet no local</label>`;
-  if(!S.baseLigada&&!A) return `<section class="card"><h3>Ajuste de base no mesmo dia</h3>
-    <span class="muted small">1. Em Base/Rover, pegue a <b>posição atual</b> da base e toque em Iniciar base. A gravação RINEX começa junto.<br>2. Colete normalmente com o rover.<br>3. Encerre o rastreio aqui: o app envia ao IBGE-PPP e, quando a coordenada corrigida chegar, aplica a correção na base e em todos os pontos do dia.</span>
+  // resultado inventado que ainda não tinha sido aplicado: joga fora
+  if(A&&A.status==="processado"&&A.origem==="IBGE-PPP"){A.status="aguardando";delete A.corr;delete A.origem;salvar()}
+  const outras=S.projetos.filter(p=>p.id!==S.projAtivo&&ajInventados(p).length);
+  const topo=outras.length?`<div class="banner" style="border-color:var(--bad)">Outras obras com correção de base inventada por uma versão antiga: <b>${outras.map(p=>esc(p.nome)).join(", ")}</b>. Abra cada uma para ver o aviso.</div>`:"";
+  const como=`<span class="muted small">O app <b>não envia</b> nada ao IBGE. Para ter a coordenada corrigida:<br>1. Grave os dados da base em <b>Gravar estático</b>, por pelo menos 1 hora.<br>2. Gere o RINEX e envie no site do IBGE-PPP, ou mande para o escritório.<br>3. Quando o resultado chegar, digite a coordenada aqui embaixo.</span>
+    <div class="grid2"><button data-sub="estatico">Gravar estático</button><button data-act="ajSite">Abrir site do IBGE-PPP</button></div>`;
+  if(!S.baseLigada&&!A) return `${topo}<section class="card"><h3>Ajuste de base no mesmo dia</h3>
+    <span class="muted small">Serve para quando a base começou com uma coordenada aproximada. Inicie a base em Base/Rover e colete normalmente com o rover. Depois, com a coordenada corrigida, o app desloca os pontos do dia.</span>
+    ${como}
     <button class="pri" data-sub="baserover">Ir para Base/Rover</button></section>
     ${manualAjuste()}`;
-  if(A&&!A.prov&&A.status==="gravando") return `<section class="card"><h3>Base em coordenada conhecida</h3><span class="muted small">Esta base foi iniciada com ${esc(S.baseFonte||"coordenada digitada")}. Não precisa de ajuste. Se mesmo assim quiser conferir pelo IBGE, encerre o rastreio abaixo.</span>
-    <button data-act="ajEncerrar">Encerrar rastreio e enviar ao IBGE-PPP</button></section>`;
-  const prov=S.baseProv, nPts=pontosDesde(S.baseInicio).length;
+  if(A&&A.status==="aplicado"&&A.origem==="IBGE-PPP") return `${topo}<section class="card"><h3>Correção inventada nesta base</h3>
+    <span class="small">A coordenada que ficou preenchida na base também não é verdadeira. Não use para iniciar a base.</span></section><button data-act="ajNovo">Iniciar nova sessão de base</button>`;
+  if(!A||(!A.prov&&!["processado","aplicado"].includes(A.status))) return `${topo}<section class="card"><h3>Base em coordenada conhecida</h3><span class="muted small">Esta base foi iniciada com ${esc(S.baseFonte||"coordenada digitada")}. Não precisa de ajuste. Se mesmo assim chegar uma coordenada melhor, digite abaixo.</span></section>${manualAjuste()}`;
+  const prov=S.baseProv, PB=pontosBase(), nPts=PB.sel.length, fora=PB.fora?`<span class="muted small">${PB.fora} ${PB.fora===1?"ponto fica":"pontos ficam"} de fora: coletados com NTRIP/RTX ou de projeto.</span>`:"";
   let corpo="";
-  if(A.status==="gravando"){const t=(now-S.baseInicio)/1000,mb=t/15*7/1024;
-    corpo=`<section class="card hl"><div class="split"><h3>Rastreando a base</h3><span class="st-fix small">● GRAVANDO</span></div>
-      <div class="grid2"><div class="kv"><span>Tempo</span><b>${dur(t)}</b></div><div class="kv"><span>Arquivo RINEX (15 s)</span><b>${br(mb,2)} MB</b></div>
-      <div class="kv"><span>Início</span><b>${hm(S.baseInicio)}</b></div><div class="kv"><span>Pontos coletados</span><b>${nPts}</b></div></div>
-      ${t<3600?`<div class="banner">O IBGE recomenda pelo menos 1 hora de rastreio para precisão centimétrica. Faltam ${dur(3600-t)}.</div>`:`<span class="st-fix small">Tempo mínimo atingido.</span>`}
+  if(!["processado","aplicado"].includes(A.status))
+    corpo=`${A.status!=="gravando"?`<div class="banner" style="border-color:var(--bad)"><b>Nada foi enviado ao IBGE.</b> Uma versão antiga do app dizia que o rastreio tinha sido enviado, mas isso não acontecia.</div>`:""}
+      <section class="card hl"><h3>Base em coordenada provisória</h3>
+      <div class="grid2"><div class="kv"><span>Início</span><b>${dhm(S.baseInicio)}</b></div>${S.baseLigada?`<div class="kv"><span>Tempo ligada</span><b>${dur((now-S.baseInicio)/1000)}</b></div>`:""}
+      <div class="kv"><span>Pontos coletados</span><b>${nPts}</b></div></div>${fora}
       <span class="muted small">Enquanto isso, faça só <b>coleta</b>. A locação deve esperar o ajuste.</span>
-      ${net}
-      <button class="pri" data-act="ajEncerrar">Encerrar rastreio e enviar ao IBGE-PPP</button></section>`}
-  if(A.status==="fila") corpo=`<section class="card" style="border-color:var(--float)"><h3>Na fila de envio</h3>
-      <span class="muted small">Rastreio encerrado às ${hm(A.fim)} (${dur((A.fim-S.baseInicio)/1000)}). Sem internet agora: o arquivo será enviado sozinho assim que o celular pegar sinal.</span>${net}</section>`;
-  if(A.status==="aguardando"){const pronto=A.fim+ESPERA_PPP*60000,falta=(pronto-now)/1000;
-    corpo=`<section class="card hl"><h3>Enviado ao IBGE-PPP</h3>
-      <div class="grid2"><div class="kv"><span>Enviado</span><b>${hm(A.enviado)}</b></div><div class="kv"><span>Processa a partir de</span><b>${hm(pronto)}</b></div></div>
-      <span class="muted small">${falta>0?`Aguardando órbitas · faltam ${dur(falta)}. O app consulta o IBGE sozinho e avisa quando chegar.`:"Consultando o resultado…"}</span>
-      <button data-act="ajSimular">Simular: o IBGE respondeu agora</button></section>`}
+      ${como}</section>`;
   if(A.status==="processado"||A.status==="aplicado"){const c=A.corr,dE=c.E-prov.E,dN=c.N-prov.N,dh=c.h-prov.h;
     corpo=`<section class="card ${A.status==="aplicado"?"":"hl"}" ${A.status==="aplicado"?`style="background:var(--fix-bg);border-color:var(--fix)"`:""}>
-      <div class="split"><h3>${A.status==="aplicado"?"Ajuste aplicado ✓":"Coordenada corrigida recebida"}</h3><span class="muted small">${esc(A.origem)}</span></div>
+      <div class="split"><h3>${A.status==="aplicado"?"Ajuste aplicado ✓":"Coordenada corrigida"}</h3><span class="muted small">${esc(A.origem)}</span></div>
       <div class="tbl" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
         <tr><th style="text-align:left;color:var(--muted);padding:4px 0"></th><th style="text-align:right;color:var(--muted)">Provisória</th><th style="text-align:right;color:var(--muted)">Corrigida</th><th style="text-align:right;color:var(--muted)">Diferença</th></tr>
         <tr><td>E</td><td class="m" style="text-align:right">${br(prov.E)}</td><td class="m" style="text-align:right">${br(c.E)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dE>=0?"+":""}${br(dE)}</td></tr>
@@ -1770,19 +1779,35 @@ function sAjuste(){
         <tr><td>h</td><td class="m" style="text-align:right">${br(prov.h)}</td><td class="m" style="text-align:right">${br(c.h)}</td><td class="m" style="text-align:right;color:var(--accent-tx)">${dh>=0?"+":""}${br(dh)}</td></tr>
       </table></div>
       ${c.sig?`<span class="muted small">Precisão informada (1σ): E ${br(c.sig[0])} · N ${br(c.sig[1])} · h ${br(c.sig[2])} m</span>`:""}
-      ${A.status==="aplicado"?`<span class="small" style="color:var(--ok-tx)">${A.nAplic} pontos e a base foram transladados às ${hm(A.aplicado)}. O receptor da base já recebeu a coordenada nova. Pode locar.</span>`
-        :`<span class="small">Deslocamento horizontal: <b>${br(Math.hypot(dE,dN))} m</b>. Ao aplicar, a base e os <b>${nPts} pontos</b> coletados desde ${hm(S.baseInicio)} são corrigidos, e a coordenada nova é enviada ao receptor da base.</span>
-         <button class="pri" data-act="ajAplicar">Aplicar ajuste em ${nPts} pontos e na base</button>`}
+      ${A.status==="aplicado"?`<span class="small" style="color:var(--ok-tx)">${A.nAplic} pontos foram deslocados no app às ${hm(A.aplicado)}.</span>${A.antiga?"":`<div class="banner"><b>O receptor da base ainda está com a coordenada antiga.</b> Antes de locar ou coletar mais pontos, conecte na base, vá em Base/Rover e toque em <b>Iniciar base</b>: a coordenada nova já está preenchida.</div>`}`
+        :`<span class="small">Deslocamento horizontal: <b>${br(Math.hypot(dE,dN))} m</b>. Ao aplicar, os <b>${nPts} pontos</b> da obra aberta, coletados desde ${dhm(S.baseInicio)}, são deslocados no app. O receptor da base não muda: depois é preciso iniciar a base de novo com a coordenada nova.</span>${fora}
+         <button class="pri" data-act="ajAplicar">Aplicar ajuste em ${nPts} pontos</button>`}
     </section>`}
-  return corpo+(A.status!=="aplicado"?manualAjuste():"")+(A.status==="aplicado"?`<button data-act="ajNovo">Iniciar nova sessão de base</button>`:"");
+  return topo+corpo+(A.status!=="aplicado"?manualAjuste():"")+(A.status==="aplicado"?`<button data-act="ajNovo">Iniciar nova sessão de base</button>`:"");
 }
 function manualAjuste(){
-  return `<section class="card" style="background:var(--panel2)"><h3>Recebeu a coordenada por outro meio?</h3>
-    <span class="muted small">Se alguém processou no escritório e mandou por WhatsApp ou telefone, digite aqui. Funciona sem internet. (${sisTxt()})</span>
+  return `<section class="card" style="background:var(--panel2)"><h3>Digitar a coordenada corrigida</h3>
+    <span class="muted small">Vinda do IBGE-PPP ou do escritório. Funciona sem internet. (${sisTxt()})</span>
+    ${S.baseProv?`<span class="muted small">Provisória: E ${br(S.baseProv.E)} · N ${br(S.baseProv.N)} · h ${br(S.baseProv.h)}. ${S.ajuste&&S.ajuste.prov?"Esse h é no centro da antena: digite o h novo também no centro da antena":"Esse h é no chão do marco: digite o h novo também no chão"}, no mesmo tipo de cota.</span>`:""}
     <div class="grid3"><label class="f">E<input class="m" data-bind="ajE" value="${esc(S.ajE||"")}" inputmode="decimal"></label><label class="f">N<input class="m" data-bind="ajN" value="${esc(S.ajN||"")}" inputmode="decimal"></label><label class="f">h<input class="m" data-bind="ajH" value="${esc(S.ajH||"")}" inputmode="decimal"></label></div>
     <button data-act="ajManual">Usar esta coordenada</button></section>`;
 }
-function pontosDesde(t){return (proj()?.pontos||[]).filter(p=>new Date(p.quando).getTime()>=t)}
+// A sessão da base fica guardada: a coordenada corrigida costuma chegar horas depois, com o app já fechado ou outra base ligada.
+// Pontos da base que está na tela: do início dela até a base seguinte. Ficam de fora os de NTRIP/RTX (não dependem dela) e os de projeto.
+function viaPonto(){return G.rtx?"rtx":S.corrLigada?S.correcaoAtiva||null:null}
+function pontosBase(){
+  const t=S.baseInicio,fim=Math.min(...(S.basesAnt||[]).map(b=>b.inicio).filter(x=>x>t));
+  const l=(proj()?.pontos||[]).filter(p=>{const q=new Date(p.quando).getTime();return q>=t&&q<fim}),sel=l.filter(p=>!["ntrip","rtx"].includes(p.via)&&p.st!=="PROJ");
+  return {sel,fora:l.length-sel.length};
+}
+function baseGuardar(){ // guarda a base atual na lista, se ainda espera a coordenada
+  if(!S.ajuste||!S.ajuste.prov||S.ajuste.status==="aplicado"||!S.baseProv)return;
+  S.basesAnt=(S.basesAnt||[]).concat([{inicio:S.baseInicio,prov:S.baseProv,ajuste:S.ajuste}]).slice(-15);
+}
+function dhm(t){return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function basesAntHTML(){const l=S.basesAnt||[];if(!l.length)return "";
+  return `<section class="card"><h3>Outras bases esperando a coordenada</h3><span class="muted small">Toque na base que recebeu a coordenada corrigida.</span>
+    ${l.map(b=>`<div class="split"><span class="small">${dhm(b.inicio)}<br><span class="muted">E ${br(b.prov.E)} · N ${br(b.prov.N)}</span></span><button style="min-height:40px;font-size:13px" data-act="ajTrocar" data-t="${b.inicio}">Ajustar esta</button></div>`).reverse().join("")}</section>`}
 
 // ---------- Gravação estática ----------
 function nomeArq(n){return (n||"EST").replace(/[^A-Za-z0-9_-]/g,"").slice(0,16)||"EST"}
@@ -1946,10 +1971,9 @@ function listaArquivos(){
     ${f.arqRx&&f.destino==="receptor"?`<span class="small m">Arquivo no receptor: ${esc(f.arqRx)}</span>`:""}
     ${f.rinex?`<span class="small" style="color:var(--fix)">RINEX pronto: ${f.rinex.epocas} épocas · ${f.rinex.sats} satélites · ${esc(f.rinex.sis)} · ${br(f.rinex.mb,1)} MB</span>`:""}
     <span class="muted small">${new Date(f.inicio).toLocaleDateString("pt-BR")} ${hm(f.inicio)} · ${dur(f.dur)} · ${f.formato} · ${f.taxa} s · ${br(f.mb,2)} MB</span>
-    ${f.ppp==="ok"?`<span class="small" style="color:var(--fix)">IBGE-PPP: E ${br(f.res[0])} · N ${br(f.res[1])} · h ${br(f.res[2])} m (σ ${br(f.res[3])} m)</span>`:f.ppp==="aguardando"?`<span class="small" style="color:var(--float)">Enviado ao IBGE-PPP · processa a partir das ${hm(f.fim+ESPERA_PPP*60000)}</span>`:f.ppp==="fila"?`<span class="small" style="color:var(--float)">Na fila: envia quando houver internet</span>`:""}
     <div class="grid3">
       ${f.destino==="receptor"?`<button style="min-height:40px;font-size:13px" data-arq="baixar" data-id="${f.id}">Baixar p/ celular</button>`:`<button style="min-height:40px;font-size:13px" data-arq="compart" data-id="${f.id}">Compartilhar</button>`}
-      ${f.ppp==="nao"?`<button style="min-height:40px;font-size:13px" data-arq="ppp" data-id="${f.id}">Enviar IBGE</button>`:f.ppp==="aguardando"?`<button style="min-height:40px;font-size:13px" data-arq="simppp" data-id="${f.id}">Simular resposta</button>`:`<span></span>`}
+      <button style="min-height:40px;font-size:13px" data-arq="ppp" data-id="${f.id}">Site do IBGE</button>
       <button style="min-height:40px;font-size:13px" data-arq="apagar" data-id="${f.id}">Apagar</button>
     </div>
     ${f.caminho&&NATIVO?`<div class="grid3"><button style="min-height:40px;font-size:13px" ${R.convertendo?"disabled":""} data-arq="rinex" data-id="${f.id}">${R.convertendo===f.id?"Convertendo…":f.rinex?"Refazer RINEX":"Gerar RINEX"}</button>
@@ -2699,7 +2723,7 @@ async function iniciarBaseCN(){
   passo(1,"run");if(real)await enviarLista(cmdsBaseCN(),"Parâmetros da base",80);else await espera(800);passo(1,"ok");
   passo(2,"run");await espera(1500);passo(2,"ok");
   if(S.baseModo==="auto"&&S.conectado){S.baseE=fmtBR(G.E);S.baseN=fmtBR(G.N);S.baseH=fmtBR(cotaAntena());S.baseFonte="Auto base (autônoma)"}
-  S.baseLigada=true;S.rxBase=true;S.baseInicio=Date.now();S.baseProv={E:num(S.baseE),N:num(S.baseN),h:num(S.baseH)};
+  baseGuardar();S.baseLigada=true;S.rxBase=true;S.baseInicio=Date.now();S.baseProv={E:num(S.baseE),N:num(S.baseN),h:num(S.baseH)};
   const prov=S.baseModo!=="conhecida";S.ajuste={status:"gravando",prov};salvar();bip("ok");
   S.passos.fim=`Frequência ${esc(rd().freq)} MHz · ${esc(rd().proto)}. <b>Base iniciada!</b> Desconectar este receptor e conectar o rover?`;
   S.passos.botoes=[["passosFechar","Não"],["baseIrRover","Sim"]];render();
@@ -3225,7 +3249,7 @@ function render(full=true){
   document.querySelector(".app").style.zoom={normal:1,grande:1.12,maior:1.25}[S.cfg.fonte]||1;
   const rolX=[...v.querySelectorAll(".subtabs,[data-rolx]")].map(el=>el.scrollLeft);
   if(S.tela!=="croqui"&&R.cr){crJa();R.cr=null}
-  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,sat:vSat,cient:vCient,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
+  v.innerHTML=(R.cr?"":ajudaBotao())+({licenca:vLicenca,rnref:vRnRef,home:vHome,info:vInfo,infopos:vInfoPos,antena:vAntena,mock:vMock,codigos:vCodigos,pontos:vPontos,importar:vImportar,exportar:vExportar,painel:vPainel,mapa:vMapa,coleta:vColeta,locacao:vLocacao,calc:vCalc,sat:vSat,cient:vCient,croqui:vCroqui,trena:vTrena,projetos:vProjetos,receptor:vReceptor,config:vConfig})[S.tela]()+vPassos()+vDigitarPonto();if((["home","pontos","exportar","locacao"].includes(S.tela)||S.tela==="receptor"&&S.sub==="ajuste")&&ajInventados(proj()).length)v.innerHTML=ajAviso()+v.innerHTML;if(rnAtiva())v.innerHTML=rnBanner()+v.innerHTML;
   if(S.tela==="croqui")crMontar();if(telaColeta()||S.tela==="sat")pnAjusta();if(telaColeta())levAjusta();
   if(rolX.length)v.querySelectorAll(".subtabs,[data-rolx]").forEach((el,k)=>{if(rolX[k])el.scrollLeft=rolX[k]});
   const m=$("mon");if(m)m.scrollTop=m.scrollHeight;
@@ -3271,12 +3295,10 @@ document.addEventListener("click",e=>{
     if(k==="comprinex"){compartilharArquivoCol({caminho:f.rinex.zip});return}
     if(k==="download"){salvarDownloads(f.rinex&&f.rinex.zip?[f.caminho,f.rinex.zip]:[f.caminho]);return}
     if(k==="baixar"&&NATIVO){toast("Baixe o arquivo pelo Survey Master (Estático › Download), pela página Wi-Fi do receptor ou pelo cabo USB. O download direto pelo app vem numa próxima versão.");return}
-    if(k==="ppp"&&NATIVO){toast("Converta o CNB para RINEX e envie no site do IBGE-PPP (abrindo…)");window.open("https://www.ibge.gov.br/geociencias/informacoes-sobre-posicionamento-geodesico/servicos-para-posicionamento-geodesico/16334-servico-online-para-pos-processamento-de-dados-gnss-ibge-ppp.html","_blank");return}
+    if(k==="ppp"){toast("Gere o RINEX e envie no site do IBGE-PPP (abrindo…)");window.open(IBGE_PPP,"_blank");return}
     if(k==="baixar"){f.destino="coletora";toast("Arquivo copiado do receptor para o celular")}
     if(k==="compart"&&NATIVO&&f.caminho){compartilharArquivoCol(f);return}
     if(k==="compart"){toast("No app instalado: abre WhatsApp, e-mail ou Drive com o arquivo")}
-    if(k==="ppp"){if(f.destino==="receptor"){toast("Baixe o arquivo para o celular antes de enviar");return}f.ppp=S.semInternet?"fila":"aguardando";f.enviado=Date.now();toast(S.semInternet?"Sem internet: arquivo na fila de envio":(f.formato==="CNB"?"Convertido para RINEX e enviado ao IBGE-PPP":"Enviado ao IBGE-PPP"))}
-    if(k==="simppp"){const [E,N]=toUTM(f.lat,f.lon,zonaAtual(),hemiAtual());f.res=[E+(Math.random()-.5)*3,N+(Math.random()-.5)*3,f.h+(Math.random()-.5)*4,f.dur>=3600?0.012:0.045];f.ppp="ok";bip("ok");toast("Resultado do IBGE-PPP recebido")}
     salvar();render();return}
   if(b.dataset.colmodo){S.colModo=b.dataset.colmodo;salvar();render();return}
   if(b.dataset.obsv){S.obsVal=b.dataset.obsv;S.obsUn=b.dataset.obsu;salvar();render();return}
@@ -3385,18 +3407,20 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="estMarcarParado"){pararEstaticoCN(false,true);return}
   if(a==="estArquivos"){listarArquivosRx();return}
   if(a==="cnbEscolher"){converterCnbEscolhido();return}
-  if(a==="ajEncerrar"){S.ajuste.fim=Date.now();if(S.semInternet){S.ajuste.status="fila";toast("Sem internet: arquivo na fila de envio")}else{S.ajuste.status="aguardando";S.ajuste.enviado=Date.now();toast("RINEX enviado ao IBGE-PPP")}render()}
-  if(a==="ajSimular"){const p=S.baseProv;S.ajuste.corr={E:p.E+(Math.random()-.5)*4,N:p.N+(Math.random()-.5)*4,h:p.h+(Math.random()-.5)*5,sig:[0.008,0.011,0.019]};S.ajuste.origem="IBGE-PPP";S.ajuste.status="processado";bip("ok");render();toast("Coordenada corrigida da base recebida")}
+  if(a==="ajTrocar"){const t=+b.dataset.t,x=(S.basesAnt||[]).find(y=>y.inicio===t);if(!x)return;baseGuardar();S.basesAnt=S.basesAnt.filter(y=>y.inicio!==t);
+    S.baseInicio=x.inicio;S.baseProv=x.prov;S.ajuste=Object.assign({},x.ajuste,{antiga:true});salvar();render();toast("Base de "+dhm(t)+" aberta");return}
+  if(a==="ajSite"){window.open(IBGE_PPP,"_blank");return}
+  if(a==="ajVisto"){ajInventados(proj()).forEach(x=>x.visto=Date.now());salvar();render();return}
   if(a==="ajManual"){const E=num(S.ajE),N=num(S.ajN),h=num(S.ajH);if([E,N,h].some(isNaN)){toast("Preencha E, N e h");return}
     if(!S.baseProv){toast("Inicie a base antes de ajustar");return}
-    S.ajuste=Object.assign(S.ajuste||{},{corr:{E,N,h},origem:"Digitada",status:"processado"});render();toast("Coordenada informada. Confira a diferença e aplique.")}
+    S.ajuste=Object.assign(S.ajuste||{},{corr:{E,N,h},origem:"Digitada",status:"processado"});salvar();render();toast("Coordenada informada. Confira a diferença e aplique.")}
   if(a==="ajAplicar"){const c=S.ajuste.corr,p=S.baseProv,dE=c.E-p.E,dN=c.N-p.N,dh=c.h-p.h,z=zonaAtual(),hz=hemiAtual();let n=0;
-    for(const pt of pontosDesde(S.baseInicio)){const [E,N]=ptEN(pt);const [la,lo]=fromUTM(E+dE,N+dN,z,hz);pt.lat=la;pt.lon=lo;pt.E=E+dE;pt.N=N+dN;pt.h+=dh;pt.ajustado=true;n++}
-    const [la,lo]=fromUTM(G.E+dE,G.N+dN,z,hz);G.lat=la;G.lon=lo;G.h+=dh;atualizaEN();
-    S.baseE=fmtBR(c.E);S.baseN=fmtBR(c.N);S.baseH=fmtBR(c.h);S.baseFonte="Corrigida pelo "+S.ajuste.origem;
+    for(const pt of pontosBase().sel){const [E,N]=ptEN(pt);const [la,lo]=fromUTM(E+dE,N+dN,z,hz);pt.lat=la;pt.lon=lo;pt.E=E+dE;pt.N=N+dN;pt.h+=dh;pt.ajustado=true;n++}
+    if(!S.ajuste.antiga){const [la,lo]=fromUTM(G.E+dE,G.N+dN,z,hz);G.lat=la;G.lon=lo;G.h+=dh;atualizaEN();
+    S.baseE=fmtBR(c.E);S.baseN=fmtBR(c.N);S.baseH=fmtBR(c.h);S.baseFonte="Coordenada corrigida (digitada)";if(S.baseModo==="auto")S.baseModo="atual"}
     const pj=proj();if(pj)pj.ajustes=(pj.ajustes||[]).concat([{quando:Date.now(),dE,dN,dh,n,origem:S.ajuste.origem}]);
-    S.ajuste.status="aplicado";S.ajuste.aplicado=Date.now();S.ajuste.nAplic=n;salvar();bip("ok");render();toast(`Ajuste aplicado em ${n} pontos e na base`)}
-  if(a==="ajNovo"){S.ajuste=null;S.baseLigada=false;S.baseProv=null;S.sub="baserover";render()}
+    S.ajuste.status="aplicado";S.ajuste.aplicado=Date.now();S.ajuste.nAplic=n;salvar();bip("ok");render();toast(`Ajuste aplicado em ${n} pontos`)}
+  if(a==="ajNovo"){if(S.ajuste?.origem==="IBGE-PPP"){S.baseE=S.baseN=S.baseH=S.baseFonte=""}S.ajuste=null;S.baseLigada=false;S.baseProv=null;S.sub="baserover";render()}
   if(a==="testarSom"){const t=b.dataset.som||"ok";const sv=S.cfg.somColeta,sf=S.cfg.somFix;S.cfg.somColeta=true;S.cfg.somFix=true;bip(t);S.cfg.somColeta=sv;S.cfg.somFix=sf}
   if(a==="buscarMounts")buscarMounts();
   if(a==="fecharMounts"){R.mounts=[];render()}
@@ -3488,7 +3512,7 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
     if(!st.chegou&&!S.estaqConf){S.estaqConf=true;render();setTimeout(()=>{S.estaqConf=false},6000);return}S.estaqConf=false;
     const p=proj(),al=st.al;let nome=al.nome+"_Estaq",k=2;while(p.pontos.some(x=>x.nome===nome))nome=al.nome+"_Estaq"+(k++);
     const alt=alturaVertical(),orig=S.loc.tipo==="ponto"?p.pontos[S.loc.idx]:null;
-    p.pontos.push({nome,cod:(orig?.cod||"ESTACA"),lat:G.lat,lon:G.lon,E:G.E,N:G.N,h:cotaTerreno(),...(rnAtiva()?{rn:proj().rn.nome,rnOff:rnOff()}:{}),h_rms:G.hrms,st:solSt(),alt,quando:new Date().toISOString(),
+    p.pontos.push({nome,cod:(orig?.cod||"ESTACA"),lat:G.lat,lon:G.lon,E:G.E,N:G.N,h:cotaTerreno(),...(rnAtiva()?{rn:proj().rn.nome,rnOff:rnOff()}:{}),h_rms:G.hrms,st:solSt(),alt,quando:new Date().toISOString(),via:viaPonto(),
       estaq:{alvo:al.nome,dE:+(G.E-al.E).toFixed(4),dN:+(G.N-al.N).toFixed(4),dH:+(cotaTerreno()-al.h).toFixed(4),dist:+st.dist.toFixed(4)}});
     p.locados=(p.locados||[]).concat([{nome:al.nome,quando:new Date().toISOString(),dist:st.dist}]);salvar();bip("ok");falar("Ponto estaqueado");
     toast(`${nome} salvo · erro ${br(st.dist)} m${st.chegou?"":" (fora da tolerância)"}`);render();return}
@@ -3529,9 +3553,6 @@ document.addEventListener("change",e=>{const el=e.target;
   if(el.id==="cnEnv"){S.cnEnv=el.value;S.envRx=S.envRx||{};S.envRx[chaveRx()]=el.value;R.envUsado=el.value;salvar();if(NATIVO)NP.GnssTcp.setEnvelope({mode:S.cnEnv}).catch(()=>{});R.envTentado=true;S.corrDesde=Date.now();toast("Formato: "+(S.cnEnv==="vd"?"ComNav $$VD":"RTCM direto"))}
   if(el.id==="anda"){S.anda=el.checked;render()}
   if(el.id==="lcSalvar"){S.lcSalvar=el.checked}
-  if(el.id==="semNet"){S.semInternet=el.checked;
-    if(!S.semInternet){let n=0;if(S.ajuste?.status==="fila"){S.ajuste.status="aguardando";S.ajuste.enviado=Date.now();n++}S.arquivos.forEach(f=>{if(f.ppp==="fila"){f.ppp="aguardando";f.enviado=Date.now();n++}});if(n)toast("Internet de volta: arquivos da fila enviados ao IBGE-PPP");salvar()}
-    render()}
   if(el.dataset.cfg){S.cfg[el.dataset.cfg]=el.type==="checkbox"?el.checked:el.value;salvar();if(el.tagName==="SELECT"||el.type==="checkbox")render()}
   if(el.dataset.est&&el.tagName==="SELECT"){S.est[el.dataset.est]=el.value;salvar()}
   if(el.dataset.obra)return;
@@ -3994,7 +4015,7 @@ function salvarPontoUnico(){
   const alt=alturaVertical();
   p.pontos.push({nome,cod:(S.codigo||"").trim(),lat:G.lat,lon:G.lon,E:G.E,N:G.N,h:G.h-alt-ondCota(G.lat,G.lon,R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:p.rn.nome,rnOff:rnOff()}:{}),h_rms:G.hrms,v_rms:G.vrms||G.hrms*1.7,
     pdop:G.pdop||0,hdop:G.hdop||0,vdop:G.vdop||0,sats:G.sats||0,idade:G.idade||0,epocas:1,sep:R.sep||0,hElip:G.h-alt,altTipo:S.altTipo||"vertical",receptor:nomeRx(),
-    st:solSt(),alt,quando:new Date().toISOString(),auto:R.auto?.modo});
+    st:solSt(),alt,quando:new Date().toISOString(),via:viaPonto(),auto:R.auto?.modo});
   proj().pNum=incNome(nome);dscGuardar(S.codigo);
 }
 setInterval(()=>{
@@ -4023,7 +4044,7 @@ function coletar(obsSeg){
       const st=S.fonte==="celular"?"CEL":["FIX","RTX"].find(k=>amostras.every(x=>x.st===k))||(amostras.some(x=>x.st==="AUT")?"AUT":"FLOAT");
       if(hr>tol&&S.fonte!=="celular"){bip("erro");toast(`Ponto rejeitado: precisão ${br(hr)} m acima da tolerância`);render();return}
       proj().pontos.push({nome,cod,lat:m("lat"),lon:m("lon"),E:E0,N:N0,h:m("h")-alt-ondCota(m("lat"),m("lon"),R.sep)+rnOff(),cotaTipo:tipoCota(),...(rnAtiva()?{rn:proj().rn.nome,rnOff:rnOff()}:{}),h_rms:hr,v_rms:Math.max(...amostras.map(x=>x.vr)),pdop:+m("pd").toFixed(2),hdop:+m("hd").toFixed(2),vdop:+m("vd").toFixed(2),sats:Math.round(m("sv")),idade:+m("id").toFixed(1),epocas:amostras.length,
-        disp:+disp.toFixed(4),obs:obsSeg?amostras.length:undefined,sep:R.sep||0,hElip:m("h")-alt,altTipo:S.altTipo||"vertical",receptor:nomeRx(),st,alt,quando:new Date().toISOString()});
+        disp:+disp.toFixed(4),obs:obsSeg?amostras.length:undefined,sep:R.sep||0,hElip:m("h")-alt,altTipo:S.altTipo||"vertical",receptor:nomeRx(),st,alt,quando:new Date().toISOString(),via:viaPonto()});
       proj().pNum=incNome(nome);dscGuardar(cod);salvar();render();bip("ok");toast(`${nome} salvo · ${amostras.length} épocas · ${br(hr)} m`);falar("Ponto coletado")};
   const iv=setInterval(()=>{amostra();S.coletando--;if(S.coletando<=0)fim();else render()},1000);
   R.coletaFim=()=>{amostra();fim()};

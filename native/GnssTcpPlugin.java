@@ -1617,6 +1617,18 @@ public class GnssTcpPlugin extends Plugin {
     }
 
     /** Conecta numa porta e lê o que chegar em até 2,5 s (para saber se é a porta de dados NMEA). */
+    /** Modo sol: tela no brilho máximo só dentro do app; desligado, volta ao brilho do celular. */
+    @PluginMethod
+    public void brilho(final PluginCall call) {
+        final boolean max = Boolean.TRUE.equals(call.getBoolean("max", false));
+        getActivity().runOnUiThread(() -> {
+            android.view.WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+            lp.screenBrightness = max ? 1f : android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            getActivity().getWindow().setAttributes(lp);
+            call.resolve();
+        });
+    }
+
     /** Diferença entre o norte magnético (bússola) e o verdadeiro no lugar, em graus. */
     @PluginMethod
     public void declinacao(final PluginCall call) {

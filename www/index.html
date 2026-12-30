@@ -61,6 +61,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip{font-size:12px;font-weight:700;padding:6px 10px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
 .c-fix{color:var(--fix);background:var(--fix-bg)}.c-float{color:var(--float);background:var(--float-bg)}.c-dgps{color:var(--accent-tx);background:var(--accent-bg)}.c-off{color:var(--muted);background:var(--panel)}.c-bad{color:var(--bad);background:var(--bad-bg)}
 #mapBox .minfo{position:absolute;left:8px;top:8px;right:44px;display:flex;gap:10px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(10,17,24,.82);font-size:12px;pointer-events:none}
+#mapBox .cheioB{position:absolute;right:8px;top:6px}.lev #mapBox .minfo{right:58px;flex-wrap:wrap;gap:0 10px;line-height:19px;padding-bottom:0;max-height:44px;align-content:flex-start}.minfoO{flex:0 0 100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 #mapBox .mtools{position:absolute;left:8px;top:52px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:calc(100% - 60px)}
 .mtb{width:42px;height:42px;min-height:42px;padding:0;border-radius:10px;background:rgba(15,23,32,.88);border:1px solid var(--line);color:var(--fg);display:flex;align-items:center;justify-content:center}
 .mtb.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -109,7 +110,7 @@ nav.bottom button{border:0;border-radius:0;background:transparent;color:var(--mu
 nav.bottom button[aria-current="page"]{color:var(--accent-tx);font-weight:700}
 nav.bottom button{min-height:62px!important;font-size:12px!important}
 .list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.fxb{display:none}.lev .faixa{align-items:center;justify-content:space-between;padding:6px 12px 0}.lev .fxb{display:flex;align-items:center;justify-content:center;min-height:42px;width:42px;padding:0;background:transparent;border-color:transparent;font-size:18px;font-weight:800;color:var(--accent-tx)}.lev .marca{height:19px;margin:0 6px}.lev .fxd .fxb{width:38px;flex:none}.lev header.top{display:none}.lev #mapBox .mtools{top:8px;max-height:calc(100% - 16px)}.lev main{gap:8px;padding-top:6px;padding-bottom:10px}
+.fxb{display:none}.lev .faixa{align-items:center;justify-content:space-between;padding:6px 12px 0}.lev .fxb{display:flex;align-items:center;justify-content:center;min-height:42px;width:42px;padding:0;background:transparent;border-color:transparent;font-size:18px;font-weight:800;color:var(--accent-tx)}.lev .marca{height:19px;margin:0 6px}.lev .fxd .fxb{width:38px;flex:none}.lev header.top{display:none}.lev #mapBox .mtools{top:8px;max-height:calc(100% - 16px)}.lev #mapBox .minfo~.mtools{top:66px;max-height:calc(100% - 74px)}.lev main{gap:8px;padding-top:6px;padding-bottom:10px}
 .pn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.pn>*{min-height:0;text-align:left;background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:7px 10px;min-width:0;display:block}.pn>*:first-child{border-left:0}
 .pn s{text-decoration:none;display:block;font-size:12.5px;font-weight:500;color:var(--muted)}.pn b{display:block;font-size:22px;line-height:1.3;white-space:nowrap}.pn b i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:7px}.pn small{font-size:14px;color:var(--muted)}.pn p{margin:0;font-size:14.5px;font-weight:600;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lev main>.big{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3}.levb span{line-height:1.15}.levb small{display:block;font-size:14px;font-weight:600;opacity:.9}.levb:disabled{background:#3a4654;border-color:#3a4654;color:#B9C6D4;opacity:1}.levb{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px}.levf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.levf.dois{grid-template-columns:1fr 56px;position:relative}.levf.dois>button{min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
@@ -2232,7 +2233,7 @@ const TILES={
            ["correcao","Correção (NTRIP, rádio)","correcao","azul",()=>sub("correcao")],["estatico","Gravar estático","estatico","laranja",()=>sub("estatico")],["ajuste","Ajustar base","ajuste","vermelho",()=>sub("ajuste")],
            ["nmea","Saída NMEA","nmea","teal",()=>sub("nmea")],["info","Info do dispositivo","info","ambar",()=>go("info")],["receptores","Meus receptores","receptores","cinza",()=>sub("aparelhos")],["comandos","Comandos do receptor","nmea","laranja",()=>sub("console")],
            ["infopos","Info posição","infopos","verde",()=>go("infopos")],["antena","Antena","antena","violeta",()=>go("antena")],["mock","Localização simulada","mock","ciano",()=>go("mock")],["reiniciar","Reiniciar RTK","reiniciar","vermelho",()=>{reiniciarRtk()}]],
-  levantamento:[["painel","Painel RTK","painel","verde",()=>go("painel")],["coletar","Coletar pontos","coletar","laranja",()=>go("coleta")],["mapa","Mapa","mapa","azul",()=>go("mapa")],
+  levantamento:[["painel","Painel RTK","painel","verde",()=>go("painel")],["coletar","Coletar pontos","coletar","laranja",()=>{R.mapCheio=false;go("coleta")}],
            ["locarPonto","Locar ponto","locarPonto","vermelho",()=>{S.lcModo="lista";go("locacao")}],["locarLinha","Locar linha","locarLinha","rosa",()=>calc("locLinha")],["linha","Criar linha","linha","teal",()=>calc("linha")],
            ["pontos2","Lista de pontos","pontos","ciano",()=>go("pontos")]],
   ferramentas:[["medir","Distância e azimute","medir","azul",()=>calc("medir")],["area","Área e perímetro","area","verde",()=>calc("area")],["volume","Volume","volume","laranja",()=>calc("volume")],["croqui","Croqui","croqui","azul",()=>go("croqui")],["trena","Trena pela câmera","trena","verde",()=>go("trena")],
@@ -2980,8 +2981,9 @@ function vMapa(compacto){
       <g transform="translate(${W-120} ${H-16})"><rect width="${barra}" height="5" fill="${S.sol?"#000":"#E8EEF4"}" stroke="${S.sol?"#fff":"#0B131B"}" stroke-width=".5"/><text x="0" y="-6" fill="#E8EEF4" font-size="11" font-family="Barlow, sans-serif" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">${gstep} m</text></g>
       <g transform="translate(${W-24} 64)"><polygon points="0,-14 7,6 0,2 -7,6" fill="${S.sol?"#000":"#E8EEF4"}" stroke="${S.sol?"#fff":"#0B131B"}" stroke-width="1"/><text x="0" y="20" fill="#E8EEF4" font-size="11" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" stroke="#0B131B" stroke-width="2.5" paint-order="stroke">N</text></g>
     </svg>
-    ${compacto==="lev"?"":`<div class="minfo"><span style="display:flex;align-items:center;gap:6px;font-weight:800"><span style="width:11px;height:11px;border-radius:50%;background:${corSol}"></span>${txtSol}</span>
-      ${S.conectado?`<span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span><span class="m">H ${br(G.hrms)} · V ${br(G.vrms)}</span><span class="m">${G.sats||0} sat${S.corrLigada?` · idade ${br(G.idade,1)} s`:""}</span>`:""}</div>`}
+    ${compacto==="lev"?`<button class="mtb cheioB" data-act="mapCheio" aria-label="${R.mapCheio?"Sair da tela cheia":"Mapa em tela cheia"}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${R.mapCheio?"M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7":"M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"}"/></svg></button>`:""}
+    ${compacto==="lev"&&!R.mapCheio?"":`<div class="minfo">${compacto==="lev"?`<b class="minfoO">${esc(proj()?.nome||"")}</b>`:""}<span style="display:flex;align-items:center;gap:6px;font-weight:800"><span style="width:11px;height:11px;border-radius:50%;background:${corSol}"></span>${txtSol}</span>
+      ${S.conectado&&compacto==="lev"?`<span class="m">H ${br(G.hrms)} V ${br(G.vrms)}</span><span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span>`:S.conectado?`<span class="m">Cota ${br(cotaTerreno(),3)}${rnAtiva()?" RN":""}</span><span class="m">H ${br(G.hrms)} · V ${br(G.vrms)}</span><span class="m">${G.sats||0} sat${S.corrLigada?` · idade ${br(G.idade,1)} s`:""}</span>`:""}</div>`}
     <div class="mtools">
       ${tb("mapFundo",ICM.camada,"Fundo do mapa, ortofoto e planta")}
       ${tb("verTudo",ICM.tudo,"Ver tudo")}
@@ -3009,7 +3011,7 @@ function vMapa(compacto){
   return compacto?out.slice(0,out.indexOf('<div class="mbar">')):out;
 }
 function mapaRapida(){
-  const it=[["Pontos","go:pontos"],["Coleta detalhada","go:coleta"],["Ver tudo","act:verTudo"],["Fundo e ortofoto","act:mapFundo"],["Medir","ferr:medir"],["Área","ferr:area"],["Locar ponto","act:abrirLoc"],["Locar linha","ferr:locLinha"],["Criar linha","ferr:linha"],["Offset","ferr:offset"],["Irradiação","ferr:irradiar"],["Cálculos","go:calc"],["Info posição","go:infopos"],["Antena","go:antena"],["Correção","sub:correcao"],["Fechar","act:mapRapida"]];
+  const it=[["Pontos","go:pontos"],...(telaColeta()?[]:[["Coleta detalhada","go:coleta"]]),["Ver tudo","act:verTudo"],["Fundo e ortofoto","act:mapFundo"],["Medir","ferr:medir"],["Área","ferr:area"],["Locar ponto","act:abrirLoc"],["Locar linha","ferr:locLinha"],["Criar linha","ferr:linha"],["Offset","ferr:offset"],["Irradiação","ferr:irradiar"],["Cálculos","go:calc"],["Info posição","go:infopos"],["Antena","go:antena"],["Correção","sub:correcao"],["Fechar","act:mapRapida"]];
   return `<div class="mrapida"><div class="split" style="margin-bottom:8px"><b>Ferramenta rápida</b><button class="mtb" data-act="mapRapida" aria-label="Fechar">✕</button></div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${it.map(([n,a])=>{const [k,v]=a.split(":");return `<button style="min-height:52px;font-size:12.5px;padding:4px;line-height:1.15" data-${k==="act"?"act":k==="go"?"go":k==="ferr"?"ferr":"sub"}="${v}">${n}</button>`}).join("")}</div></div>`;
 }
@@ -3406,6 +3408,7 @@ if(S.correcao!=="ntrip"){toast("RTX/PPP ainda não disponível. Use NTRIP ou rá
   if(a==="seguir"){S.seguir=!S.seguir;render()}
   if(a==="mapFundo"){R.camMsg="";camLista(true);return}
   if(a==="mapRapida"){S.mapRapida=!S.mapRapida;render();return}
+  if(a==="mapCheio"){R.mapCheio=!R.mapCheio;render();return}
   if(a==="mapMedir"){R.reguaOn=!R.reguaOn;R.regua=[];if(R.reguaOn)toast("Régua: toque nos pontos ou no mapa");render();return}
   if(a==="reguaDesf"){(R.regua||[]).pop();render();return}
   if(a==="reguaLimpar"){R.regua=[];render();return}
@@ -4564,6 +4567,7 @@ function vColeta(){
     :!pode&&!auto?`<button class="pri big levb" disabled>${G.rtx?"Esperando o RTX fixar…":"Esperando o FIX…"}</button>`
     :`<button class="pri big levb" data-act="${m==="obs"?"coletarObs":auto?"autoIniciar":"coletar"}">${ALVO}<span>${auto?"INICIAR COLETA":m==="obs"?"OBSERVAR PONTO":"COLETAR PONTO"}${m==="ponto"?"":`<small>${esc(colResumo())}</small>`}</span></button>`;
   const inc=S.altTipo==="inclinada"?" inclin.":S.altTipo==="fase"?" fase":"";
+  if(R.mapCheio)return `<div style="position:relative">${vMapa("lev")}${fotoChip()}</div>${bot}`; // tela cheia: só o mapa e o botão de coletar
   return `${obraChip(1)}${painelSol()}<div style="position:relative">${vMapa("lev")}${fotoChip()}</div>${bot}
   <div class="levf"><label>Ponto<input class="m" data-bind="pNum" value="${esc(proxNome())}"></label><label>Bastão${inc} (m)<input class="m" inputmode="decimal" data-bind="altura" value="${esc(S.altura)}"></label><button data-col="abrir" ${R.auto||S.coletando?"disabled":""}>Mais opções<br>de coleta</button></div>
   <div class="levf dois"><label>Descrição<input id="dscIn" data-lev="cod" value="${esc(S.codigo||"")}" placeholder="Ex.: muro" autocomplete="off" enterkeyhint="done"></label><button type="button" data-dscab="1" aria-label="Descrições mais usadas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="dscL" class="dscL" hidden></div></div>`;
@@ -4592,7 +4596,7 @@ document.addEventListener("click",e=>{if(e.target.id==="colOpc"){colLista(false)
 document.addEventListener("change",e=>{const k=e.target.dataset?.colval;if(k&&colValor(k,e.target.value)){salvar();colLista(false);render()}});
 // o mapa ocupa o espaço que sobra entre o painel e os campos
 function pnAjusta(){document.querySelectorAll(".pn p,.pn b").forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>9){f-=.5;e.style.fontSize=f+"px"}})} // nenhum número pode sair cortado
-function levAjusta(){const v=$("view"),u=v.querySelector(".levf.dois"),nav=document.querySelector("nav.bottom"),m=$("mapBox");if(!u||!m||!nav)return;
+function levAjusta(){const v=$("view"),u=v.querySelector(R.mapCheio?".levb":".levf.dois"),nav=document.querySelector("nav.bottom"),m=$("mapBox");if(!u||!m||!nav)return;
   const z=parseFloat(document.querySelector(".app").style.zoom)||1,sobra=(nav.getBoundingClientRect().top-u.getBoundingClientRect().bottom)/z-12,passa=(document.documentElement.scrollHeight-innerHeight)/z;
   const alt=Math.max(132,Math.min(900,Math.round((R.levH||320)+(passa>2?-passa+Math.max(0,sobra):sobra))));
   if(Math.abs(alt-(R.levH||320))>5&&!R.levAj){R.levAj=true;R.levH=alt;render();R.levAj=false}}
@@ -5530,6 +5534,7 @@ function voltarApp(hw){
   if(S.ptDelConf){S.ptDelConf=false;render();return}
   if(S.ptSel!=null){S.ptSel=null;S.ptEdit=false;render();return}
   if(S.ptAberto!=null){S.ptAberto=null;render();return}
+  if(R.mapCheio&&telaColeta()){R.mapCheio=false;render();return}
   if(S.loc){S.loc=null;chegouAviso=false;render();toast("Locação encerrada");return}
   if(S.ferr){S.ferr=null;render();return}
   // 2) de uma sub-tela/aba volta para o início
